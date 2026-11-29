@@ -10676,6 +10676,8 @@
       var w = !quiet && window.NSStore ? Promise.race([NSStore.meta('lang', cur).catch(function () {}), new Promise(function (r) { setTimeout(r, 1500); })]) : null;
       NS.applyLang();
       Array.prototype.forEach.call(document.querySelectorAll('[data-lang-pick], [data-lang-set]'), function (s) { s.value = cur; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-lang-cur]'), function (n) { n.textContent = L[1]; n.setAttribute('lang', cur); });
+      Array.prototype.forEach.call(document.querySelectorAll('.lang-list [data-lang-go]'), function (n) { if (n.getAttribute('data-lang-go') === cur) n.setAttribute('aria-current', 'true'); else n.removeAttribute('aria-current'); });
       Array.prototype.forEach.call(document.querySelectorAll('[data-guide-en]'), function (n) { n.hidden = cur === 'en'; });
       document.dispatchEvent(new CustomEvent('ns-lang', { detail: cur }));
       return w;
@@ -10686,20 +10688,28 @@
     return '<select id="' + id + '" data-lang-set>' + NS.LANGS.map(function (l) { return '<option value="' + l[0] + '" lang="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>';
   };
   document.addEventListener('change', function (e) { var s = e.target && e.target.closest && e.target.closest('[data-lang-set]'); if (s) NS.setLang(s.value); });
-  /* the plain language links under a page (build.py lang_links): remember the language before opening its page, like the language menu does.
-     Without this, pressing English on a Hindi page came straight back to Hindi. */
+  /* the header's language menu (build.py lang_menu): plain links, so search engines can follow them. A press goes through the hidden
+     list, which remembers the language and opens its page; without that, English on a Hindi page came straight back to Hindi. */
   document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest && e.target.closest('a[data-lang-go]'); if (!a || e.defaultPrevented) return;
-    var code = a.getAttribute('data-lang-go');
-    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {   /* opened in a new tab or window: this page stays as it is */
+    var T = e.target && e.target.closest ? e.target : null; if (!T) return;
+    var open = document.querySelector('.lang-menu[open]'), a = T.closest('[data-lang-go]');
+    if (open && !T.closest('.lang-menu')) open.open = false;
+    if (!a || e.defaultPrevented) return;
+    var code = a.getAttribute('data-lang-go'), s = document.querySelector('[data-lang-pick]');
+    if (a.matches('a') && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {   /* opened in a new tab or window: this page stays as it is */
       try { localStorage.setItem('ns-lang', code); } catch (x) {}
       if (window.NSStore) NSStore.meta('lang', code).catch(function () {});
       return;
     }
+    if (!s || !s.options || s.options.length < 2) return;   /* the list is not ready: a link simply opens its page */
     e.preventDefault();
-    function go() { location.href = a.href; }
-    NS.setLang(code).then(go, go);
+    if (open) { open.open = false; open.querySelector('summary').focus(); }
+    s.value = code; s.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  document.addEventListener('keydown', function (e) {
+    var m = e.key === 'Escape' && document.querySelector('.lang-menu[open]'); if (!m) return;
+    e.preventDefault(); e.stopPropagation(); m.open = false; m.querySelector('summary').focus();
+  }, true);
   function guess() {
     var ls = (navigator.languages || [navigator.language || 'en']).map(function (x) { return String(x).toLowerCase().split('-')[0]; });
     for (var i = 0; i < ls.length; i++) if (info(ls[i])) return ls[i];

@@ -1031,7 +1031,7 @@
       { g: 'act', t: T('mini'), k: 'Ctrl+B', run: toggleMenu },
       { g: 'act', t: T('keys'), k: 'Ctrl /', run: keysSheet },
     ].concat(bizActs()).concat([
-      { g: 'act', t: T('lang'), run: function () { var s = $('[data-lang-pick]'); if (s && !s.offsetParent && A() && root.classList.contains('installed')) { location.hash = '#features'; return; } if (s) { s.focus(); if (s.showPicker) try { s.showPicker(); } catch (e) {} } } }
+      { g: 'act', t: T('lang'), run: function () { var s = $('[data-lang-pick]'); if (s && !s.offsetParent && A() && root.classList.contains('installed')) { location.hash = '#features'; return; } var m = $('.lang-menu'); if (m && m.offsetParent) setTimeout(function () { m.open = true; ($('[aria-current]', m) || $('summary', m)).focus(); }, 60);   /* after the press that chose it, or that press would close it again */ else { var b = $('[data-side-btn]'); if (b) b.click(); } } }
     ]).concat(deferredInstall ? [{ g: 'act', t: T('install'), run: install }] : []);
   }
   var back = null, picked = false, goMode = false;
