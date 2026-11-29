@@ -10686,6 +10686,20 @@
     return '<select id="' + id + '" data-lang-set>' + NS.LANGS.map(function (l) { return '<option value="' + l[0] + '" lang="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>';
   };
   document.addEventListener('change', function (e) { var s = e.target && e.target.closest && e.target.closest('[data-lang-set]'); if (s) NS.setLang(s.value); });
+  /* the plain language links under a page (build.py lang_links): remember the language before opening its page, like the language menu does.
+     Without this, pressing English on a Hindi page came straight back to Hindi. */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[data-lang-go]'); if (!a || e.defaultPrevented) return;
+    var code = a.getAttribute('data-lang-go');
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {   /* opened in a new tab or window: this page stays as it is */
+      try { localStorage.setItem('ns-lang', code); } catch (x) {}
+      if (window.NSStore) NSStore.meta('lang', code).catch(function () {});
+      return;
+    }
+    e.preventDefault();
+    function go() { location.href = a.href; }
+    NS.setLang(code).then(go, go);
+  });
   function guess() {
     var ls = (navigator.languages || [navigator.language || 'en']).map(function (x) { return String(x).toLowerCase().split('-')[0]; });
     for (var i = 0; i < ls.length; i++) if (info(ls[i])) return ls[i];

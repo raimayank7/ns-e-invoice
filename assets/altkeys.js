@@ -122,6 +122,7 @@
   function collect() {
     var sc = scope(), seen = new Set(), out = [];
     Array.prototype.forEach.call(sc.querySelectorAll(SEL), function (el) {
+      if (el.closest('.langs')) return;   /* up to 23 language links: no letters, so the other buttons keep short ones */
       var v = vis(el); if (!v || seen.has(v.el)) return; seen.add(v.el);
       v.label = labelOf(v.el); if (!v.label && !v.el.matches('input,select,textarea')) return;
       v.rank = rank(v.el); v.mean = meaning(v.label); out.push(v);
