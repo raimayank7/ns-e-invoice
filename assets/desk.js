@@ -1206,6 +1206,7 @@
   /* Chrome on Android skips history steps a page adds, so its Back key never reached them (tested on Android 16): where the browser
      has close watchers (Chrome 120+), the phone's Back closes the entry screen through one; elsewhere the history step is used */
   function vsLeaveAsk(d, stay) {
+    if (NS.pkBack && NS.pkBack()) { stay(); return; }   /* a list of names is open over the voucher: Back closes only the list */
     if (!d.getAttribute('data-dirty')) { d.close(); return; }
     NS.ask(NS.t('app.vs_leave'), { ok: NS.t('app.vs_discard'), no: NS.t('app.vs_stay'), danger: 1 }).then(function (y) {
       if (y) { d.removeAttribute('data-dirty'); d.close(); return; }

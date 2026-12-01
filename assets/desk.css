@@ -379,7 +379,7 @@ dialog.vs .dlg-foot .btn{min-height:42px;padding-inline:20px}
 /* phone test 21 Nov 2026: on a phone the title bar of an entry screen squeezed the title to one letter a line and grew to half the
    screen (the voucher tools: first/back/next/last, find, list, e-invoice). Now: Back, the title and Configure on one line, the voucher
    tools in one row under it that scrolls sideways; the bar does not stay on top, so the keyboard leaves room for the field. */
-@media (max-width:640px){
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
   dialog.vs .dlg-hd,dialog.vs .dlg-h{flex-wrap:wrap;gap:6px 8px;padding:8px 12px;position:static}
   dialog.vs .dlg-hd::before,dialog.vs .dlg-h::before{display:none}
   dialog.vs .dlg-hd h2,dialog.vs .dlg-h h2{order:2;flex:1 1 0;min-width:5em;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -392,6 +392,8 @@ dialog.vs .dlg-foot .btn{min-height:42px;padding-inline:20px}
 /* a tool shown inside the App (its own frame): the screen is the whole frame; phones: the whole window */
 html.embed dialog.vs{inset:0!important}
 @media (max-width:860px){dialog.vs{inset:0!important}}
+/* a phone held sideways (1 Dec): the entry screen uses the whole window, and Save is at its end, so there is room to type */
+@media (max-height:500px) and (pointer:coarse){dialog.vs{inset:0!important;border:0}dialog.vs .vs-foot,dialog.vs .dlg-foot{position:static!important}}
 dialog.vs .dlg-b{padding:16px 24px 0}
 
 /* the folded side menu: the name of the icon under the pointer (desk.js sideTip) */
@@ -482,7 +484,7 @@ html.side-mini .side .side-v::after{display:none}
 @media (min-width:1100px) and (pointer:fine){
   html.mb-on.sc-on:not(.app-frame-on) [data-pane]>:not(.dash-logo):not(.sc-panel){display:none!important}
   html.mb-on.sc-on:not(.app-frame-on) .dash-logo{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - var(--hd-h,64px) - var(--mb-h,74px) - var(--sbh,30px) - 40px)}
-  .dash-logo .brand{display:flex;align-items:center;gap:22px;pointer-events:none}
+  .dash-logo .brand{display:flex;align-items:center;gap:14px;pointer-events:none}
   .dash-logo .mk{height:150px!important;width:auto}
   .dash-logo b.nsb{font-size:104px!important}
 }

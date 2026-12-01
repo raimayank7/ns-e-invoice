@@ -28,7 +28,8 @@
   var PFX = { 'cap:': 'Capital Account', 'drw:': 'Capital Account', 'loan:': 'Loans (Liability)', 'od:': 'Loans (Liability)', 'given:': 'Loans & Advances (Asset)',
     'sales:': 'Sales Accounts', 'purchases:': 'Purchase Accounts',   /* A-9: named sales / purchase ledgers */
     'fa:': 'Fixed Assets', 'inc:': 'Indirect Incomes', 'exp:': 'Indirect Expenses', 'ocl:': 'Provisions', 'oca:': 'Loans & Advances (Asset)', 'sadv:': 'Loans & Advances (Asset)' };
-  var OTHER = { 'tcs-payable': ['TCS Payable', 'Duties & Taxes'], 'tcs-receivable': ['TCS Receivable', 'Loans & Advances (Asset)'], 'chq-in': ['Cheques in Hand', 'Current Assets'],
+  var OTHER = { 'gsttds-igst': ['GST TDS Payable IGST', 'Duties & Taxes'], 'gsttds-cgst': ['GST TDS Payable CGST', 'Duties & Taxes'], 'gsttds-sgst': ['GST TDS Payable SGST', 'Duties & Taxes'],   /* section 51 TDS on purchase bills */
+    'tcs-payable': ['TCS Payable', 'Duties & Taxes'], 'tcs-receivable': ['TCS Receivable', 'Loans & Advances (Asset)'], 'chq-in': ['Cheques in Hand', 'Current Assets'],
     'chq-out': ['Cheques Issued, Not Cleared', 'Current Liabilities'], 'gst-out-utgst': ['Output UTGST', 'Duties & Taxes'],
     pdd: ['Provision for Doubtful Debts', 'Sundry Debtors'],   /* WP-3: nets with the debtors */
     'sal-payable': ['Salary Payable', 'Current Liabilities'], 'pf-payable': ['PF Payable', 'Duties & Taxes'], 'esi-payable': ['ESI Payable', 'Duties & Taxes'], 'pt-payable': ['Professional Tax Payable', 'Duties & Taxes'],   /* WP-5 */
@@ -232,6 +233,7 @@
     if (d.orig && d.orig.no) bits.push('Against invoice ' + d.orig.no);
     if (d.irn && d.irn.irn) bits.push('IRN ' + d.irn.irn);
     if (d.narr) bits.push(d.narr);
+    if (B.gstTds(d).amt) bits.push('GST TDS deducted ' + B.gstTds(d).amt.toFixed(2) + ' (' + num(d.gstTds.rate) + '% of ' + num(d.gstTds.base).toFixed(2) + ')');
     if (typeof NSCF !== 'undefined' && NSCF.narr) { var cfn = NSCF.narr(d); if (cfn) bits.push(cfn); }   /* custom fields: Tally has no matching field without a TDL, so they go into the narration (ERP Round 2) */
     if (d.gstAdv && d.type === 'receipt' && d.kind === 'adv') bits.push('Advance with GST ' + num(d.rate) + '% (receipt voucher)');
     if (d.type === 'fa') bits.push((d.kind === 'sale' ? 'Fixed asset sold: ' : 'Fixed asset bought: ') + (d.name || ''));

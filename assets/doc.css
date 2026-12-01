@@ -137,8 +137,9 @@ details.more .fg{margin-top:8px}
   .pv{border:0;border-radius:0;background:#fff;height:auto!important;overflow:visible}
   .pv-scale{transform:none!important;width:auto}
   html,body,main,.tool,.grid2,.pv-col,.pv{margin:0!important;padding:0!important;min-height:0!important;border:0!important}
-  .sh{width:210mm;min-height:296mm;padding:12mm 12mm 10mm}
-  .made{left:12mm;right:12mm;bottom:5mm}
+  .sh:where(:not(.pg)){width:210mm;min-height:296mm;padding:12mm 12mm 10mm}
+  .sh:where(:not(.pg)) .made{left:12mm;right:12mm;bottom:5mm}
+  .sh.pg+.sh.pg,.pa-doc+.pa-doc>.sh.pg:first-child{break-before:page}
   .lines thead{display:table-header-group}
   .lines tr{break-inside:avoid}
 }
@@ -212,7 +213,7 @@ details.more .fg{margin-top:8px}
   .sh.a5{zoom:.7048}
   .sh.pz-a3{zoom:1.38}.sh.pz-a6{zoom:.48}.sh.pz-letter{zoom:.93;margin-left:37px}.sh.pz-legal{width:816px;min-height:1338px}
   .sh.th{width:100%;min-height:0;padding:2mm 3mm 6mm}
-  .sh.d-modern .sh-top{margin:-12mm -12mm 0;padding:10mm 12mm 6mm}
+  .sh.d-modern:where(:not(.pg)) .sh-top{margin:-12mm -12mm 0;padding:10mm 12mm 6mm}
   .pdf-again{display:none}
 }
 /* ---------- slips (slip.js): receipt, voucher, rent receipts, salary slip, petty cash book ---------- */
@@ -331,8 +332,6 @@ details.more .fg{margin-top:8px}
 .sh.d-elegant .sh-from .logo{max-height:58px;max-width:90px}
 .sh.d-elegant .sh-from h2{font-size:25px;font-weight:400;letter-spacing:.03em;line-height:1.15;margin-bottom:2px}
 /* the address lines run on one centred line, like a letterhead */
-.sh.d-elegant .sh-from div p{display:inline;margin:0}
-.sh.d-elegant .sh-from div p+p::before{content:' \B7   ';color:#9CA3AF}
 .sh.d-elegant .sh-from .role{display:block}
 .sh.d-elegant .sh-title{text-align:center}
 .sh.d-elegant .sh-title .dt{display:inline-block;font-size:14px;font-weight:400;letter-spacing:.32em;text-transform:uppercase;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);padding:3px 4px 3px 18px;color:#111827}
@@ -418,9 +417,9 @@ details.more .fg{margin-top:8px}
 .sh.d-minimal .netbox b{color:var(--ac)}
 .sh.d-minimal .rr{border:1px solid #E5E7EB;border-radius:4px}
 @media print{
-  .sh.d-band{--pt:12mm;--px:12mm}
-  .sh.d-band::after{position:fixed}   /* the foot strip on every printed page, also when a long bill runs on */
-  .sh.d-minimal{padding:16mm 16mm 12mm}
+  .sh.d-band:where(:not(.pg)){--pt:12mm;--px:12mm}
+  .sh.d-band:where(:not(.pg))::after{position:fixed}   /* the foot strip on every printed page, also when a long bill runs on */
+  .sh.d-minimal:where(:not(.pg)){padding:16mm 16mm 12mm}
 }
 /* the design picker: a row of small drawn pages, painted in the chosen colour (--c) */
 .dpick{--c:#0B3B5B;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:2px}
@@ -520,7 +519,7 @@ dialog.or-pick .or-late{color:var(--bad,#b42318)}
 .sh.d-letter .sh-top{flex-direction:column;align-items:center;text-align:center;border-bottom:1px solid #CBD5E1;gap:8px}
 .sh.d-letter .sh-from{flex-direction:column;align-items:center;gap:6px}
 .sh.d-letter .sh-from h2{font-size:26px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
-.sh.d-letter .sh-from p{display:inline;margin:0 6px;font-size:11.5px}
+.sh.d-letter .sh-from p{font-size:11.5px}
 .sh.d-letter .sh-title{text-align:center;width:100%}
 .sh.d-letter .sh-title .dt{font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:#111827}
 .sh.d-letter .meta th,.sh.d-letter .meta td{border:0;border-bottom:1px solid #E5E7EB}
@@ -567,3 +566,40 @@ dialog.or-pick .or-late{color:var(--bad,#b42318)}
 #tool .actions .rp-gear{flex:0 0 auto;min-width:44px;padding-left:8px;padding-right:8px}
 .mk-trade{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--soft,#5b6672)}
 .mk-trade select{min-height:36px;padding:4px 8px;font:inherit;font-size:.9rem}
+
+/* ---------- real pages (core.js NS.paginate): the same box on screen, on paper and in the PDF ---------- */
+.sh.pg{min-height:0!important;box-sizing:border-box;overflow:hidden}
+.sh.pg>.pg-cont{margin:0 0 10px;padding:0 0 6px;border-bottom:1px solid #D1D5DB;font-weight:600;font-size:11px;color:#4B5563}
+.sh.pg>.pgn{position:absolute;right:44px;bottom:14px;margin:0;font-size:10px;line-height:18px;color:#6B7280}
+.sh.pg.d-band>.pgn{bottom:16px}.sh.pg.d-grid>.lines.pg-more{border-top:1px solid #111}
+.sh.pg.d-modern>.pg-cont,.sh.pg.d-band>.pg-cont{border-bottom:2px solid var(--ac);color:var(--ac)}
+/* a bill a little too long for one page: a bit tighter, so it stays on one */
+.sh.pg.fit1 .lines td,.sh.pg.fit1 .meta :is(th,td),.sh.pg.fit1 .tot :is(th,td){padding-block:3px}
+.sh.pg.fit1 .sum :is(th,td){padding-block:2px}.sh.pg.fit1 .signbox{margin-top:8px}.sh.pg.fit1 .signbox .sp{height:40px}.sh.pg.fit1 .nt{margin-top:8px;padding-top:6px}
+.sh.pg.fit2{font-size:11.2px;line-height:1.32;padding-top:26px}
+.sh.pg.fit2.d-modern{padding-top:40px}.sh.pg.fit2.d-band{padding-top:40px}
+.sh.pg.fit2 .lines td,.sh.pg.fit2 .meta :is(th,td),.sh.pg.fit2 .tot :is(th,td){padding-block:2px}
+.sh.pg.fit2 .lines th{padding-block:4px}.sh.pg.fit2 .sum{margin:6px 0}.sh.pg.fit2 .sum :is(th,td){padding-block:1px}
+.sh.pg.fit2 .meta,.sh.pg.fit2 .parties{margin-block:8px}.sh.pg.fit2.d-grid :is(.meta,.parties){margin:0}.sh.pg.fit2 .foot{margin-top:8px}.sh.pg.fit2.d-grid .foot{margin:0}
+.sh.pg.fit2 .signbox{margin-top:6px}.sh.pg.fit2 .signbox .sp{height:32px}.sh.pg.fit2 .signbox img{max-height:48px}.sh.pg.fit2 .nt{margin-top:6px;padding-top:4px}.sh.pg.fit2 .qr-img{width:80px;height:80px}
+@media print{.sh.pg{margin:0;box-shadow:none}}
+.sh.pg.pz-legal{width:816px}
+
+/* ---------- business and party details: every detail under its own label, the values in one line (owner 30 Nov 2026) ---------- */
+.sh .fl{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:1px 22px;margin-top:3px}
+.sh .fl p{display:grid;grid-template-columns:46px minmax(0,1fr);gap:6px;margin:0;align-items:baseline}
+.sh .fl .k{color:#6B7280;white-space:nowrap}.sh .fl .v{color:#111827;overflow-wrap:anywhere}.sh .fl .v .mono{white-space:nowrap}
+.sh .pt .fl{grid-template-columns:minmax(0,1fr)}
+.sh .pt:only-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+.sh .pt:only-child>h4{grid-column:1/-1}.sh .pt:only-child>.fl{margin-top:0;align-content:start}
+.sh .pt:only-child:not(:has(.pt-a)){display:block}
+.sh.d-modern .sh-top .fl :is(.k,.v){color:#fff}.sh.d-modern .sh-top .fl .k{opacity:.8}
+.sh.d-minimal .sh-from .fl .v{color:#374151}
+/* designs with the heading in the middle: the details side by side, a label never parted from its value */
+:is(.sh.d-elegant,.sh.d-grid,.sh.d-letter,.sh.d-typewriter) .sh-from .fl{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 18px}
+:is(.sh.d-elegant,.sh.d-grid,.sh.d-letter,.sh.d-typewriter) .sh-from .fl p{display:block;white-space:nowrap}
+:is(.sh.d-elegant,.sh.d-grid,.sh.d-letter,.sh.d-typewriter) .sh-from .fl .k::after{content:": "}
+.sh.d-elegant .sh-from{flex-direction:column;gap:6px}
+.sh .tot.balt{margin-top:8px;font-size:11.5px}.sh .tot.balt :is(th,td){padding:3px 8px;border-top:1px solid #E5E7EB}
+.sh.d-grid .tot.balt{margin-top:0}
+.sh.d-elegant .sh-title{margin-top:8px}.sh.d-grid>.pg-cont+:is(.foot,.nt){border-top:1px solid #111}

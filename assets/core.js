@@ -1809,6 +1809,127 @@
   NS.paperCss = function (k) { return (SZ[k] || SZ.a4)[1]; };
   NS.paperClass = function (k) { return (k === 'a5' ? ' a5' : '') + (/^(a3|a6|letter|legal)$/.test(k) ? ' pz-' + k : ''); };
   NS.paperRx = /^(a4|a5|a3|a6|letter|legal|th80|th58)$/;
+  /* ---------- real pages (owner 30 Nov 2026: the preview showed one page, the printer gave two) ----------
+     A bill is cut into pages once, here; the preview, the print, the shared PDF and Print many vouchers all show these same pages.
+     Each page is a sheet (.sh.pg) of exactly one paper's height. Rows of the item table move to the next page under a repeated heading;
+     every other part moves as a whole. A bill that is only a little too long for one page is first set tighter (.fit1, .fit2). */
+  NS.PAGE_H = { legal: 1340 };   /* px at the sheet's own scale (doc.css zooms it for the other sizes); one A4-shaped page = 1120 */
+  NS.paginate = function (root, opt) {
+    opt = opt || {};
+    var box = null, done = 0;
+    Array.prototype.slice.call(root.querySelectorAll('.sh:not(.th):not(.pg):not(.rent):not(.vch)')).forEach(function (sh) {
+      var backup = sh.cloneNode(true);
+      try {
+        if (!box) { box = document.createElement('div'); box.className = 'pg-box'; box.style.cssText = 'position:absolute;left:-12000px;top:0;width:900px;visibility:hidden'; document.body.appendChild(box); }
+        var H = sh.classList.contains('pz-legal') ? NS.PAGE_H.legal : 1120;
+        var kids = Array.prototype.slice.call(sh.children), over = [], flow = [];
+        kids.forEach(function (k) { (k.matches('.made,.stamp') ? over : flow).push(k); });
+        var made = over.filter(function (k) { return k.matches('.made'); })[0], pages = [], cur = null;
+        function page() {
+          cur = sh.cloneNode(false); cur.classList.add('pg'); cur.style.height = H + 'px'; box.appendChild(cur);
+          if (pages.length && opt.head) { var c = document.createElement('p'); c.className = 'pg-cont'; c.textContent = opt.head; cur.appendChild(c); }
+          pages.push(cur);
+        }
+        var foot = 44;   /* kept free for the credit line and the page number */
+        function low(el) { return el.getBoundingClientRect().bottom - cur.getBoundingClientRect().top; }
+        function fits(el) { return low(el) <= H - foot; }
+        function empty() { return !Array.prototype.some.call(cur.children, function (k) { return !k.classList.contains('pg-cont'); }); }
+        page();
+        flow.forEach(function (k) { cur.appendChild(k); });
+        var last = flow[flow.length - 1], one = !last || fits(last);
+        if (!one && opt.fit !== false) {
+          ['fit1', 'fit2'].some(function (c) { cur.classList.remove('fit1', 'fit2'); cur.classList.add(c); one = fits(last); return one; });
+          if (!one) cur.classList.remove('fit1', 'fit2');
+        }
+        if (!one) {
+          cur.textContent = '';
+          /* the totals, notes and signature stay together: a page with only a signature on it could belong to any bill */
+          var fi = flow.map(function (k) { return k.matches('.foot'); }).indexOf(true), tail = fi > 0 ? flow.slice(fi) : [], done1 = false;
+          flow.forEach(function (k) {
+            if (done1) return;
+            if (tail[0] === k) {
+              tail.forEach(function (x) { cur.appendChild(x); });
+              if (!fits(last)) {
+                tail.forEach(function (x) { x.remove(); }); if (!empty()) page();
+                tail.forEach(function (x) { cur.appendChild(x); });
+              }
+              if (fits(last)) { done1 = true; return; }
+              tail.forEach(function (x) { x.remove(); });   /* longer than a page by itself: part by part, below */
+            }
+            cur.appendChild(k);
+            if (fits(k)) return;
+            if (k.matches('table.lines') && k.tBodies[0] && k.tBodies[0].rows.length > 1) {
+              for (var t = k, guard = 0; guard < 400; guard++) {
+                var rows = Array.prototype.slice.call(t.tBodies[0].rows), n = 0, lim = cur.getBoundingClientRect().top + H - foot;
+                while (n < rows.length && rows[n].getBoundingClientRect().bottom <= lim) n++;
+                if (n === rows.length && fits(t)) break;
+                if (!n) { if (empty()) throw new Error('row'); cur.removeChild(t); page(); cur.appendChild(t); if (t.tBodies[0].rows[0].getBoundingClientRect().bottom > cur.getBoundingClientRect().top + H - foot) throw new Error('row'); continue; }
+                if (n === rows.length) n--;   /* the table's own foot does not fit: one row goes with it */
+                if (!n) throw new Error('row');
+                var nt = t.cloneNode(false), tb = t.tBodies[0].cloneNode(false);
+                if (t.tHead) nt.appendChild(t.tHead.cloneNode(true));
+                nt.appendChild(tb); rows.slice(n).forEach(function (r) { tb.appendChild(r); });
+                if (t.tFoot) nt.appendChild(t.tFoot);
+                page(); nt.classList.add('pg-more'); cur.appendChild(nt); t = nt;
+              }
+              return;
+            }
+            cur.removeChild(k);
+            if (!empty()) page();
+            cur.appendChild(k);
+            for (var kk = k, g2 = 0; !fits(kk) && g2 < 40; g2++) {   /* very long notes or terms run on to the next page, line by line */
+              var ps = kk.matches('.nt') ? Array.prototype.slice.call(kk.querySelectorAll('p')) : [], rest = kk.cloneNode(false), moved = 0;
+              ps.forEach(function (q) {
+                var d2 = document.createElement('div'), q2 = document.createElement('p'), lim2 = cur.getBoundingClientRect().top + H - foot - 4;
+                while (q.childNodes.length > 1 && q.getBoundingClientRect().bottom > lim2) { q2.insertBefore(q.lastChild, q2.firstChild); moved++; }
+                while (q2.firstChild && q2.firstChild.nodeName === 'BR') q2.removeChild(q2.firstChild);
+                d2.appendChild(q2); rest.appendChild(d2);
+              });
+              if (!moved || !fits(kk)) throw new Error('tall');
+              page(); cur.appendChild(rest); kk = rest;
+            }
+          });
+        }
+        pages.forEach(function (p, i) {
+          over.forEach(function (o) { if (o.matches('.made') ? true : !i || o.matches('.cx-stamp')) p.appendChild(i ? o.cloneNode(true) : o); });
+          if (pages.length > 1) { var n = document.createElement('p'); n.className = 'pgn'; n.textContent = 'Page ' + (i + 1) + ' of ' + pages.length; p.appendChild(n); }
+        });
+        if (made) NS.freshIds(pages);
+        pages.forEach(function (p) { sh.parentNode.insertBefore(p, sh); });
+        sh.remove(); done += pages.length;
+      } catch (e) {   /* one part taller than a whole page (very long terms): the sheet stays as it was and the browser cuts it */
+        if (box) box.textContent = '';
+        if (sh.parentNode) sh.parentNode.replaceChild(backup, sh);
+      }
+    });
+    if (box) box.remove();
+    return done;
+  };
+  /* copies of a sheet must not share the ids inside their pictures: the NSBiz mark takes its colours from an id, and a copy whose
+     original is hidden lost them (owner 30 Nov 2026: only "by Nivesh Sahayak" was left after changing the design) */
+  var FID = 0;
+  NS.freshIds = function (nodes) {
+    Array.prototype.forEach.call(nodes, function (n) {
+      Array.prototype.forEach.call(n.querySelectorAll('svg'), function (sv) {
+        var ids = Array.prototype.slice.call(sv.querySelectorAll('[id]')); if (!ids.length) return;
+        var map = {}; FID++;
+        ids.forEach(function (x) { map[x.id] = x.id.replace(/_f\d+$/, '') + '_f' + FID; x.id = map[x.id]; });
+        Array.prototype.forEach.call(sv.querySelectorAll('*'), function (x) {
+          ['fill', 'stroke', 'filter', 'clip-path', 'mask', 'href'].forEach(function (a) {
+            var v = x.getAttribute(a), m = v && (/^url\(["']?#([^"')]+)["']?\)$/.exec(v) || (a === 'href' && /^#(.+)$/.exec(v)));
+            if (m && map[m[1]]) x.setAttribute(a, a === 'href' ? '#' + map[m[1]] : 'url(#' + map[m[1]] + ')');
+          });
+        });
+      });
+    });
+    return nodes;
+  };
+  /* fonts and pictures (logo, signature) loaded, 3 seconds at most: pages are only cut right once they are there */
+  NS.settled = function (root) {
+    var im = Array.prototype.filter.call(root ? root.querySelectorAll('img') : [], function (i) { return !i.complete; });
+    var all = [document.fonts && document.fonts.ready].concat(im.map(function (i) { return new Promise(function (r) { i.addEventListener('load', r); i.addEventListener('error', r); }); }));
+    return Promise.race([Promise.all(all), new Promise(function (r) { setTimeout(r, 3000); })]);
+  };
   /* a roll is 58 or 80 mm wide: a table of more than five columns becomes one block per row (the first cell as the heading, then "heading  value" lines) */
   NS.rollTables = function (root) {
     Array.prototype.forEach.call(root.querySelectorAll('.sh.roll table.lines'), function (t) {
@@ -1858,7 +1979,7 @@
       box.style.cssText = 'position:fixed;left:-12000px;top:0;background:#fff';
       document.body.appendChild(box);
       var pg = PAGE[paper] || PAGE.a4, pdf = null;
-      var shots = Array.prototype.map.call(nodes, function (n) { var c = n.cloneNode(true); c.classList.remove('a5'); c.className = c.className.replace(/\bpz-\w+\b/g, '').trim(); NS.dropHints(c); box.appendChild(c); plainText(c); return c; });
+      var shots = Array.prototype.map.call(nodes, function (n) { var c = n.cloneNode(true); c.classList.remove('a5'); c.className = c.className.replace(/\bpz-\w+\b/g, '').trim(); NS.dropHints(c); NS.freshIds([c]); box.appendChild(c); plainText(c); return c; });
       return shots.reduce(function (p, c, ix) {
         /* opt.step(i, n) before each sheet (byof-salary: progress bar and Cancel for many payslips; it may throw to stop) */
         return p.then(function () { return opt && opt.step ? opt.step(ix, shots.length) : 0; }).then(function () { return window.html2canvas(c, { scale: 2, backgroundColor: '#ffffff', logging: false }); }).then(function (cv) {
@@ -2412,7 +2533,41 @@
   /* ---------- ERP C-11 / C-14 / C-15: configuration per voucher type, per business: S.vt[<type>] (and S.vt['<type>.<kind>'] for a
      kind, and a sub-type's own def) = { copies, design, paper, notes, terms, printAfter, shareAfter, afterSave: 'new' | 'list',
      showBank, showSign }. A new document starts with these; a saved one keeps its own (reprints stay as made). ---------- */
-  NS.VT_FIELDS = ['copies', 'design', 'paper', 'notes', 'terms', 'printAfter', 'shareAfter', 'afterSave', 'showBank', 'showSign'];
+  NS.VT_FIELDS = ['copies', 'design', 'paper', 'notes', 'terms', 'printAfter', 'shareAfter', 'afterSave', 'showBank', 'showSign', 'show'];
+  /* What to print (owner 30 Nov 2026): what a business shows on each kind of document, kept in the voucher type's configuration as
+     show: { key: 1 | 0 }. The last value is what prints when nothing was chosen, which is what always printed. The details a GST
+     document must carry (names, addresses, GSTINs, place of supply, HSN, tax, totals) are not on the list: they always print. */
+  NS.SHOWS = [
+    ['Your business', [['slogo', 'Logo', 1], ['sph', 'Phone', 1], ['sem', 'Email', 1], ['span', 'PAN', 0]]],
+    ['Party', [['bph', 'Mobile number', 1], ['bem', 'Email', 0], ['bcon', 'Contact person', 0], ['bpan', 'PAN', 0], ['bal', 'Total balance on the day of printing', 0], ['prev', 'Balance before and after this bill', 0]]],
+    ['Items', [['descr', 'Item descriptions', 1], ['dcol', 'Discount column when no line has a discount', 1]]],
+    ['Below the items', [['words', 'Amount in words', 1], ['hsum', 'HSN summary', 1], ['bank', 'Bank details', 1], ['qr', 'UPI QR code', 1], ['notes', 'Notes', 1], ['terms', 'Terms', 1], ['simg', 'Picture of the signature', 1]]],
+    ['Pages', [['fit', 'Set a slightly long bill tighter, to keep it on one page', 1]]]
+  ];
+  NS.showAll = function (show) { var o = {}; NS.SHOWS.forEach(function (g) { g[1].forEach(function (x) { o[x[0]] = show && show[x[0]] != null ? (+show[x[0]] ? 1 : 0) : x[2]; }); }); return o; };
+  NS.showBoxes = function (show) {
+    var o = NS.showAll(show);
+    return '<div class="pshow" data-pshow>' + NS.SHOWS.map(function (g) {
+      return '<div class="pshow-g" role="group" aria-label="' + NS.esc(g[0]) + '"><b>' + NS.esc(g[0]) + '</b>' + g[1].map(function (x) { return '<label class="chk"><input type="checkbox" data-sh="' + x[0] + '"' + (o[x[0]] ? ' checked' : '') + '> <span>' + NS.esc(x[1]) + '</span></label>'; }).join('') + '</div>';
+    }).join('') + '<p class="hint">Contact person, PAN, email and balances come from your party list and your accounts, and only print where you have saved them there. Names, addresses, GSTINs, place of supply, HSN, tax and totals always print.</p></div>';
+  };
+  NS.showRead = function (box) { var o = {}; Array.prototype.forEach.call(box.querySelectorAll('[data-sh]'), function (c) { o[c.getAttribute('data-sh')] = c.checked ? 1 : 0; }); return o; };
+  /* sent to the maker in its address (?sh=): the keys that are on */
+  NS.showPack = function (show) { var o = NS.showAll(show); return Object.keys(o).filter(function (k) { return o[k]; }).join('.') || '0'; };
+  NS.showUnpack = function (v) { if (!v) return null; var on = String(v).split('.'), o = NS.showAll(); Object.keys(o).forEach(function (k) { o[k] = on.indexOf(k) >= 0 ? 1 : 0; }); return o; };
+  /* the name and address block of a business or a party: the address first, then every other detail under its own label, in line */
+  NS.idAddr = function (x, ph) {
+    var a = String(x.addr || ''), l = a.toLowerCase(), c = String(x.city || '').trim(), n = String(x.pin || '').trim();
+    var cp = [c && l.indexOf(c.toLowerCase()) < 0 ? c : '', n && l.indexOf(n) < 0 ? n : ''].filter(Boolean).join(' - ');
+    var t = [NS.esc(a).replace(/\n/g, '<br>'), NS.esc(cp)].filter(Boolean).join('<br>');
+    return t ? '<p class="ad">' + t + '</p>' : ph ? '<p class="ph">' + ph + '</p>' : '';
+  };
+  NS.idFields = function (rows) {   /* [label, html] */
+    rows = rows.filter(function (r) { return r && r[1]; });
+    return rows.length ? '<div class="fl">' + rows.map(function (r) { return '<p><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></p>'; }).join('') + '</div>' : '';
+  };
+  NS.mono = function (v) { return v ? '<b class="mono">' + NS.esc(v) + '</b>' : ''; };
+  NS.stateTxt = function (c) { return c ? NS.esc(NS.stateName(c)) + ' (' + NS.esc(c) + ')' : ''; };
   NS.vtCfg = function (S, type, kind, sub) {
     S = S || {}; var V = S.vt || {}, out = {};
     [V[type], kind && /p$/.test(kind) ? V[type + '.' + kind.slice(0, -1)] : null, kind ? V[type + '.' + kind] : null, (NS.nxSub(S, typeof sub === 'object' && sub ? sub.id : sub) || {}).def].forEach(function (x) {
@@ -2537,16 +2692,49 @@
     return out;
   }
   function pkWord(inp) { var q = qaOf(inp); return q ? (q.kind === 'item' ? NS.t('pk.newi') : NS.t('pk.newp')) : ''; }
+  /* On a phone the list is a panel at the bottom of the screen, and the keyboard stays away until "Type to search" is tapped.
+     Until 1 Dec 2026 opening the list also opened the keyboard, the keyboard changed the window's size, and the list closed on
+     every change of size: nobody could choose a party or an item on an Android phone. Never close it on resize again. */
+  function pkTouch() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
   function pkClose(back) {
     if (!PK.box) return;
     var inp = PK.inp; PK.box.remove(); PK.box = null; PK.inp = null;
-    document.removeEventListener('mousedown', pkOut, true); window.removeEventListener('resize', pkClose0); window.removeEventListener('scroll', pkScroll, true);
+    if (PK.bg) { PK.bg.remove(); PK.bg = null; }
+    if (PK.cw) { var w = PK.cw; PK.cw = null; w.onclose = null; try { w.destroy(); } catch (e) {} }
+    if (PK.dlg) { PK.dlg.removeEventListener('cancel', pkCancel, true); PK.dlg = null; }
+    document.removeEventListener('mousedown', pkOut, true); window.removeEventListener('resize', pkFit); window.removeEventListener('scroll', pkScroll, true); window.removeEventListener('hashchange', pkClose0);
+    pkViews().forEach(function (v) { v.removeEventListener('resize', pkFit); v.removeEventListener('scroll', pkFit); });
     if (back && inp && document.contains(inp)) { inp._pkSkip = Date.now(); inp.focus(); }
   }
   function pkClose0() { pkClose(false); }
+  function pkCancel(e) { if (e.target === PK.dlg) { e.preventDefault(); e.stopImmediatePropagation(); pkClose(true); } }
+  /* the window changed size (the phone's keyboard, the phone turned, a computer window made smaller): the list moves with it */
+  function pkFit() { if (!PK.box) return; if (!document.contains(PK.inp) || !PK.inp.getClientRects().length) pkClose(false); else pkPlace(); }
+  /* the part of the screen you can see above the keyboard: this page's own, and the App's when this page is shown inside it */
+  function pkTop() { try { return window.parent !== window && window.frameElement && window.parent.visualViewport ? window.parent : null; } catch (e) { return null; } }
+  function pkViews() { var l = [], p = pkTop(); if (window.visualViewport) l.push(window.visualViewport); if (p) l.push(p.visualViewport); return l; }
+  function pkSeen() {
+    var v = window.visualViewport, a = v ? v.offsetTop : 0, z = v ? v.offsetTop + v.height : window.innerHeight, p = pkTop();
+    if (p) { var f = window.frameElement.getBoundingClientRect(), pv = p.visualViewport; a = Math.max(a, pv.offsetTop - f.top); z = Math.min(z, pv.offsetTop + pv.height - f.top); }
+    return { top: a, bottom: Math.max(z, a + 160), wide: window.innerWidth };
+  }
+  NS.seen = pkSeen;
+  NS.pkBack = function () { if (!PK.box) return false; pkClose(true); return true; };   /* the phone's Back closes the list first, not the voucher under it */
   function pkScroll(e) { if (PK.box && !PK.box.contains(e.target)) pkPlace(); }
-  function pkOut(e) { if (PK.box && !PK.box.contains(e.target) && e.target !== PK.inp) pkClose(false); }
+  function pkOut(e) { if (PK.box && !PK.box.contains(e.target) && e.target !== PK.inp && e.target !== PK.bg) pkClose(false); }
+  /* the phone panel: as tall as its names need (not more than 4/5 of the screen) and it keeps that height while you search */
+  function pkSheet() {
+    var b = PK.box, ul = b.querySelector('.pk-ul'), s = pkSeen(), see = s.bottom - s.top, at = ul.scrollTop;
+    if (PK.wide !== s.wide) { PK.wide = s.wide; PK.h = 0; PK.full = 0; }
+    PK.full = Math.max(PK.full, see);
+    b.style.height = 'auto'; b.style.maxHeight = 'none';
+    PK.h = Math.max(PK.h, 200, Math.min(b.offsetHeight, Math.round(PK.full * 0.8)));
+    var h = Math.min(PK.h, see - 8), y = s.bottom - h;
+    b.style.height = h + 'px'; b.style.top = y + 'px'; ul.scrollTop = at;
+    var off = b.getBoundingClientRect().top - y; if (Math.abs(off) > 1) b.style.top = (y - off) + 'px';   /* inside a box that moves what it holds */
+  }
   function pkPlace() {
+    if (PK.touch) { pkSheet(); return; }
     var b = PK.box, r = PK.inp.getBoundingClientRect(), w = Math.max(r.width, 300), vh = window.innerHeight, vw = window.innerWidth;
     b.style.width = Math.min(w, vw - 16) + 'px';
     b.style.left = Math.max(8, Math.min(r.left, vw - Math.min(w, vw - 16) - 8)) + 'px';
@@ -2563,47 +2751,73 @@
     var f = inp.form || inp.closest('form, dialog, .card, section') || document.body;
     var all = [].filter.call(f.querySelectorAll('input,select,textarea'), function (x) { return !x.disabled && x.type !== 'hidden' && x.type !== 'checkbox' && x.offsetParent !== null && !x.closest('details:not([open])'); });
     var i = all.indexOf(inp); inp._pkSkip = Date.now();
+    if (PK.touch) { if (document.contains(inp)) inp.focus({ preventScroll: true }); return; }   /* the next box would open the keyboard over the form */
     if (i >= 0 && all[i + 1]) all[i + 1].focus(); else inp.focus();
   }
   function pkDraw() {
-    var q = PK.box.querySelector('.pk-q'), ul = PK.box.querySelector('.pk-ul'), t = q.value.trim().toLowerCase();
-    var L = PK.opts.filter(function (o) { return !t || (o.v + ' ' + o.l).toLowerCase().indexOf(t) >= 0; });
-    L.sort(function (a, b) { var x = a.v.toLowerCase().indexOf(t) === 0 ? 0 : 1, y = b.v.toLowerCase().indexOf(t) === 0 ? 0 : 1; return x - y; });
+    var q = PK.box.querySelector('.pk-q'), ul = PK.box.querySelector('.pk-ul'), t = q.value.trim().toLowerCase(), cur = PK.inp.value.trim(), all = PK.all;
+    /* just opened: every name, with the one in the box marked, so another one can be chosen at once */
+    var L = PK.opts.filter(function (o) { return all || !t || (o.v + ' ' + o.l).toLowerCase().indexOf(t) >= 0; });
+    if (!all) L.sort(function (a, b) { var x = a.v.toLowerCase().indexOf(t) === 0 ? 0 : 1, y = b.v.toLowerCase().indexOf(t) === 0 ? 0 : 1; return x - y; });
     L = L.slice(0, 200);
     var nw = pkWord(PK.inp), exact = L.some(function (o) { return o.v.toLowerCase() === t; });
     var rows = L.map(function (o, i) { return '<li role="option" class="pk-o" data-v="' + NS.esc(o.v) + '" id="pk-o' + i + '"><b>' + NS.esc(o.v) + '</b>' + (o.l ? '<small>' + NS.esc(o.l) + '</small>' : '') + '</li>'; });
     if (t && !exact) rows.push('<li role="option" class="pk-o pk-typed" data-v="' + NS.esc(q.value.trim()) + '">' + NS.esc(NS.t('pk.use', { v: q.value.trim() })) + '</li>');
+    if (cur && (all || !t)) rows.push('<li role="option" class="pk-o pk-typed" data-clear="1">\u2715 ' + NS.esc(NS.t('it.rm')) + ': ' + NS.esc(cur) + '</li>');
     if (nw) rows.push('<li role="option" class="pk-o pk-new" data-new="1">+ ' + NS.esc(nw) + (t && !exact ? ': ' + NS.esc(q.value.trim()) : '') + '</li>');
     ul.innerHTML = rows.join('') || '<li class="pk-none">' + NS.esc(NS.t('pk.none')) + '</li>';
-    PK.at = 0; pkMark();
+    PK.at = 0;
+    if (all) {
+      var w = cur.toLowerCase(), k = -1;
+      [].forEach.call(ul.querySelectorAll('.pk-o'), function (x, i) { if (k < 0 && w && (x.getAttribute('data-v') || '').toLowerCase() === w) k = i; });
+      PK.at = k >= 0 ? k : PK.touch ? -1 : 0;
+    }
+    pkMark();
   }
   function pkMark() {
-    var o = PK.box.querySelectorAll('.pk-o'); if (!o.length) return;
+    var o = PK.box.querySelectorAll('.pk-o'); if (!o.length || PK.at === -1) return;
     PK.at = Math.max(0, Math.min(PK.at, o.length - 1));
     [].forEach.call(o, function (x, i) { x.classList.toggle('on', i === PK.at); x.setAttribute('aria-selected', i === PK.at ? 'true' : 'false'); });
     o[PK.at].scrollIntoView({ block: 'nearest' });
   }
   function pkChoose(li) {
     if (!li) return;
+    if (li.getAttribute('data-clear')) { pkPick(''); return; }
     if (li.getAttribute('data-new')) { var inp = PK.inp, v = PK.box.querySelector('.pk-q').value.trim(); pkClose(false); inp.value = v; inp._pkSkip = Date.now(); inp.focus(); NS.quickAdd(inp); return; }
     pkPick(li.getAttribute('data-v'));
   }
   function pkOpen(inp, typed) {
     if (PK.box) pkClose(false);
-    var b = PK.box = NS.el('div', { 'class': 'pk-box', role: 'dialog', 'aria-label': (inp.labels && inp.labels[0] ? inp.labels[0].textContent : '') || NS.t('pk.pick') });
-    b.innerHTML = '<input class="pk-q" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="' + NS.esc(NS.t('pk.find')) + '">' +
+    var tch = PK.touch = pkTouch(), host = inp.closest('dialog[open]') || document.body;   /* inside a box shown on top of the page, or it would sit behind it */
+    var name = ((inp.labels && inp.labels[0] ? inp.labels[0].textContent : '') || inp.getAttribute('aria-label') || '').replace(/[*?]+\s*$/, '').trim() || NS.t('pk.pick');
+    PK.h = PK.full = PK.wide = 0; PK.all = typed == null;
+    if (tch) { PK.bg = NS.el('div', { 'class': 'pk-bg', 'data-still': '' }); host.appendChild(PK.bg); PK.bg.addEventListener('click', function (e) { e.stopPropagation(); pkClose(true); }); }
+    var b = PK.box = NS.el('div', { 'class': 'pk-box' + (tch ? ' pk-sheet' : ''), tabindex: '-1', 'data-still': '', role: 'dialog', 'aria-label': name });   /* data-still: the screen's fade would move it while its place is worked out */
+    b.innerHTML = (tch ? '<div class="pk-top"><b>' + NS.esc(name) + '</b><button type="button" class="pk-x" data-noic aria-label="' + NS.esc(NS.t('blk.close')) + '">\u2715</button></div>' : '') + '<input class="pk-q" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="' + NS.esc(NS.t('pk.find')) + '">' +
       '<ul class="pk-ul" role="listbox"></ul><p class="pk-hint">' + NS.esc(NS.t('pk.hint')) + '</p>';
-    (inp.closest('dialog[open]') || document.body).appendChild(b);   /* inside a box shown on top of the page, or it would sit behind it */
+    host.appendChild(b);
     PK.inp = inp; PK.opts = pkOpts(inp);
     var q = b.querySelector('.pk-q');
-    q.value = typed != null ? typed : inp.value;
-    pkPlace(); pkDraw();
-    q.focus(); if (typed == null) q.select();
-    q.addEventListener('input', pkDraw);
+    q.value = typed != null ? typed : tch ? '' : inp.value;
+    if (!tch) pkPlace();
+    pkDraw(); if (tch) { pkPlace(); pkMark(); }
+    if (tch && typed == null) b.focus({ preventScroll: true }); else { q.focus(); if (typed == null) q.select(); }
+    q.addEventListener('input', function () { PK.all = false; pkDraw(); });
+    if (tch) {
+      b.querySelector('.pk-x').addEventListener('click', function () { pkClose(true); });
+      /* the phone's Back: a voucher screen asks NS.pkBack (desk.js); any other box or page is told here */
+      if (host !== document.body && !host.classList.contains('vs')) { PK.dlg = host; host.addEventListener('cancel', pkCancel, true); }
+      else if (host === document.body && typeof CloseWatcher === 'function') setTimeout(function () {
+        if (PK.box !== b) return;
+        try { PK.cw = new CloseWatcher(); PK.cw.onclose = function () { PK.cw = null; if (PK.box === b) pkClose(true); }; } catch (e) { PK.cw = null; }
+      }, 0);
+    }
     /* a list that is still being read (NS.suggest fills it on focus): drawn again when it arrives */
-    if (window.MutationObserver) { var mo = new MutationObserver(function () { if (PK.inp !== inp) { mo.disconnect(); return; } var at = PK.at; PK.opts = pkOpts(inp); pkDraw(); PK.at = at; pkMark(); });
+    if (window.MutationObserver) { var mo = new MutationObserver(function () { if (PK.inp !== inp) { mo.disconnect(); return; } var at = PK.at; PK.opts = pkOpts(inp); pkDraw(); if (PK.touch) pkPlace(); if (!PK.all) { PK.at = at; pkMark(); } });
       [inp.getAttribute('list') || ''].concat(inp._pkLists || []).forEach(function (id) { var d = document.getElementById(id); if (d) mo.observe(d, { childList: true }); }); }
-    q.addEventListener('keydown', function (e) {
+    b.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'BUTTON' && e.key !== 'Escape') return;
+      if (e.target !== q && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { q.focus(); return; }   /* a keyboard joined to a phone or tablet: the letter goes into the search */
       if (e.key === 'ArrowDown') { e.preventDefault(); PK.at++; pkMark(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); PK.at--; pkMark(); }
       else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); var on = b.querySelector('.pk-o.on'); if (on) pkChoose(on); else if (q.value.trim()) pkPick(q.value.trim()); else pkClose(true); }
@@ -2612,7 +2826,8 @@
     });
     b.addEventListener('mousedown', function (e) { if (e.target !== q) e.preventDefault(); });
     b.addEventListener('click', function (e) { var li = e.target.closest('.pk-o'); if (li) pkChoose(li); });
-    document.addEventListener('mousedown', pkOut, true); window.addEventListener('resize', pkClose0); window.addEventListener('scroll', pkScroll, true);
+    document.addEventListener('mousedown', pkOut, true); window.addEventListener('resize', pkFit); window.addEventListener('scroll', pkScroll, true); window.addEventListener('hashchange', pkClose0);
+    pkViews().forEach(function (v) { v.addEventListener('resize', pkFit); v.addEventListener('scroll', pkFit); });
   }
   function pkWant(x) { return x && x.tagName === 'INPUT' && x.getAttribute('list') && x.type !== 'search' && !x.hasAttribute('data-nopick') && !x.closest('[data-nopick], .pk-box'); }
   function pkSet(el) {

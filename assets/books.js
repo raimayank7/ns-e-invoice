@@ -18,7 +18,9 @@
                                  (a 'party' = the party's account; side 'recv' customer / 'pay' supplier decides how bill-wise dues read it)
      oinc                        other income received (interest, rent, commission, dividend, scrap, claims ...; Accounts coverage WP-2):
                                  head, amount received, tds (cut by the payer); Dr cash/bank + TDS receivable, Cr inc:<head>; payer kept apart
-     taxpay                      tax paid to the government or a refund (WP-4), kind gst | tds | tcs | adv | gstref | itref: see taxPay()
+     taxpay                      tax paid to the government or a refund (WP-4), kind gst | gtds | tds | tcs | adv | gstref | itref: see taxPay()
+     pbill gstTds                GST TDS (section 51) cut on a purchase bill: supplier Dr, gsttds-igst / -cgst / -sgst Cr on the bill date, the bill's
+                                 due is less by it; purchase value and GST credit stay (fields and sources: gtdscore.js)
      gstset                      GSTR-3B set-off of one tax period (WP-4): output tax settled by input credit and the cash ledger, see gstSet()
      receipt / voucher disc      cash discount at settlement (WP-3): receipt Dr discount allowed, voucher (app-made) Cr discount received; settles that much more
      wo                          write-off of a bill's balance (WP-3): side recv (reason bad -> bad debts, small / disc -> discount allowed) or
@@ -316,6 +318,7 @@
         if (t.round) (t.round > 0 ? s2 : o2)('round-off', Math.abs(t.round));
         o2(P, t.total);
         if (R === 'buy' && tdsBk(d)) { dr(P, tdsBk(d)); cr('tds-payable', tdsBk(d)); }   /* ERP round 2 S-20: TDS cut when the bill is booked */
+        if (R === 'buy') { var gt = gstTds(d); dr(P, gt.amt); cr('gsttds-igst', gt.igst); cr('gsttds-cgst', gt.cgst); cr('gsttds-sgst', gt.sgst); }   /* GST TDS (section 51) on the bill */
       }
     } else if (R === 'exp') {
       amt = num(d.amount); var g = num(d.gst), itc = d.itc && g ? r2(amt * g / (100 + g)) : 0;
@@ -462,6 +465,14 @@
     SADV = 'sadv:', INTL = 'exp:interest on loan', LWFX = 'exp:employer contribution to labour welfare fund';
   /* ERP round 2 S-20: TDS cut when a purchase bill or expense is booked (d.tds = { sec, rate, base, amt }) */
   function tdsBk(d) { return d && d.tds && (d.type === 'pbill' || d.type === 'exp') ? r2(num(d.tds.amt)) : 0; }
+  /* GST TDS (section 51 CGST Act) on a purchase bill, d.gstTds (gtdscore.js): { igst, cgst, sgst, amt }, all 0 without it or on a return */
+  function gstTds(d) {
+    var g = d && d.type === 'pbill' && d.kind !== 'return' && d.gstTds || {}, o = { igst: r2(num(g.igst)), cgst: r2(num(g.cgst)), sgst: r2(num(g.sgst)) };
+    o.amt = r2(o.igst + o.cgst + o.sgst);
+    return o;
+  }
+  /* everything kept back from the supplier on the bill itself: TDS (income-tax) and GST TDS */
+  function cutBk(d) { return r2(tdsBk(d) + gstTds(d).amt); }
   /* a voucher or petty cash head: an advance to staff is money still owed back, not an expense */
   function expAcct(head) { var k = key(head || 'Miscellaneous'); return /^(advance to staff|staff advance|advance to employee|employee advance)s?$/.test(k) ? SADV + 'staff' : 'exp:' + k; }
   function loanAcct(d) { return (d.lt === 'od' ? 'od:' : 'loan:') + key(d.lender || partyName(d) || 'loan'); }
@@ -552,6 +563,7 @@
   var INTX = 'exp:interest on late payment of tax', FEEX = 'exp:late fee and penalty', ITCREV = 'exp:gst input credit reversed', ITCHOLD = 'gst-itc-held';
   /* what a tax payment debits (refunds: credits): [[account, amount]] and the total paid (received).
      gst      challan PMT-06: the money goes into the electronic cash ledger of each major head (gst.<head>.<minor head>)
+     gtds     GST TDS paid for a month (GSTR-7): d.gst.<igst|cgst|sgst>.tax clears gsttds-<head>; .int and .fee are expenses
      tds/tcs  challan of TDS or TCS deducted / collected: tax clears TDS (TCS) payable, interest and late fee are expenses
      adv      advance tax or self-assessment tax: d.to 'drw' (a proprietor's own tax = drawings) or 'oca' (tax paid in advance)
      gstref   GST refund received back from the cash ledger; itref income-tax refund (back to drawings or tax paid in advance) */
@@ -559,6 +571,7 @@
     var L = [];
     function add(a, v) { v = r2(num(v)); if (v) L.push([a, v]); }
     if (d.kind === 'gst' || d.kind === 'gstref') GSTH.forEach(function (h) { var g = d.gst && d.gst[h] || {}; add('gstcash-' + h, MINOR.reduce(function (s, m) { return s + num(g[m]); }, 0)); });
+    else if (d.kind === 'gtds') GSTH.forEach(function (h) { var g = d.gst && d.gst[h] || {}; if (h === 'cess') return; add('gsttds-' + h, g.tax); add(INTX, g['int']); add(FEEX, g.fee); });   /* GST TDS of purchase bills, with GSTR-7 */
     else if (/^(tds|tcs|pf|esi|pt|lwf)$/.test(d.kind)) { add(d.kind + '-payable', d.tax); add(INTX, d['int']); add(FEEX, d.fee); }   /* pf / esi / pt: from salary slips (F2-17) */
     else add(d.to === 'oca' ? 'oca:advance income tax' : 'drw:drawings', d.amount);
     return { lines: L, total: r2(L.reduce(function (s, l) { return s + l[1]; }, 0)) };
@@ -678,7 +691,7 @@
       }
       else if (R === 'sdeb') bill(d, 'recv', itemTotals(d).total);
       else if (R === 'buy') {
-        t = itemTotals(d); bill(d, 'pay', d.type === 'self' ? t.taxable : r2(t.total - tdsBk(d)));   /* less TDS cut on booking (S-20) */
+        t = itemTotals(d); bill(d, 'pay', d.type === 'self' ? t.taxable : r2(t.total - cutBk(d)));   /* less TDS (S-20) and GST TDS cut on the bill */
         if (d.type === 'self' && d.status === 'sipaid') credits.push({ side: 'pay', amt: t.taxable, to: d.id, date: d.date });
       }
       else if (R === 'exp' && d.mode === 'credit') bill(d, 'pay', r2(num(d.amount) - tdsBk(d)));
@@ -1051,7 +1064,7 @@
   }
 
   var API = { num: num, r2: r2, key: key, role: role, itemTotals: itemTotals, postings: postings, inBooks: inBooks, parties: parties, accounts: accounts,
-    taxPay: taxPay, gstSet: gstSet, rcmTax: rcmTax, itcBlk: itcBlk, lineItc: lineItcOf, provision: provision, salSplit: salSplit, dedKind: dedKind, tdsBk: tdsBk, rentTotal: rentTotal, expAcct: expAcct, loanAcct: loanAcct, schedule: schedule, emiOf: emiOf, loanLeft: loanLeft, addMonths: addMonths, SADV: SADV, advTax: advTax, advAdjust: advAdjust, inBooks0: inBooks0, GADV: GADV, bills: bills, ageing: ageing, overdue: overdue, chargeLines: chargeLines, tcsRate: tcsRate, tcsPan: tcsPan, panOk: panOk, addDays: addDays, mainRate: mainRate, statement: statement, book: book, isExpInv: isExpInv, asInvoice: asInvoice, daysBetween: daysBetween, moneyAcct: moneyAcct, payAcct: payAcct, isBank: isBank, bankKey: bankKey, bankOf: bankOf, setBanks: setBanks, bankName: bankName, bankList: bankList, contraKind: contraKind, contraSide: contraSide, bounced: bounced, partyName: partyName, partiesOf: partiesOf, jvAcct: jvAcct,
+    taxPay: taxPay, gstSet: gstSet, rcmTax: rcmTax, itcBlk: itcBlk, lineItc: lineItcOf, provision: provision, salSplit: salSplit, dedKind: dedKind, tdsBk: tdsBk, gstTds: gstTds, cutBk: cutBk, rentTotal: rentTotal, expAcct: expAcct, loanAcct: loanAcct, schedule: schedule, emiOf: emiOf, loanLeft: loanLeft, addMonths: addMonths, SADV: SADV, advTax: advTax, advAdjust: advAdjust, inBooks0: inBooks0, GADV: GADV, bills: bills, ageing: ageing, overdue: overdue, chargeLines: chargeLines, tcsRate: tcsRate, tcsPan: tcsPan, panOk: panOk, addDays: addDays, mainRate: mainRate, statement: statement, book: book, isExpInv: isExpInv, asInvoice: asInvoice, daysBetween: daysBetween, moneyAcct: moneyAcct, payAcct: payAcct, isBank: isBank, bankKey: bankKey, bankOf: bankOf, setBanks: setBanks, bankName: bankName, bankList: bankList, contraKind: contraKind, contraSide: contraSide, bounced: bounced, partyName: partyName, partiesOf: partiesOf, jvAcct: jvAcct,
     vtype: vtype, ledger: ledger, billwise: billwise, groupsOf: groupsOf, groupChain: groupChain, partyGroup: partyGroup, inGroup: inGroup, groupTree: groupTree,
     partyMoves: partyMoves, groupSummary: groupSummary, groupDues: groupDues, topParties: topParties, BUILTIN: BUILTIN };
   API.setBillwise = setBillwise; API.isStrict = isStrict; API.obBills = obBills; API.ledSplit = ledSplit; API.setItemLedgers = setItemLedgers; API.ledAcct = ledAcct; API.ledName = ledName; API.baseAcct = baseAcct; API.genTotal = genTotal; API.genAcct = genAcct; API.interest = interest; API.creditCheck = creditCheck; API.openBillsAt = openBillsAt;   /* ERP Round 2, r2-billwise */

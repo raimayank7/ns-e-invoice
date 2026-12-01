@@ -59,7 +59,7 @@ html[data-pack=blue]{--r:6px}
 /* no side menu only where the top menu bar is there (App on a computer); phones, tablets and My data keep the side menu, else they would have no full menu at all */
 @media (min-width:1100px) and (pointer:fine){html[data-pack=blue].mb-on{--sw:0px}html[data-pack=blue].mb-on :is(.side,.side-fold,.side-btn){display:none!important}}
 html[data-pack=blue] .hd{background:var(--bar);border-bottom:0}
-html[data-pack=blue] .hd .brand{background:var(--surface);padding:3px 12px;border-radius:999px;flex:none;width:auto}
+html[data-pack=blue] .hd .brand{background:var(--surface);padding:1px 10px 1px 6px;gap:5px;border-radius:999px;flex:none;width:auto;min-width:0}
 html[data-pack=blue] .card{box-shadow:none;border-radius:6px}
 html[data-pack=blue] .rows li{border-radius:6px;border-inline-start:4px solid var(--accent)}
 html[data-pack=blue] .btn{border-radius:6px}
@@ -140,6 +140,7 @@ html[data-pack=dock] .hd{background:transparent;border-bottom:0}
   html[data-pack=blue] .sc-i,html[data-pack=dock] .sc-i{padding:16px 14px;font-size:.95rem;border-radius:var(--r);min-height:64px}
   html[data-pack=dock] .sc-i{border:0;background:var(--surface);box-shadow:0 2px 10px rgba(40,20,100,.14);font-weight:600}
   html[data-pack=blue].sc-on .dash-logo,html[data-pack=dock].sc-on .dash-logo{min-height:0!important}
+  html[data-pack=blue] .dash-logo .brand,html[data-pack=dock] .dash-logo .brand{gap:8px}
   html[data-pack=blue] .dash-logo .mk,html[data-pack=dock] .dash-logo .mk{height:64px!important}
   html[data-pack=blue] .dash-logo b.nsb,html[data-pack=dock] .dash-logo b.nsb{font-size:44px!important}
 }
@@ -180,6 +181,7 @@ html[data-pack=rose] .side a{border-radius:999px}
   html[data-pack=rose].sc-on .sc-panel h3{grid-column:1/-1}
   html[data-pack=rose] .sc-i{padding:16px 14px;font-size:.95rem;border:0;border-radius:16px;background:var(--surface);box-shadow:0 2px 12px rgba(190,24,93,.14);min-height:64px;font-weight:600}
   html[data-pack=rose].sc-on .dash-logo{min-height:0!important}
+  html[data-pack=rose] .dash-logo .brand{gap:8px}
   html[data-pack=rose] .dash-logo .mk{height:64px!important}
   html[data-pack=rose] .dash-logo b.nsb{font-size:44px!important}
 }
@@ -309,6 +311,17 @@ html[data-pack=contrast] .hd nav{gap:2px}html[data-pack=contrast] .hd .icon-btn{
 html[data-pack=contrast] dialog.vs .vt-nav{flex-wrap:wrap;gap:4px}
 html[data-pack=contrast] dialog.vs .vt-nav :is(.btn,input){min-height:40px;padding:2px 8px;font-size:.9rem}
 }
+/* Ctrl+B folds the side menu in every pack (30 Nov 2026): a pack's own menu width must not win over the folded one */
+@media (min-width:861px){
+html[data-pack].side-mini:where(:not([data-pack=blue].mb-on,[data-pack=dock].mb-on)){--sw:64px}
+html[data-pack=graphite].side-mini{--sw:60px}
+html[data-pack=ocean].side-mini{--sw:84px}
+html[data-pack].side-mini .side a{min-height:40px;padding:6px;justify-content:center}
+html[data-pack=earth].side-mini .side a::before{display:block}   /* Ledger book has no icons beside its names: folded, the icon is all there is */
+html[data-pack=forest].side-mini .side-g{border-top-width:2px}
+html[data-pack=contrast].side-mini .side a{min-height:44px}
+}
+@media (min-width:1100px) and (pointer:fine){html[data-pack=blue].mb-on.side-mini,html[data-pack=dock].mb-on.side-mini{--sw:0px}}
 /* on phones there is no side menu beside the screen: the pack's side-menu width and sheet frame must not squeeze the voucher screen */
 @media (max-width:860px){
 html[data-pack]{--sw:0px}

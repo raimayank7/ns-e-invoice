@@ -334,6 +334,7 @@
           '<div class="f"><label for="d-copies">' + esc(t('l.copies')) + '</label><select id="d-copies">' + COPIES[copyKey()].map(function (k, i) { return '<option value="' + (i + 1) + '">' + esc(t(i ? 'cps.n' : 'cps.1', { n: i + 1 })) + '</option>'; }).join('') + '</select><small class="hint">' + esc(t('h.copies')) + '</small></div>' : '') +
         '<div class="f"><label for="d-paper">' + esc(t('l.paper')) + '</label><select id="d-paper">' + PAPERS.map(function (k) { return '<option value="' + k + '">' + esc(NS.ppName(k)) + '</option>'; }).join('') + '</select></div>' +
         NS.designField('d-design') +
+        '<details class="f wide pshow-d"><summary>What to print</summary>' + NS.showBoxes(vtOf(doc).show) + '<p class="hint" data-pshow-st>Your choice is used for every document of this kind, old and new.</p></details>' +
         (T.pay ? '<div class="f"><label for="d-status">' + esc(t('l.pay')) + '</label><select id="d-status"><option value="unpaid">' + esc(t('pay.unpaid')) + '</option><option value="paid">' + esc(t('pay.paid')) + '</option></select></div>'
           : '<div class="f"><label for="d-status">' + esc(t('l.qstat')) + '</label><select id="d-status">' + stList().map(function (k) { return '<option value="' + k + '">' + esc(t('qs.' + k)) + '</option>'; }).join('') + '</select></div>') +
         '<div class="f"><span class="lbl" id="acc-lbl">' + esc(t('l.colour')) + '</span><div class="swatches" role="radiogroup" aria-labelledby="acc-lbl">' + ACCENTS.map(function (c, i) { return '<button type="button" role="radio" class="sw" data-accent="' + c + '" style="--c:' + c + '" aria-label="' + esc(t('colour.n', { n: i + 1 })) + '"></button>'; }).join('') + '</div></div>' +
@@ -663,12 +664,49 @@
     var out = [c && a.indexOf(c.toLowerCase()) < 0 ? c : '', n && a.indexOf(n) < 0 ? n : ''].filter(Boolean).join(' ');
     return out ? '<p>' + esc(out) + '</p>' : '';
   }
-  function party(p, title) {
+  /* ---------- what to print (core.js NS.SHOWS) ---------- */
+  var SHOW1 = NS.showUnpack(new URLSearchParams(location.search).get('sh'));   /* the App's Print box: for this one print only */
+  function shows(d) { return d && d._show ? NS.showAll(d._show) : SHOW1 || NS.showAll(vtOf(d).show); }
+  /* details a bill does not carry itself: the party's own record, and the accounts for its balance. Read only when a choice needs them. */
+  var EX = null, EXP = null;
+  function needsEx(o) { return o.bem || o.bcon || o.bpan || o.bal || o.prev; }
+  function readEx(d) {
+    var o = shows(d); if (!needsEx(o)) return Promise.resolve();
+    if (EX && (EX.docs || !(o.bal || o.prev))) return Promise.resolve();
+    if (EXP) return EXP;
+    EXP = Promise.all([NSStore.list('party'), o.bal || o.prev ? NSStore.list('doc') : null]).then(function (r) { EX = { party: r[0] || [], docs: r[1] }; EXP = null; }, function () { EX = { party: [], docs: null }; EXP = null; });
+    return EXP;
+  }
+  document.addEventListener('ns-data', function () { if (EX) { EX = null; if (doc && needsEx(shows(doc))) readEx(doc).then(function () { draw(); }); } });
+  function panOf(x) { return x && (x.pan || (String(x.gstin || '').length === 15 ? x.gstin.slice(2, 12) : '')) || ''; }
+  function master(p) { var k = key(p && p.name); return k && EX ? NS.forBiz(EX.party, doc.seller).filter(function (x) { return key(x.name) === k; })[0] || {} : {}; }
+  function drcr(b) { return Math.abs(b) < .005 ? 'Nil' : NS.money(Math.abs(b)) + (b > 0 ? ' Dr' : ' Cr'); }
+  /* the balance from the accounts: everything else of this party, plus this document as it stands on the paper */
+  function balances(d, tt) {
+    if (!EX || !EX.docs || !window.NSBooks || !String(d.buyer && d.buyer.name || '').trim()) return null;
+    var k = NSBooks.key(d.buyer.name), me = d.id || editingId || '(new)', biz = d.seller.name, at = d.created || Date.now();
+    function bal(l) { return (NSBooks.parties(l, biz)[k] || { bal: 0 }).bal; }
+    try {
+      var rest = EX.docs.filter(function (x) { return x.id !== me; });
+      var before = rest.filter(function (x) { return (x.date || '') < d.date || x.date === d.date && (x.created || 0) < at; });
+      var one = Object.assign({}, d, { id: me, type: type === 'exp' ? 'expinv' : type, total: tt.grand }), b0 = bal(before);
+      return { now: bal(rest.concat([one])), before: b0, after: bal(before.concat([one])), posts: Math.abs(bal([one])) > .004 };
+    } catch (e) { return null; }
+  }
+  function balRows(d, tt) {
+    var o = shows(d); if (!o.bal && !o.prev) return [];
+    var b = balances(d, tt), out = []; if (!b) return out;
+    if (o.prev && b.posts) out.push(['Balance before this ' + (type === 'note' ? 'note' : 'bill'), drcr(b.before)], ['Balance after this ' + (type === 'note' ? 'note' : 'bill'), drcr(b.after)]);
+    if (o.bal) out.push(['Total balance on ' + NS.fmtDate(NS.today()), drcr(b.now)]);
+    return out;
+  }
+  function party(p, title, o, main) {
     if (!p || !(p.name || p.addr)) return '<div class="pt"><h4>' + title + '</h4><p class="ph">Customer name and address</p></div>';
-    return '<div class="pt"><h4>' + title + '</h4><b>' + esc(p.print || p.name) + '</b>' + (p.addr ? '<p>' + esc(p.addr).replace(/\n/g, '<br>') + '</p>' : '') + cityPin(p) +
-      (p.state ? '<p>' + esc(NS.stateName(p.state)) + ' (' + p.state + ')</p>' : '') +
-      (p.gstin ? '<p>' + P.gstin + ': <b class="mono">' + esc(p.gstin) + '</b></p>' : '') +
-      (p.phone ? '<p>' + P.ph + ': ' + esc(p.phone) + '</p>' : '') + '</div>';
+    var m = main && needsEx(o) ? master(p) : {};
+    return '<div class="pt"><h4>' + title + '</h4><div class="pt-a"><b>' + esc(p.print || p.name) + '</b>' + NS.idAddr(p) + '</div>' +
+      NS.idFields([o.bcon && m.contact ? ['Contact', esc(m.contact)] : null, ['State', NS.stateTxt(p.state)], [P.gstin, NS.mono(p.gstin)],
+        main && o.bpan ? ['PAN', NS.mono(panOf(p) || panOf(m))] : null,
+        !main || o.bph ? [P.ph, esc(p.phone)] : null, main && o.bem ? ['Email', esc(p.email || m.email)] : null]) + '</div>';
   }
   /* a composition dealer's bill of supply, and its cash memo, carry the Rule 49 / composition line (round C) */
   function compOn(d) { return d.kind === 'supply' && d.comp !== false || type === 'cashmemo' && !!d.seller && d.seller.reg === 'comp' && !taxOn(d); }
@@ -700,51 +738,51 @@
   }
   function colLbl(tax, d) { return tax || type === 'invoice' && (!d || d.kind === 'tax') ? P.taxable : T.purpose ? P.value : P.amount; }
   function made() { return NS.creditLine('made'); }
+  function balHtml(d, tt) { var r = balRows(d, tt); return r.length ? '<table class="tot balt">' + r.map(function (x) { return '<tr><th>' + esc(x[0]) + '</th><td>' + x[1] + '</td></tr>'; }).join('') + '</table>' : ''; }
   function bankHtml(s) {
     return '<div class="bank"><h4>' + P.bank + '</h4><p>' + esc(s.bankName) + (s.bankAcc ? '<br>' + P.acc + ' <b class="mono">' + esc(s.bankAcc) + '</b>' : '') + (s.bankIfsc ? '<br>' + P.ifsc + ' <b class="mono">' + esc(s.bankIfsc) + '</b>' : '') + (s.bankBranch ? '<br>' + P.branch + ': ' + esc(s.bankBranch) : '') + '</p></div>';
   }
   function sheetHtml(d, copyLabel) {
-    var s = d.seller, tt = totals(d), tax = taxOn(d), SG = sgstName(d), note = pur(d) ? (d.kind === 'debit' ? 'pdnnote' : 'pcnnote') : pk(T.note, d.kind);
+    var s = d.seller, tt = totals(d), tax = taxOn(d), SG = sgstName(d), note = pur(d) ? (d.kind === 'debit' ? 'pdnnote' : 'pcnnote') : pk(T.note, d.kind), o = shows(d);
     if (/^th/.test(d.paper)) return thermalHtml(d, tt, tax, SG, copyLabel);
-    var cols = tax ? 9 : 7, pty = pk(T.party, d.kind) || 'billto';
+    var dc = o.dcol || tt.rows.some(function (r) { return num(r.it.disc); }), cols = (tax ? 9 : 7) - (dc ? 0 : 1), pty = pk(T.party, d.kind) || 'billto';
     return '<div class="sh d-' + esc(d.design || 'classic') + NS.paperClass(d.paper) + '" style="--ac:' + esc(d.accent) + '" lang="en-IN" dir="ltr">' +
       (d.cancelled ? '<div class="stamp cx-stamp">CANCELLED</div>' : T.pay && d.status === 'paid' ? '<div class="stamp">' + P.paid + '</div>' : '') +   /* A-3 */
-      '<header class="sh-top"><div class="sh-from">' + (s.logo ? '<img class="logo" src="' + s.logo + '" alt="">' : '') +
+      '<header class="sh-top"><div class="sh-from">' + (s.logo && o.slogo ? '<img class="logo" src="' + s.logo + '" alt="">' : '') +
         '<div>' + (T.buying ? '<p class="role">' + P.buyer + '</p>' : '') + '<h2>' + (s.name ? esc(s.name) : '<span class="ph">Your business name</span>') + '</h2>' +
-        (s.addr ? '<p>' + esc(s.addr).replace(/\n/g, '<br>') + '</p>' : '<p class="ph">Address</p>') + cityPin(s) +
-        (s.state ? '<p>' + esc(NS.stateName(s.state)) + ' (' + s.state + ')</p>' : '') +
-        (s.gstin && !noGstin(d) ? '<p>' + P.gstin + ': <b class="mono">' + esc(s.gstin) + '</b></p>' : '') +
-        ((s.phone || s.email) ? '<p>' + [s.phone ? P.ph + ': ' + esc(s.phone) : '', esc(s.email)].filter(Boolean).join(' · ') + '</p>' : '') +
+        NS.idAddr(s, 'Address') +
+        NS.idFields([['State', NS.stateTxt(s.state)], s.gstin && !noGstin(d) ? [P.gstin, NS.mono(s.gstin)] : null, o.span ? ['PAN', NS.mono(panOf(s))] : null,
+          o.sph ? [P.ph, esc(s.phone)] : null, o.sem ? ['Email', esc(s.email)] : null]) +
       '</div></div><div class="sh-title"><p class="dt">' + title(d) + '</p>' + (T.copy && copyLabel ? '<p class="copy">' + P[copyLabel] + '</p>' : '') + '</div></header>' +
       ext('sheet', d).join('') +
       metaTable(metaPairs(d, tax)) +
-      '<div class="parties">' + party(d.buyer, P[pty]) + (d.ship ? party(d.ship, P[T.shipLbl || 'shipto']) : '') + '</div>' +
-      '<table class="lines"><thead><tr><th>#</th><th class="l">' + P.item + '</th><th>' + P.hsn + '</th><th class="n">' + P.qty + '</th><th class="n">' + P.rate + '</th><th class="n">' + P.disc + '</th><th class="n">' + colLbl(tax, d) + '</th>' + (tax ? '<th class="n">' + P.gst + '</th><th class="n">' + P.amount + '</th>' : '') + '</tr></thead><tbody>' +
+      '<div class="parties">' + party(d.buyer, P[pty], o, 1) + (d.ship ? party(d.ship, P[T.shipLbl || 'shipto'], o) : '') + '</div>' +
+      '<table class="lines"><thead><tr><th>#</th><th class="l">' + P.item + '</th><th>' + P.hsn + '</th><th class="n">' + P.qty + '</th><th class="n">' + P.rate + '</th>' + (dc ? '<th class="n">' + P.disc + '</th>' : '') + '<th class="n">' + colLbl(tax, d) + '</th>' + (tax ? '<th class="n">' + P.gst + '</th><th class="n">' + P.amount + '</th>' : '') + '</tr></thead><tbody>' +
       (tt.rows.length ? tt.rows.map(function (r, i) {
-        return '<tr><td>' + (i + 1) + '</td><td class="l">' + esc(r.it.desc) + (r.it.descr ? '<br><small class="descr">' + esc(r.it.descr).replace(/\n/g, '<br>') + '</small>' : '') + ext('lineNote', r.it).join('') + '</td><td class="mono">' + esc(r.it.hsn) + '</td><td class="n">' + NS.qty(num(r.it.qty)) + ' ' + esc(r.it.unit) + '</td><td class="n">' + (num(r.it.rate) ? NS.money(num(r.it.rate), false) : '') + '</td><td class="n">' + (num(r.it.disc) ? num(r.it.disc) + '%' : '') + '</td><td class="n">' + (r.taxable ? NS.money(r.taxable, false) : '') + '</td>' +
+        return '<tr><td>' + (i + 1) + '</td><td class="l">' + esc(r.it.desc) + (r.it.descr && o.descr ? '<br><small class="descr">' + esc(r.it.descr).replace(/\n/g, '<br>') + '</small>' : '') + ext('lineNote', r.it).join('') + '</td><td class="mono">' + esc(r.it.hsn) + '</td><td class="n">' + NS.qty(num(r.it.qty)) + ' ' + esc(r.it.unit) + '</td><td class="n">' + (num(r.it.rate) ? NS.money(num(r.it.rate), false) : '') + '</td><td class="n">' + (num(r.it.disc) ? num(r.it.disc) + '%' : '') + '</td><td class="n">' + (r.taxable ? NS.money(r.taxable, false) : '') + '</td>' +
           (tax ? '<td class="n">' + r.g + '%</td><td class="n">' + NS.money(r.amount, false) + '</td>' : '') + '</tr>';
       }).join('') : '<tr><td colspan="' + cols + '" class="ph">Items you add appear here</td></tr>') +
       tt.charges.map(function (c) {
-        return '<tr class="chg-row"><td></td><td class="l">' + esc(c.c.name || 'Charges') + '</td><td class="mono">' + esc(c.c.hsn || '') + '</td><td></td><td></td><td></td><td class="n">' + NS.money(c.amt, false) + '</td>' +
+        return '<tr class="chg-row"><td></td><td class="l">' + esc(c.c.name || 'Charges') + '</td><td class="mono">' + esc(c.c.hsn || '') + '</td><td></td><td></td>' + (dc ? '<td></td>' : '') + '<td class="n">' + NS.money(c.amt, false) + '</td>' +
           (tax ? '<td class="n">' + c.g + '%</td><td class="n">' + NS.money(c.amount, false) + '</td>' : '') + '</tr>';
       }).join('') +
       '</tbody></table>' +
       '<div class="foot"><div class="foot-l">' +
-        (tt.grand ? '<p class="words"><span>' + P.words + ':</span> <b>' + NS.inWords(tt.grand) + '</b></p>' : '') +
-        (tax && Object.keys(tt.sum).length ? summaryTable(tt, SG) : '') +
+        (tt.grand && o.words ? '<p class="words"><span>' + P.words + ':</span> <b>' + NS.inWords(tt.grand) + '</b></p>' : '') +
+        (tax && o.hsum && Object.keys(tt.sum).length ? summaryTable(tt, SG) : '') +
         (compOn(d) ? '<p class="small">' + P.supplynote + '</p>' : '') +
         (note ? '<p class="small">' + P[note] + '</p>' : '') +
-        (!buying() && type !== 'challan' && (s.bankAcc || s.bankName) ? bankHtml(s) : '') +
+        (!buying() && type !== 'challan' && o.bank && (s.bankAcc || s.bankName) ? bankHtml(s) : '') +
       '</div><div class="foot-r">' + (tt.grand || !T.purpose ? '<table class="tot"><tr><th>' + colLbl(tax, d) + '</th><td>' + NS.money(tt.taxable) + '</td></tr>' +
         (tax ? (tt.intra ? '<tr><th>' + P.cgst + '</th><td>' + NS.money(tt.cgst) + '</td></tr><tr><th>' + SG + '</th><td>' + NS.money(tt.sgst) + '</td></tr>' : '<tr><th>' + P.igst + '</th><td>' + NS.money(tt.igst) + '</td></tr>') : '') +
         (tt.tcs ? '<tr><th>' + tcsLbl(d) + '</th><td>' + NS.money(tt.tcs) + '</td></tr>' : '') + (tcsDeclRow(d) ? '<tr><th colspan="2" class="tcs-dl">' + tcsDeclRow(d) + '</th></tr>' : '') +
         (tt.roundOff ? '<tr><th>' + P.round + '</th><td>' + (tt.roundOff > 0 ? '+' : '−') + NS.money(Math.abs(tt.roundOff)) + '</td></tr>' : '') +
-        '<tr class="grand"><th>' + P.total + '</th><td>' + NS.money(tt.grand) + '</td></tr></table>' : '') +
-        (T.qr && s.upi && tt.grand > 0 && d.status !== 'paid' ? '<div class="qr"><div class="qr-img" data-qr></div><small>' + P.upi + '<br><b class="mono">' + esc(s.upi) + '</b></small></div>' : '') +
+        '<tr class="grand"><th>' + P.total + '</th><td>' + NS.money(tt.grand) + '</td></tr></table>' : '') + balHtml(d, tt) +
+        (T.qr && o.qr && s.upi && tt.grand > 0 && d.status !== 'paid' ? '<div class="qr"><div class="qr-img" data-qr></div><small>' + P.upi + '<br><b class="mono">' + esc(s.upi) + '</b></small></div>' : '') +
       '</div></div>' +
-      (d.notes || d.terms ? '<div class="nt">' + (d.notes ? '<div><h4>' + P.notes + '</h4><p>' + esc(d.notes).replace(/\n/g, '<br>') + '</p></div>' : '') + (d.terms ? '<div><h4>' + P.terms + '</h4><p>' + esc(d.terms).replace(/\n/g, '<br>') + '</p></div>' : '') + '</div>' : '') +
+      (d.notes && o.notes || d.terms && o.terms ? '<div class="nt">' + (d.notes && o.notes ? '<div><h4>' + P.notes + '</h4><p>' + esc(d.notes).replace(/\n/g, '<br>') + '</p></div>' : '') + (d.terms && o.terms ? '<div><h4>' + P.terms + '</h4><p>' + esc(d.terms).replace(/\n/g, '<br>') + '</p></div>' : '') + '</div>' : '') +
       (T.purpose ? '<div class="signs"><div class="signbox"><p>' + P.recd + '</p><div class="sp"></div><p>' + P.recdsign + '</p></div>' : '') +
-      '<div class="signbox"><p>' + P['for'] + ' <b>' + esc(s.name || '') + '</b></p>' + (s.sign ? '<img src="' + s.sign + '" alt="">' : '<div class="sp"></div>') + '<p>' + P.sign + '</p></div>' + (T.purpose ? '</div>' : '') +
+      '<div class="signbox"><p>' + P['for'] + ' <b>' + esc(s.name || '') + '</b></p>' + (s.sign && o.simg ? '<img src="' + s.sign + '" alt="">' : '<div class="sp"></div>') + '<p>' + P.sign + '</p></div>' + (T.purpose ? '</div>' : '') +
       made() + '</div>';
   }
   /* printed when the buyer's Form No. 127 is kept instead of collecting TCS (English, like every printed bill) */
@@ -757,13 +795,13 @@
   /* the bill on a receipt printer (thermal paper 58 / 80 mm), same content as the thermal layout on screen */
   function plain(h) { var x = document.createElement('div'); x.innerHTML = String(h == null ? '' : h); return (x.textContent || '').replace(/\s+/g, ' ').trim(); }
   function rpBuild(d) {
-    var tt = totals(d), tax = taxOn(d), s = d.seller || {}, b = d.buyer || {}, m = function (v) { return NS.money(v, false); };
+    var tt = totals(d), tax = taxOn(d), s = d.seller || {}, b = d.buyer || {}, o2 = shows(d), m = function (v) { return NS.money(v, false); };
     return function (e, o) {
       var n = (o && o.cols) || (d.paper === 'th58' ? 32 : 48);
       e.align('center').bold(true).size(1, 2).line(plain(s.name || '')).size(1, 1).bold(false);
       String(s.addr || '').split(/\n/).forEach(function (l) { if (l.trim()) e.line(l.trim()); });
       if ([s.city, s.pin].filter(Boolean).length) e.line([s.city, s.pin].filter(Boolean).join(' - '));
-      if (s.gstin && !noGstin(d)) e.line('GSTIN: ' + s.gstin); if (s.phone) e.line('Phone: ' + s.phone);
+      if (s.gstin && !noGstin(d)) e.line('GSTIN: ' + s.gstin); if (s.phone && o2.sph) e.line('Phone: ' + s.phone);
       e.rule().bold(true).line(plain(title(d))).bold(false).align('left');
       metaPairs(d, tax).forEach(function (p) { var v = plain(p[1]); if (v) e.line(plain(p[0]) + ': ' + v); });
       if (b.name) e.line('Bill to: ' + b.name); if (b.gstin) e.line('GSTIN: ' + b.gstin);
@@ -781,27 +819,29 @@
       if (tt.roundOff) tl.push(['Round off', (tt.roundOff > 0 ? '+' : '-') + m(Math.abs(tt.roundOff))]);
       e.table([{ width: w1, align: 'left' }, { width: w2, align: 'right' }], tl);
       e.bold(true).size(1, 2).table([{ width: w1, align: 'left' }, { width: w2, align: 'right' }], [['TOTAL', m(tt.grand)]]).size(1, 1).bold(false);
-      e.line(NS.inWords(tt.grand));
+      if (o2.words) e.line(NS.inWords(tt.grand));
+      balRows(d, tt).forEach(function (x) { e.line(plain(x[0]) + ': ' + plain(x[1])); });
       if (tcsDeclRow(d)) e.line(tcsDeclRow(d));
-      if (T.qr && s.upi && tt.grand > 0 && d.status !== 'paid') { e.align('center').line('Scan to pay by UPI'); NSRp.qr(e, 'upi://pay?pa=' + encodeURIComponent(s.upi) + '&pn=' + encodeURIComponent(s.name || '') + '&am=' + tt.grand.toFixed(2) + '&cu=INR', o); e.line(s.upi); }
-      e.align('center').newline().line(d.notes ? plain(d.notes).slice(0, n * 2) : 'Thank you, visit again'); NSRp.credit(e, o);   /* paper feed, cut and cash drawer: NSRp.finish */
+      if (T.qr && o2.qr && s.upi && tt.grand > 0 && d.status !== 'paid') { e.align('center').line('Scan to pay by UPI'); NSRp.qr(e, 'upi://pay?pa=' + encodeURIComponent(s.upi) + '&pn=' + encodeURIComponent(s.name || '') + '&am=' + tt.grand.toFixed(2) + '&cu=INR', o); e.line(s.upi); }
+      e.align('center').newline().line(d.notes && o2.notes ? plain(d.notes).slice(0, n * 2) : 'Thank you, visit again'); NSRp.credit(e, o);   /* paper feed, cut and cash drawer: NSRp.finish */
     };
   }
   NS.rpBuildOf = function () { return rpBuild(doc); };   /* the receipt of the bill on screen (tests and the Windows program) */
-  function rprintDoc() { return NS.rpPrint(rpBuild(doc), browserPrint); }
+  function rprintDoc() { return readEx(doc).then(function () { return NS.rpPrint(rpBuild(doc), browserPrint); }); }
   function rpBtns() { NS.rpButtons(/^th/.test(doc.paper || ''), function () { if (totals(doc).rows.length) save().then(rprintDoc, function () {}); else rprintDoc(); }); }
   /* thermal roll (58 or 80 mm): one narrow column, every line on its own row */
   function thermalHtml(d, tt, tax, SG, copyLabel) {
-    var s = d.seller, b = d.buyer, line = function (l, r, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + l + '</th><td>' + r + '</td></tr>'; };
+    var s = d.seller, b = d.buyer, o = shows(d), m = needsEx(o) ? master(b) : {}, line = function (l, r, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + l + '</th><td>' + r + '</td></tr>'; };
     return '<div class="sh th ' + esc(d.paper) + '" lang="en-IN" dir="ltr">' + (d.cancelled ? '<p class="cx-line">*** CANCELLED ***</p>' : '') +
-      (s.logo ? '<img class="logo" src="' + s.logo + '" alt="">' : '') +
+      (s.logo && o.slogo ? '<img class="logo" src="' + s.logo + '" alt="">' : '') +
       '<h2>' + (s.name ? esc(s.name) : '<span class="ph">Your business name</span>') + '</h2>' +
       (s.addr ? '<p>' + esc(s.addr).replace(/\n/g, '<br>') + '</p>' : '') + cityPin(s) +
-      (s.gstin && !noGstin(d) ? '<p>' + P.gstin + ': <b class="mono">' + esc(s.gstin) + '</b></p>' : '') + (s.phone ? '<p>' + P.ph + ': ' + esc(s.phone) + '</p>' : '') +
+      (s.gstin && !noGstin(d) ? '<p>' + P.gstin + ': <b class="mono">' + esc(s.gstin) + '</b></p>' : '') + (s.phone && o.sph ? '<p>' + P.ph + ': ' + esc(s.phone) + '</p>' : '') +
       '<p class="dt">' + title(d) + '</p>' + (T.copy && copyLabel ? '<p class="copy">' + P[copyLabel] + '</p>' : '') +
       '<table class="kv">' + metaPairs(d, tax).filter(function (p) { return p[1] && p[1] !== '<span class="mono"></span>'; }).map(function (p) { return line(p[0], p[1]); }).join('') +
         (window.NSCF ? NSCF.thermalRows(d).map(function (r) { return line(esc(r[0]), esc(r[1])); }).join('') : '') +   /* custom fields, one per line on thermal paper (ERP Round 2) */
-        (b.name ? line(P[pk(T.party, d.kind) || 'billto'], esc(b.name)) : '') + (b.gstin ? line(P.gstin, '<span class="mono">' + esc(b.gstin) + '</span>') : '') + '</table>' +
+        (b.name ? line(P[pk(T.party, d.kind) || 'billto'], esc(b.name)) : '') + (b.gstin ? line(P.gstin, '<span class="mono">' + esc(b.gstin) + '</span>') : '') +
+        [o.bcon && m.contact ? ['Contact', m.contact] : 0, o.bpan && (panOf(b) || panOf(m)) ? ['PAN', panOf(b) || panOf(m)] : 0, o.bem && (b.email || m.email) ? ['Email', b.email || m.email] : 0].filter(Boolean).map(function (x) { return line(x[0], esc(x[1])); }).join('') + '</table>' +
       '<table class="tl"><thead><tr><th class="l">' + P.item + '</th><th class="n">' + P.amount + '</th></tr></thead><tbody>' +
       (tt.rows.length ? tt.rows.map(function (r) {
         return '<tr><td colspan="2" class="l">' + esc(r.it.desc) + (r.it.hsn ? ' <small class="mono">' + esc(r.it.hsn) + '</small>' : '') + '</td></tr>' +
@@ -811,10 +851,10 @@
       (tt.grand ? '<table class="kv tot">' + line(colLbl(tax, d), NS.money(tt.taxable)) +
         (tax ? (tt.intra ? line(P.cgst, NS.money(tt.cgst)) + line(SG, NS.money(tt.sgst)) : line(P.igst, NS.money(tt.igst))) : '') +
         (tt.tcs ? line(tcsLbl(d), NS.money(tt.tcs)) : '') + (tcsDeclRow(d) ? '<tr><th colspan="2" class="tcs-dl">' + tcsDeclRow(d) + '</th></tr>' : '') + (tt.roundOff ? line(P.round, (tt.roundOff > 0 ? '+' : '−') + NS.money(Math.abs(tt.roundOff))) : '') + line(P.total, NS.money(tt.grand), 'grand') + '</table>' +
-        '<p class="words">' + NS.inWords(tt.grand) + '</p>' : '') +
+        (o.words ? '<p class="words">' + NS.inWords(tt.grand) + '</p>' : '') : '') + balRows(d, tt).map(function (x, i, a) { return (i ? '' : '<table class="kv">') + line(esc(x[0]), x[1]) + (i === a.length - 1 ? '</table>' : ''); }).join('') +
       (T.pay && d.status === 'paid' ? '<p class="paidline">' + P.paid + '</p>' : '') +
-      (T.qr && s.upi && tt.grand > 0 && d.status !== 'paid' ? '<div class="qr"><div class="qr-img" data-qr></div><small>' + P.upi + '<br><b class="mono">' + esc(s.upi) + '</b></small></div>' : '') +
-      (d.notes ? '<p class="nt1">' + esc(d.notes).replace(/\n/g, '<br>') + '</p>' : '') +
+      (T.qr && o.qr && s.upi && tt.grand > 0 && d.status !== 'paid' ? '<div class="qr"><div class="qr-img" data-qr></div><small>' + P.upi + '<br><b class="mono">' + esc(s.upi) + '</b></small></div>' : '') +
+      (d.notes && o.notes ? '<p class="nt1">' + esc(d.notes).replace(/\n/g, '<br>') + '</p>' : '') +
       (compOn(d) ? '<p class="nt1">' + P.supplynote + '</p>' : '') +
       (type === 'cashmemo' ? '<p class="thanks">' + P.thanks + '</p>' : '') + made() + '</div>';
   }
@@ -851,6 +891,8 @@
     pageStyle(d.paper);
     $$('[data-qr]', sheet).forEach(function (q) { drawQr(q, s, d, tt.grand); });
     ext('drawn', sheet);
+    toPages(sheet, d); whenLoaded(all);
+    if (needsEx(shows(d)) && (!EX || !EX.docs && (shows(d).bal || shows(d).prev))) { var t0 = all; readEx(d).then(function () { if (doc === d) draw(t0); }); }
     panNote(); cnTcs(); needNote(); rpBtns();
     var es = $('#ed-sums', root);
     if (es) es.innerHTML = '<span>' + esc(t('sum.items', { n: tt.rows.length })) + '</span><span>' + esc(t('sum.taxable', { v: NS.money(tt.taxable) })) + '</span>' +
@@ -859,6 +901,16 @@
     /* the running total on the Preview tab: on a phone the Fill side shows what the bill comes to (round C) */
     var pb = $('[data-tab-btn=preview]', root);
     if (pb) { var sp = $('.tab-sum', pb) || pb.appendChild(NS.el('span', { class: 'tab-sum' })); sp.textContent = tt.grand ? ' · ' + NS.money(tt.grand) : ''; }
+  }
+  /* the sheet becomes real pages (core.js NS.paginate): the same ones on screen, on paper and in the PDF */
+  function toPages(root, d) { NS.paginate(root, { head: (d.seller.name || '') + ' · ' + title(d) + ' ' + (d.no || '') + ' (continued)', fit: shows(d).fit !== 0 }); }
+  /* drawn before the fonts or a picture had loaded: drawn once more when they are there */
+  var LOADED = {};
+  function whenLoaded(all) {
+    var im = $$('img', sheet).filter(function (i) { return !i.complete && !LOADED[i.src.length + i.src.slice(-60)]; });
+    if (!im.length && (LOADED.fonts || !document.fonts)) return;
+    im.forEach(function (i) { LOADED[i.src.length + i.src.slice(-60)] = 1; }); LOADED.fonts = 1;
+    NS.settled(sheet).then(function () { draw(all); });
   }
   /* a saved business folds to one line ("Ramesh Kirana · Change") so the items come first; the form opens on Change,
      on a missing required field, or when the name is empty (round C) */
@@ -1209,8 +1261,12 @@
      Share as PDF and the files joined with pdf-lib, so each keeps its own paper size (pdftools.js) */
   function paList(list, asPdf, title) {
     showTab('preview', true); paHold = true;
+    return readEx(doc).then(function () { return NS.settled(sheet); }).then(function () { return paDraw(list, asPdf, title); });
+  }
+  function paDraw(list, asPdf, title) {
     sheet.innerHTML = list.map(function (d, i) { return '<div class="pa-doc" data-pa="' + i + '">' + labelsFor(d, true).map(function (l) { return sheetHtml(d, l); }).join('') + '</div>'; }).join('');
     list.forEach(function (d, i) { $$('[data-qr]', $('[data-pa="' + i + '"]', sheet)).forEach(function (q) { drawQr(q, d.seller, d, totals(d).grand); }); });
+    list.forEach(function (d, i) { toPages($('[data-pa="' + i + '"]', sheet), d); });
     pageStyle(list[0].paper); fit();
     if (asPdf && NS.manyPdf) return new Promise(function (res) { setTimeout(res, 400); }).then(function () {
       return NS.manyPdf(list.map(function (d, i) { return { nodes: $$('.sh', $('[data-pa="' + i + '"]', sheet)), paper: d.paper }; }), title);
@@ -1228,13 +1284,22 @@
     if (/^th/.test(doc.paper || '') && NS.rpReady && NS.rpReady()) { rprintDoc(); return; }   /* a receipt printer is set up on this device: no print box */
     browserPrint();
   }
+  /* What to print, in the maker: kept for this kind of document of this business */
+  document.addEventListener('change', function (e) {
+    if (!e.target.matches || !e.target.matches('[data-sh]') || !root || !root.contains(e.target)) return;
+    var show = NS.showRead(e.target.closest('[data-pshow]')); SHOW1 = show; draw();
+    var k = T.prefixes ? type + '.' + String(sk(doc)).replace(/p$/, '') : type;
+    if (!doc.seller.name) return;
+    NS.cfgEdit(doc.seller, function (V) { V.vt = V.vt || {}; (V.vt[k] = V.vt[k] || {}).show = show; }, { why: 'what to print' }).then(function (S) { CFG = S; }, function () {});
+  });
+  function ready() { return readEx(doc).then(function () { return NS.settled(sheet); }); }
   function browserPrint() {
     var old = document.title;
     document.title = fileName();
     showTab('preview', true);
     draw(true);
     fit();
-    setTimeout(function () { window.print(); document.title = old; ONECP = null; draw(); }, 60);
+    ready().then(function () { draw(true); fit(); setTimeout(function () { window.print(); document.title = old; ONECP = null; draw(); }, 60); });
   }
   /* the English name used in file names and shared messages */
   var NAMES = { tax: 'Invoice', supply: 'Bill of Supply', plain: 'Invoice', quote: 'Quotation', estimate: 'Estimate', proforma: 'Proforma Invoice', so: 'Sales Order', challan: 'Delivery Challan',
@@ -1250,6 +1315,9 @@
   /* Share = a PDF through the phone's share sheet (WhatsApp, email…); where files can't be shared it downloads the PDF */
   function shareDoc() {
     showTab('preview', true); fit();
+    return ready().then(function () { draw(); shareNow(); });
+  }
+  function shareNow() {
     NS.sharePdf($$('.sh', sheet), fileName(), doc.paper, docName() + ' ' + doc.no, shareText(), { phone: doc.buyer && doc.buyer.phone, email: doc.buyer && doc.buyer.email });
   }
   /* ---------- quotation, proforma, sales order or challan -> invoice: saved first, then the billing site opens it by id from the shared data home ---------- */
@@ -1335,6 +1403,7 @@
     /* NSBiz prints and shares a document from its own voucher screen through this page in a hidden frame (vdocs.js): what it needs */
     window.NSDocOut = { id: function () { return editingId; }, nodes: function () { showTab('preview', true); fit(); return $$('.sh', sheet); }, paper: function () { return doc.paper; },
       show: function (d) { doc = Object.assign(blank(), JSON.parse(JSON.stringify(d))); delete doc.total; editingId = d.id || '(preview)'; draw(); showTab('preview', true); fit(); return $$('.sh', sheet); },
+      settled: ready, redraw: function () { draw(true); fit(); },
       file: fileName, title: function () { return docName() + ' ' + doc.no; }, text: shareText, phone: function () { return doc.buyer && doc.buyer.phone; } };
     /* "Change number series" under the number box: the prefix of this document (each kind for quotation and note) */
     function series() { NS.seriesLink($('#d-no', root), { type: type, saved: function () { return !!editingId; }, biz: function () { return doc.seller; }, kind: function () { return T.prefixes ? sk(doc) : ''; }, def: function () { return T.prefixes ? T.prefixes[sk(doc)] : T.prefix; },

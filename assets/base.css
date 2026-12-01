@@ -618,6 +618,13 @@ input[data-pkro]{cursor:pointer}input[data-pkro]:not(:disabled){caret-color:tran
 .pk-ul{list-style:none;margin:0;padding:0 6px;overflow:auto;flex:1}.pk-o{padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
 .pk-o b{font-weight:600}.pk-o small{color:var(--soft,#5b6b67);font-size:.82em}.pk-o.on{background:var(--accent,#0e746a);color:#fff}.pk-o.on small{color:#e6f3f1}
 .pk-typed{font-style:italic}.pk-new{font-weight:700;color:var(--accent,#0e746a)}.pk-new.on{color:#fff}.pk-none{padding:10px;color:var(--soft,#5b6b67)}
+/* on a phone: a panel at the bottom, above the keyboard (1 Dec) */
+.pk-bg{position:fixed;inset:0;z-index:2147482999;background:rgba(0,0,0,.45);touch-action:none}
+.pk-sheet{left:0!important;right:0;margin:0 auto;width:100%!important;max-width:640px;min-height:0;box-sizing:border-box;border-radius:16px 16px 0 0;border-bottom:0;outline:0;padding-bottom:env(safe-area-inset-bottom)}
+.pk-box .pk-q{width:auto;max-width:none;box-sizing:border-box}
+.pk-top{display:flex;align-items:center;gap:8px;padding-block:6px 0;padding-inline:16px 6px}.pk-top b{flex:1;min-width:0;font-size:1.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:1.15em;cursor:pointer}
+.pk-sheet .pk-q{font-size:16px;min-height:44px;margin:4px 12px 8px}.pk-sheet .pk-ul{overscroll-behavior:contain;padding-bottom:8px}.pk-sheet .pk-o{min-height:48px;justify-content:center}.pk-sheet .pk-hint{display:none}
 .pk-hint{margin:0;padding:6px 12px;border-top:1px solid var(--line,#cfdad7);font-size:.78em;color:var(--soft,#5b6b67)}
 /* the NSBiz wordmark on paper: plain teal letters, so it prints also with "Background graphics" off (25 Nov) */
 @media print{.nsb-n,.ns-cl .nsb-n,b.nsb-in .nsb-n{background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#0C5F57!important;-webkit-text-fill-color:#0C5F57!important;filter:none!important}}
@@ -649,3 +656,10 @@ input[data-pkro]{cursor:pointer}input[data-pkro]:not(:disabled){caret-color:tran
 .hd nav .lang-list [aria-current]{background:var(--surface2);font-weight:700}
 @media (pointer:coarse){.hd nav .lang-list :is(a,button){min-height:44px}}
 html[data-en-only] .lang-menu{display:none}
+/* the What to print choices (core.js NS.showBoxes) */
+.pshow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 18px;margin-top:8px}
+.pshow-g{min-width:0}.pshow-g>b{display:block;margin-bottom:2px}
+.pshow label.chk{display:flex;align-items:flex-start;gap:8px;min-height:32px;padding:4px 0}.pshow label.chk input{flex:none;margin-top:3px}
+.pshow .hint{grid-column:1/-1;margin:4px 0 0}
+.pshow-d>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:6px}
+.pshow-d>summary::before{content:"\25B8"}.pshow-d[open]>summary::before{content:"\25BE"}
