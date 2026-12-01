@@ -446,6 +446,10 @@
     if (dc) {   /* the declaration's own Print button also in the bar */
       var pr = tool.querySelector('[data-dc="print"]');
       if (pr) { var p2 = document.createElement('button'); p2.type = 'button'; p2.className = 'btn primary'; p2.setAttribute('data-ic', 'print'); p2.textContent = pr.textContent; p2.addEventListener('click', function () { pr.click(); }); bar.insertBefore(p2, pv.nextSibling); }
+      /* its own bar for phones (decl.js .mk-dcbar) is hidden inside the App, so its Share comes here too (owner 1 Dec 2026: two sets of buttons) */
+      var sr = document.createElement('button'); sr.type = 'button'; sr.className = 'btn'; sr.setAttribute('data-ic', 'share'); sr.textContent = NS.t('b.share');
+      sr.addEventListener('click', function () { var s0 = tool.querySelector('[data-dc="share"]'); if (s0) s0.click(); });
+      document.addEventListener('ns-lang', function () { sr.textContent = NS.t('b.share'); }); bar.appendChild(sr);
     }
     var on = function () { return dc ? dc.classList.contains('pv-on') : tool.getAttribute('data-tab') === 'preview'; };
     var label = function () { pv.textContent = NS.t(on() ? 'tab.edit' : 'tab.preview'); pv.setAttribute('data-ic', on() ? 'edit' : 'eye'); pv.setAttribute('aria-pressed', String(on())); };
@@ -2837,9 +2841,13 @@
     if (pkWant(el)) L.push(el);
     L.forEach(function (x) { if (!pkWant(x) || x.hasAttribute('data-pk')) return; x.setAttribute('data-pk', ''); if (!x.readOnly) { x.readOnly = true; x.setAttribute('data-pkro', ''); } });
   }
+  /* a box becomes a pick list BEFORE it can get the cursor (phones, 1 Dec 2026: a form put the cursor in the party box as it opened,
+     a moment before the box was read-only, so Chrome showed its own list of names although nobody had tapped) */
+  NS.pickSet = pkSet; NS.isTouch = pkTouch;
   NS.pickers = function () {
     if (!document.body || NS._pk) return; NS._pk = 1;
     pkSet(document.body);
+    document.addEventListener('focus', function (e) { var t = e.target; if (t && t.tagName === 'INPUT' && !t.hasAttribute('data-pk') && pkWant(t)) pkSet(t); }, true);
     if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) pkSet(n); }); if (m.type === 'attributes') { if (m.oldValue && m.oldValue !== m.target.getAttribute('list')) (m.target._pkLists = m.target._pkLists || []).push(m.oldValue); pkSet(m.target); } }); })
       .observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['list'] });
     var ok = function (t) { return t && t.hasAttribute && t.hasAttribute('data-pkro') && !t.disabled; };

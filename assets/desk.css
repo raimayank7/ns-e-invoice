@@ -389,6 +389,35 @@ dialog.vs .dlg-foot .btn{min-height:42px;padding-inline:20px}
   dialog.vs form{scroll-padding-top:12px}
 }
 @media print{dialog.vs{position:static}}
+/* on touch screens the title has the cursor when an entry screen opens, so that nothing else opens by itself: no box around it */
+dialog.vs [data-form-title]:focus{outline:none}
+/* phones: a voucher's buttons are the bottom menu (desk.js navBar); the rest is under More */
+.nb-x.nb-x{display:none!important}
+@keyframes vs-fade{from{opacity:0}}
+@media (max-width:860px) and (min-height:501px){
+  dialog.vs[open]{animation-name:vs-fade}   /* a moving box would hold the fixed menu inside it */
+  dialog.vs.nb-on{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  dialog.vs.nb-on .nbar.nbar.nbar{position:fixed!important;inset:auto 0 0 0!important;z-index:6;display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:2px!important;width:auto!important;max-width:none!important;margin:0!important;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))!important;background:var(--surface)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:0 -8px 16px -12px rgba(15,27,42,.45)!important}
+  dialog.vs.nb-on .nbar.nbar>:not(button):not(.btn){display:none!important}
+  dialog.vs.nb-on .nbar.nbar.nbar>.btn{display:flex;flex:1 1 0!important;order:0!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0!important;min-height:56px!important;margin:0!important;padding:4px 2px!important;border-radius:10px;font-size:.74rem!important;line-height:1.15;white-space:normal;text-align:center;text-decoration:none;overflow-wrap:break-word}
+  dialog.vs.nb-on .nbar.nbar.nbar>.btn:not(.primary){border-color:transparent;background:none;color:var(--ink);box-shadow:none}
+  dialog.vs.nb-on .nbar.nbar.nbar>.btn>svg.bi{width:22px;height:22px;margin:0}
+  dialog.vs.nb-on .vt-nav :is([data-vtnav=first],[data-vtnav=last],[data-vtnav=list],[data-vtnav=copy],[data-vtnav=einv]){display:none}
+  dialog.vs.nb-on .vt-nav{overflow:visible;flex:1 1 100%;margin:0;order:6}
+  dialog.vs.nb-on .vt-nav .btn{min-width:44px;min-height:44px}
+  dialog.vs.nb-on .vt-nav .vt-find{flex:1 1 0;min-width:0}
+}
+dialog.nb-sheet{position:fixed;inset:auto 0 0 0;width:100%;max-width:640px;max-height:80vh;max-height:80dvh;margin:0 auto;padding:0 0 calc(8px + env(safe-area-inset-bottom,0px));border:0;border-radius:18px 18px 0 0;background:var(--surface);color:var(--ink);overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.28)}
+dialog.nb-sheet::backdrop{background:rgba(8,16,28,.5)}
+.nb-top{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 18px;padding-inline:18px 8px;background:var(--surface);border-bottom:1px solid var(--line)}
+.nb-top b{font:800 1.05rem var(--font-head)}.nb-top .icon-btn{min-width:44px;min-height:44px}
+.nb-sheet ul{list-style:none;margin:0;padding:0}
+.nb-sheet li button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 18px;border:0;background:none;color:var(--ink);font:600 1rem var(--font);text-align:start;cursor:pointer}
+.nb-sheet li button:is(:hover,:active){background:var(--surface2)}.nb-sheet li button.bad{color:var(--bad)}
+.nb-sheet li button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.nb-sheet li svg.bi{width:22px;height:22px;flex:none}
+@media print{dialog.nb-sheet{display:none!important}}
+
 /* a tool shown inside the App (its own frame): the screen is the whole frame; phones: the whole window */
 html.embed dialog.vs{inset:0!important}
 @media (max-width:860px){dialog.vs{inset:0!important}}

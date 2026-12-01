@@ -152,7 +152,7 @@ details.more .fg{margin-top:8px}
 .ei-msg.ok{border-color:#15803D;background:color-mix(in srgb,#15803D 8%,var(--surface))}
 .ei-msg p,.ei-msg ul{margin:0}.ei-msg ul{padding-inline-start:20px}.ei-msg ul+ul,.ei-msg p+ul{margin-top:4px}
 .ei-have{margin-top:10px;font-size:.92rem;overflow-wrap:anywhere}.ei-have p{margin:4px 0}
-.ei-have .warn{color:#B45309;font-weight:600}
+.ei-have .warn{color:var(--warn);font-weight:600}
 .ei.has{border-color:#15803D}
 .irn{display:flex;gap:12px;align-items:center;margin:10px 0 0;padding:8px 10px;border:1px solid #D1D5DB;border-radius:6px;font-size:10.5px}
 .irn table{border-collapse:collapse;flex:1;min-width:0}
@@ -224,7 +224,7 @@ details.more .fg{margin-top:8px}
 .ln-grid.c6{grid-template-columns:minmax(150px,1.25fr) repeat(3,minmax(0,1fr))}.ln-grid.c6 .ln-wide,.ln-grid.c6>.f:nth-child(4){grid-column:span 2}
 .ln-grid>.f{display:flex;flex-direction:column;justify-content:flex-end}.ln-grid input{min-width:0}
 @media (max-width:520px){.ln-grid.c3,.ln-grid.c6{grid-template-columns:repeat(2,minmax(0,1fr))}.ln-grid .ln-wide{grid-column:1/-1}}
-.sums .warn{color:#B45309;font-weight:600}
+.sums .warn{color:var(--warn);font-weight:600}
 .sh.slip .rtext{font-size:14px;line-height:1.9;margin:18px 0}
 .sh.slip .rrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .sh.slip .amtbox{border:2px solid var(--ac);border-radius:8px;padding:8px 18px;font:800 20px var(--mono);color:var(--ac)}

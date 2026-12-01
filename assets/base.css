@@ -4,7 +4,7 @@
 :root{
   --navy:#0B3B5B;--amber:#F5A524;
   --bg:#F6F8FB;--surface:#FFFFFF;--surface2:#EEF3F8;--ink:#0F1B2A;--soft:#4A5B6E;--line:#D9E2EC;
-  --accent:#0B3B5B;--accent-ink:#FFFFFF;--link:#0B5F8F;--ok:#0F7A43;--bad:#B42318;--focus:#F5A524;--field:#FFFFFF;--field-line:#C5D2DF;
+  --accent:#0B3B5B;--accent-ink:#FFFFFF;--link:#0B5F8F;--ok:#0F7A43;--bad:#B42318;--warn:#B45309;--good:var(--ok);--muted:var(--soft);--focus:#F5A524;--field:#FFFFFF;--field-line:#C5D2DF;
   --script:system-ui;
   --font:'Public Sans',var(--script),system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-head:'Plus Jakarta Sans',var(--font);--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
@@ -13,9 +13,9 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --bg:#0B1420;--surface:#111D2B;--surface2:#16263A;--ink:#E6EDF5;--soft:#9FB1C4;--line:#24384F;
-  --accent:#F5A524;--accent-ink:#1B1300;--link:#7CC4F0;--ok:#4ADE80;--bad:#FCA5A5;--shadow:0 1px 2px rgba(0,0,0,.3);--field:#0B1420;--field-line:#335070;color-scheme:dark}}
+  --accent:#F5A524;--accent-ink:#1B1300;--link:#7CC4F0;--ok:#4ADE80;--bad:#FCA5A5;--warn:#FBBF24;--shadow:0 1px 2px rgba(0,0,0,.3);--field:#0B1420;--field-line:#335070;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0B1420;--surface:#111D2B;--surface2:#16263A;--ink:#E6EDF5;--soft:#9FB1C4;--line:#24384F;
-  --accent:#F5A524;--accent-ink:#1B1300;--link:#7CC4F0;--ok:#4ADE80;--bad:#FCA5A5;--shadow:0 1px 2px rgba(0,0,0,.3);--field:#0B1420;--field-line:#335070;color-scheme:dark}
+  --accent:#F5A524;--accent-ink:#1B1300;--link:#7CC4F0;--ok:#4ADE80;--bad:#FCA5A5;--warn:#FBBF24;--shadow:0 1px 2px rgba(0,0,0,.3);--field:#0B1420;--field-line:#335070;color-scheme:dark}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -361,6 +361,8 @@ html.embed,html.embed body{overscroll-behavior-y:contain}   /* the end of the do
 @media print{.tell{display:none}}
 
 /* line icons on text buttons (core.js NS.btnIcons) */
+/* Every icon starts at text size. An icon with no size of its own would fill its whole card. :where() lets any other size rule win. */
+:where(svg.bi){width:1.15em;height:1.15em;flex:none;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn>svg.bi{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn.sm>svg.bi{width:1em;height:1em}
 svg.bi.bi-fill{fill:currentColor!important;stroke:none!important}
@@ -548,7 +550,15 @@ html.appdoc-pv .dc-grid:not(.pv-on) .dc-res,html.appdoc-pv .dc-grid.pv-on .dc-in
 html.appdoc-pv .dc-grid.pv-on .dc-res{max-width:960px;margin:0 auto}
 html.appdoc-pv .pv-sheet :not(:has([data-prl-sheet])):not([data-prl-sheet]):not([data-prl-sheet] *){display:none!important}html.appdoc-pv .pv-sheet :has([data-prl-sheet]){display:block!important}
 html.appdoc-pv .appdoc-bar{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:var(--bg);border-top:1px solid var(--line)}
-@media print{html.appdoc .appdoc-bar,html.appdoc .appdoc-pvb{display:none!important}}
+/* phones and tablets: the same fixed bottom menu as the makers (doc.css #tool .actions) */
+@media (max-width:960px) and (min-height:501px){
+html.appdoc-pv .appdoc-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;flex-wrap:nowrap;gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 -8px 16px -12px rgba(15,27,42,.45)}
+html.appdoc-pv .appdoc-bar .btn{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;min-height:56px;padding:4px 2px;border-radius:10px;font-size:.74rem;line-height:1.15;white-space:normal;text-align:center}
+html.appdoc-pv .appdoc-bar .btn:not(.primary){border-color:transparent;background:none}
+html.appdoc-pv .appdoc-bar .btn>svg.bi{width:22px;height:22px}
+html.appdoc-pv:has(.appdoc-bar) body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+@media print{html.appdoc .appdoc-bar,html.appdoc .appdoc-pvb{display:none!important}html.appdoc-pv:has(.appdoc-bar) body{padding-bottom:0}}
 .dn-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 10px}.dn-nav .btn{min-width:34px}.dn-nav .vt-find{width:120px;min-height:32px;padding:4px 8px}.dn-nav .vt-pos{font-size:.8rem;padding:0 6px;white-space:nowrap}
 @media print{.dn-nav{display:none!important}}
 /* Declarations inside the App / Windows program (owner 20 Nov: "still a form-like vibe"): an entry screen like the App's vouchers:
@@ -640,6 +650,8 @@ input[data-pkro]{cursor:pointer}input[data-pkro]:not(:disabled){caret-color:tran
 .mk-dcbar{display:none}
 @media (max-width:960px){.mk-dcbar{display:flex;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
 .mk-dcbar .btn{flex:1 1 0;min-height:44px;justify-content:center}#dc{padding-bottom:76px}}
+/* inside the App the document bar (core.js appDoc) has these buttons already */
+html.appdoc .mk-dcbar{display:none!important}html.appdoc #dc{padding-bottom:0}
 @media print{.mk-dcbar{display:none!important}}
 
 /* the header's language menu (build.py lang_menu): looks like the list it replaced, made of plain links */

@@ -1135,8 +1135,9 @@
       var SMALL = '#desk-ask,#ns-wncard,#ns-inst,#desk-cmd,#desk-keys,#ns-help,.nsf-dlg,.pk-dlg,.bz-dlg,#ns-mydata,.cap-dlg,#ns-tell,#ns-series,.sf-gate,.help-pnl,.qe-cus,.vt-cpd,.vt-ask';
       var open0 = HTMLDialogElement.prototype.showModal;
       HTMLDialogElement.prototype.showModal = function () {
-        try { if (this.classList.contains('vs')) vsDress(this); else if (!this.matches(SMALL) && $('.dlg-hd,.dlg-h', this) && $('input:not([type=hidden]),select,textarea,table,button[type=submit]', this)) voucherScreen(this);   /* any titled box with fields or a list (a tool's rooms, diary, stock...) */ } catch (e) {}
+        try { if (this.classList.contains('vs')) vsDress(this, 1); else if (!this.matches(SMALL) && $('.dlg-hd,.dlg-h', this) && $('input:not([type=hidden]),select,textarea,table,button[type=submit]', this)) voucherScreen(this);   /* any titled box with fields or a list (a tool's rooms, diary, stock...) */ } catch (e) {}
         this._at = Date.now();
+        if (NS.pickSet) NS.pickSet(this);
         /* an entry screen opens WITHOUT locking the page (multitasking): the title bar (bell, search, Help), the side menu and the
            status bar stay usable; a newer screen sits above an older one. Small boxes and questions still lock the page. */
         if (this.classList.contains('vs')) {
@@ -1172,8 +1173,92 @@
     $$('form', d).forEach(function (f) { new MutationObserver(function () { vsDress(d); }).observe(f, { childList: true }); });
     vsDress(d);
   }
+  /* ---------- phones: the buttons of a voucher or document are the bottom menu (owner 1 Dec 2026), an icon and a name each. What does
+     not fit, what deletes or cancels, and the voucher's own List, Copy, First and Last go under More. The REAL buttons stay where
+     they are (only hidden), so every rule on them still works; More presses the real one. Upright phones only: sideways there is no room. */
+  var NBV = window.matchMedia('(max-width:860px) and (min-height:501px)'), NBM = window.matchMedia('(max-width:960px) and (min-height:501px)'), nbDlg = null;
+  var NBTOP = '[data-vtnav=first],[data-vtnav=last],[data-vtnav=list],[data-vtnav=copy],[data-vtnav=einv]', NBIC = { first: 'up', last: 'down', list: 'list', copy: 'copy', einv: 'file' };
+  function nbName(b) {
+    var k = b.getAttribute('data-vtnav');
+    return ((k === 'first' || k === 'last' ? b.getAttribute('title') : b.textContent) || b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+  }
+  function nbRank(b) {
+    if (b.matches('[data-vtedit],[data-do=save]') || (b.type === 'submit' && b.classList.contains('primary'))) return 0;
+    if (b.classList.contains('danger')) return 5;
+    if (b.matches('[data-close],[data-cancel],[data-x],[data-orx],[data-no]')) return 6;
+    if (b.classList.contains('primary') || b.matches('[data-vtprint],[data-do=print]')) return 1;
+    if (b.matches('[data-vtnew],[data-vtpv],.appdoc-pvb,[data-ic=print],[data-ic=share],[data-do=share]')) return 2;
+    return b.classList.contains('act-x') ? 4 : 3;
+  }
+  function nbSheet(items) {
+    if (!nbDlg) {
+      nbDlg = NS.el('dialog', { 'class': 'nb-sheet', 'data-still': '', 'aria-labelledby': 'nb-h' });
+      document.body.appendChild(nbDlg);
+      nbDlg.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-nbi]'), real = b && nbDlg._items[+b.getAttribute('data-nbi')];
+        if (b || e.target === nbDlg || e.target.closest('[data-nbx]')) nbDlg.close();
+        if (real && real.isConnected && !real.disabled) real.click();
+      });
+    }
+    nbDlg._items = items;
+    nbDlg.innerHTML = '<div class="nb-top"><b id="nb-h">' + esc(NS.t('desk.more')) + '</b><button type="button" class="icon-btn" data-nbx data-noic aria-label="' + esc(NS.t('close')) + '">' + (NS.icSvg('x') || '✕') + '</button></div><ul>' +
+      items.map(function (b, i) {
+        var svg = !b.hasAttribute('data-vtnav') && $('svg.bi', b), k = NBIC[b.getAttribute('data-vtnav')];
+        return '<li><button type="button" data-nbi="' + i + '" data-noic' + (b.classList.contains('danger') ? ' class="bad"' : '') + '>' + (svg ? svg.outerHTML : NS.icSvg(k || 'go')) + '<span>' + esc(nbName(b)) + '</span></button></li>';
+      }).join('') + '</ul>';
+    nbDlg.showModal();
+  }
+  function nbFit(ft) {
+    var box = ft._nbBox, on = (box ? NBV : NBM).matches, mo = ft._nbMo, more = $(':scope>[data-nbmore]', ft), busy = document.activeElement === more;
+    if (mo) mo.disconnect();
+    var all = [].filter.call(ft.children, function (b) { return b.matches('button,a.btn') && b !== more; });
+    all.forEach(function (b) { b.classList.remove('nb-x'); });
+    if (box) box.classList.toggle('nb-on', on);
+    var rest = [];
+    if (on) {
+      var seen = all.filter(function (b) { return !b.hidden && getComputedStyle(b).display !== 'none'; });
+      var top = box ? $$(NBTOP, box).filter(function (b) { return !b.disabled && !b.hidden; }) : [];
+      var cap = window.innerWidth < 340 ? 4 : 5, risky = seen.length > 2 && seen.some(function (b) { return nbRank(b) === 5; });
+      if (top.length || risky || seen.length > cap) {
+        var show = seen.map(function (b, i) { return { b: b, r: nbRank(b), i: i }; }).filter(function (x) { return x.r < 5; })
+          .sort(function (x, y) { return x.r - y.r || x.i - y.i; }).slice(0, cap - 1).map(function (x) { return x.b; });
+        rest = seen.filter(function (b) { return show.indexOf(b) < 0; });
+        rest.forEach(function (b) { b.classList.add('nb-x'); });
+        /* Back at the top already closes the screen: "Cancel" beside "Cancel voucher" would only confuse */
+        if (box && $('.vs-back', box)) rest = rest.filter(function (b) { return nbRank(b) !== 6; });
+        /* the voucher's own tools first, then the other buttons, with deleting and leaving last */
+        rest = top.concat(rest.map(function (b, i) { return { b: b, r: nbRank(b), i: i }; }).sort(function (x, y) { return x.r - y.r || x.i - y.i; }).map(function (x) { return x.b; }));
+      }
+    }
+    ft._nbRest = rest;
+    if (rest.length) {
+      if (!more) {
+        more = NS.el('button', { type: 'button', 'class': 'btn nb-more', 'data-nbmore': '', 'data-noic': '', 'aria-haspopup': 'dialog' });
+        more.addEventListener('click', function () { nbSheet(ft._nbRest.filter(function (b) { return b.isConnected && !b.disabled; })); });
+      }
+      var html = NS.icSvg('more') + '<span>' + esc(NS.t('desk.more')) + '</span>';
+      if (more._h !== html) { more._h = html; more.innerHTML = html; }
+      if (ft.lastElementChild !== more) { ft.appendChild(more); if (busy) more.focus(); }
+    } else if (more) more.remove();
+    if (mo) {
+      var o = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] };
+      mo.observe(ft, o);
+      if (box && $('.dlg-hd,.dlg-h', box)) mo.observe($('.dlg-hd,.dlg-h', box), { childList: true, subtree: true });
+    }
+  }
+  function navBar(ft, box) {
+    if (!ft || ft._nbMo || $('input:not([type=hidden]),select,textarea,[role=alert],[aria-live]', ft)) return;   /* a row that also asks or says something stays a row */
+    ft._nbBox = box || null; ft.classList.add('nbar');
+    var due = 0;
+    ft._nbMo = new MutationObserver(function () { if (!due) due = setTimeout(function () { due = 0; if (ft.isConnected) nbFit(ft); }, 0); });
+    nbFit(ft);
+  }
+  function navBars() { $$('#tool .actions,.appdoc-bar').forEach(function (x) { navBar(x); }); $$('.nbar').forEach(nbFit); }
+  window.addEventListener('resize', navBars); document.addEventListener('ns-lang', navBars);
+  [0, 400, 1500].forEach(function (ms) { setTimeout(navBars, ms); });   /* makers draw their buttons after this file */
+
   /* the title bar's close button becomes Back; the Save bar gets the keys to remember; a new form starts clean at the top */
-  function vsDress(d) {
+  function vsDress(d, opening) {
     var back = $('.vs-back', d) || $('.dlg-hd .icon-btn', d) || $('.dlg-hd [data-x]', d) || $('.dlg-h form[method=dialog] button', d) || $('.dlg-h > button:last-child', d);
     if (!back) {   /* phone test 21 Nov: a title bar with no close button (Additional cost) left only Cancel at the very bottom */
       var hd0 = $('.dlg-hd,.dlg-h', d);
@@ -1185,8 +1270,15 @@
     }
     var sb = $('button[type=submit]', d), ft = sb && (sb.closest('.dlg-foot,.btns,.dlg-f') || sb.parentNode);
     if (ft) ft.classList.add('vs-foot');
+    if (ft && ft.matches('.dlg-foot,.btns,.dlg-f')) navBar(ft, d);
     if (ft && !$('.vs-keys', ft)) ft.insertAdjacentHTML('beforeend', '<span class="vs-keys" aria-hidden="true">' + esc(NS.t('app.vs_keys')) + '</span>');
+    /* a clean start only when the screen opens or ANOTHER form is drawn in it (its own Save button or first form is new). A line that is only
+       added to the same form, such as the party's balance, is not a new form: it used to wipe the mark that something was entered, so the
+       phone's Back closed the voucher without asking (found on 1 Dec 2026) */
+    var form0 = sb || $('form', d) || d.firstElementChild, same = !opening && d._vsForm === form0;
+    d._vsForm = form0;
     if (d._resuming || Date.now() - (d._resumeAt || 0) < 1500) { d._resuming = false; return; }   /* a parked entry comes back as it was */
+    if (same) return;
     d.removeAttribute('data-dirty'); d.scrollTop = 0;
   }
   /* phone test 21 Nov 2026: the phone's Back button (and the browser's Back) closes the open entry screen instead of leaving
