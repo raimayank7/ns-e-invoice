@@ -131,7 +131,7 @@
       if (!pw) return false;
       NS.toast(T('b3.pw.making'));
       return NS.backupData().then(function (b) { return NS.lockData(b, pw); }).then(function (f) {
-        saveFile(new Blob([JSON.stringify(f)], { type: 'application/json' }), 'nivesh-sahayak-backup-locked-' + NS.today() + '.json');
+        saveFile(new Blob([JSON.stringify(f)], { type: 'application/json' }), 'NSBiz backup locked ' + NS.today() + '.nsbiz');
         return NSStore.meta('lastBackup', Date.now());
       }).then(function () { var r = NS.$('#ns-remind'); if (r) r.hidden = true; NS.toast(T('b3.pw.saved')); return true; });
     });

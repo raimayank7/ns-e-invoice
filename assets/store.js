@@ -107,7 +107,7 @@
   }
 
   /* ---------- the shared data home ---------- */
-  var LONG = { snapshot: 1, restoreFiles: 1, deskBackup: 1 };   /* Stage 4: copying or bringing back the data files can take a while on big data */
+  var LONG = { snapshot: 1, restoreFiles: 1, deskBackup: 1, importAll: 1 };   /* importAll: bringing back a whole year (4,000+ bills) took over a minute (2 Dec 2026) */   /* Stage 4: copying or bringing back the data files can take a while on big data */
   /* a save on a busy computer can take longer than 15 s and still go through: giving up early showed 'Could not save' (and the screen kept the bill that was in fact saved) while the data was written (real-use test R-001, R-005, R-024) */
   var SLOWW = { put: 1, del: 1, clear: 1, importAll: 1 };
   /* a read that gets no answer (a busy computer, a page that was reloaded a moment ago) is asked once more before it fails: reading changes nothing, and the App then does not stay empty (R-001) */

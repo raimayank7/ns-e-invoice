@@ -589,6 +589,12 @@ dialog.or-pick .or-late{color:var(--bad,#b42318)}
 .sh .fl{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:1px 22px;margin-top:3px}
 .sh .fl p{display:grid;grid-template-columns:46px minmax(0,1fr);gap:6px;margin:0;align-items:baseline}
 .sh .fl .k{color:#6B7280;white-space:nowrap}.sh .fl .v{color:#111827;overflow-wrap:anywhere}.sh .fl .v .mono{white-space:nowrap}
+/* the business's own details beside the document's title (owner's screenshots, 2 Dec 2026: the email broke as "…@gmail.c / om" and the
+   GSTIN ran into the title): each label + value pair stays whole and moves to the next line when the column is narrow; a value is
+   broken only when it is longer than the whole column (break-word, not anywhere: an email or GSTIN never splits beside free space) */
+.sh .sh-from .fl,.sh .sh-top .fl{display:flex;flex-wrap:wrap;gap:1px 22px;min-width:0}
+.sh .sh-from .fl p,.sh .sh-top .fl p{grid-template-columns:46px auto;max-width:100%;min-width:0}
+.sh .sh-from .fl .v,.sh .sh-top .fl .v{overflow-wrap:break-word;word-break:normal;min-width:0}
 .sh .pt .fl{grid-template-columns:minmax(0,1fr)}
 .sh .pt:only-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
 .sh .pt:only-child>h4{grid-column:1/-1}.sh .pt:only-child>.fl{margin-top:0;align-content:start}
@@ -603,3 +609,12 @@ dialog.or-pick .or-late{color:var(--bad,#b42318)}
 .sh .tot.balt{margin-top:8px;font-size:11.5px}.sh .tot.balt :is(th,td){padding:3px 8px;border-top:1px solid #E5E7EB}
 .sh.d-grid .tot.balt{margin-top:0}
 .sh.d-elegant .sh-title{margin-top:8px}.sh.d-grid>.pg-cont+:is(.foot,.nt){border-top:1px solid #111}
+
+/* the company logo (owner, 2 Dec 2026 "check the company logo"): a wide logo (a name written out) was held to 110 px wide, so it
+   printed only about 24 px tall (20 px in Elegant) and could not be read; the height limit is what keeps every logo in proportion,
+   so wide logos may now use more width. Tall and square logos look the same as before. */
+.sh .sh-from .logo{max-width:190px;max-height:80px;width:auto;height:auto;object-fit:contain}
+.sh.d-elegant .sh-from .logo{max-width:240px;max-height:58px}
+.sh.d-minimal .sh-from .logo{max-height:62px;max-width:180px}
+:is(.sh.d-letter,.sh.d-typewriter) .sh-from .logo{max-width:260px;max-height:70px}
+.sh.d-compact .sh-from .logo{max-width:170px;max-height:64px}

@@ -675,3 +675,15 @@ html[data-en-only] .lang-menu{display:none}
 .pshow .hint{grid-column:1/-1;margin:4px 0 0}
 .pshow-d>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:6px}
 .pshow-d>summary::before{content:"\25B8"}.pshow-d[open]>summary::before{content:"\25BE"}
+
+/* Inside NSBiz (html.in-app: a tool site shown in the App's frame, or its /do/ copy) the books are the source: the "bring your own
+   file" parts of the free tool sites (GSTR-1 / GSTR-3B / GSTR-9 from a register, Excel or bank statement to Tally, final accounts
+   from a trial balance, bulk receipts, slips, cheques, reminders, interest, balance letters, MSME check, marketplace files) are
+   left out, so each screen works from the saved bills and vouchers. The websites themselves keep them (owner, 2 Dec 2026). */
+html.in-app :is(#g1-drop, #g3f, #g9, #e3, #tbfile, #xt, #b2t, #mkf, #m43, [data-rembulk], [data-bconf], [data-intbulk], [data-salbulk], [data-rcptbulk], [data-sec="files"]),
+html.in-app section:has(> [data-chq-bulk]) { display: none !important }
+
+/* the GSTIN asked on the return screens (NS.gstinAsk) */
+.gst-ask{background:var(--surface);border:1px solid var(--warn,#b45309);border-left-width:4px;border-radius:var(--r,10px);padding:12px 14px;margin:0 0 14px}
+.gst-ask p{margin:0 0 8px}.gst-ask .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gst-ask input{flex:1 1 14em;max-width:20em;text-transform:uppercase;font-family:var(--mono,monospace)}
+.gst-ask-msg{color:var(--bad,#b91c1c);margin:6px 0 0}.gst-ask-msg:empty{display:none}

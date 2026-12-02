@@ -45,6 +45,29 @@
     return { ok: true, state: NS.stateName(st) ? st : '', pan: g.slice(2, 12) };
   };
 
+  /* A business saved without a GSTIN (for example one brought in from other software, which gives no GSTIN of its own): the return
+     screens ask for it right where it is needed, save it on the business and draw again (owner, 2 Dec 2026). host: an element to fill,
+     biz: the saved business record (or null), done(): called after saving. */
+  NS.gstinAsk = function (host, biz, done) {
+    if (!host) return;
+    if (!biz || !biz.id || String(biz.gstin || '').trim()) { host.hidden = true; host.innerHTML = ''; return; }
+    if (host.getAttribute('data-for') === biz.id && !host.hidden) return;
+    host.setAttribute('data-for', biz.id); host.hidden = false; host.className = 'gst-ask';
+    host.innerHTML = '<p><b>' + NS.esc(NS.t('gs.ng_h', { b: biz.name || '' })) + '</b> ' + NS.esc(NS.t('gs.ng_p')) + '</p>' +
+      '<div class="row"><label class="sr" for="gst-ask-in">GSTIN</label><input id="gst-ask-in" maxlength="15" autocomplete="off" spellcheck="false" placeholder="03ABCDE1234F1Z5">' +
+      '<button type="button" class="btn primary" data-gst-ask>' + NS.esc(NS.t('gs.ng_save')) + '</button></div><p class="gst-ask-msg" role="alert"></p>';
+    var inp = host.querySelector('input'), msg = host.querySelector('.gst-ask-msg');
+    function go() {
+      var g = String(inp.value || '').toUpperCase().replace(/\s/g, ''), c = NS.gstinCheck(g);
+      if (!g || !c.ok) { msg.textContent = g ? c.msg || NS.t('gs.ng_bad') : NS.t('gs.ng_bad'); inp.focus(); return; }
+      var rec = Object.assign({}, biz, { gstin: g }); if (!rec.state && c.state) rec.state = c.state;
+      NSStore.put('biz', rec).then(function () { host.hidden = true; NS.toast(NS.t('gs.ng_ok', { b: biz.name || '' })); if (done) done(); },
+        function (e) { msg.textContent = String(e && e.message || e); });
+    }
+    host.querySelector('[data-gst-ask]').addEventListener('click', go);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  };
+
   /* ---------- numbers and money ---------- */
   NS.num = function (v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
   NS.r2 = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; };
@@ -499,8 +522,10 @@
   };
   NS.downloadBackup = function () {
     return NS.backupData().then(function (b) {
+      /* every file NSBiz saves for itself ends in .nsbiz (owner, 2 Dec 2026); one business: its short name, e.g. "SRSI backup 2026-12-02.nsbiz" */
+      var bl = (b.data && b.data.biz) || [], nm = (bl.length === 1 ? NS.bizShort(bl[0], bl) : 'NSBiz') + ' backup ' + NS.today() + '.nsbiz';
       var blob = new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' });
-      var a = NS.el('a', { href: URL.createObjectURL(blob), download: BACKUP_NAME + '-' + NS.today() + '.json' });
+      var a = NS.el('a', { href: URL.createObjectURL(blob), download: nm });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       return NSStore.meta('lastBackup', Date.now());
@@ -596,6 +621,73 @@
     }).catch(function () {});
   }
   NS.nsFolder = { dir: nsDir, place: nsPlace };
+
+  /* ---------- the readable copy split by business and financial year (owner, 2 Dec 2026) ----------
+     NSBiz › Data › <short name> › "<short name> 2024-25.nsbiz": the bills and vouchers of one business in one year; "NSBiz Masters.nsbiz":
+     businesses, parties, items, settings and the recycle bin; "NSBiz History.nsbiz": the edit history and earlier versions. Each is the
+     same readable JSON as a full backup (app, kind 'backup', data), so "Bring back from a file" takes any of them, one or several at
+     once, and merges by id. Only a file whose records changed is written again: a closed or imported year is written once. Before
+     this, one file held every business and year and was rewritten as a whole (74 MB at 90,000 bills). */
+  var SKIPW = /^(and|&|of|the|m\/s|ms)$/i;
+  /* the short name of a business for file names: its own "short" field, the code of the software it came from (ZEEFA's SRSI),
+     else the first letters of its words (Shree Radha Steel Industries -> SRSI); a second business with the same letters gets a number */
+  NS.bizShort = function (b, list) {
+    var own = function (x) {
+      x = x || {}; var s = String(x.short || x.src && x.src.co || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      if (s) return s;
+      var w = String(x.name || '').replace(/[^A-Za-z0-9 ]+/g, ' ').split(/\s+/).filter(function (v) { return v && !SKIPW.test(v); });
+      s = w.length > 1 ? w.map(function (v) { return v.charAt(0); }).join('') : (w[0] || 'NSBIZ').slice(0, 4);
+      return s.toUpperCase().slice(0, 8) || 'NSBIZ';
+    };
+    var mine = own(b), seen = 1;
+    (list || []).some(function (x) { if (!x || x.id === (b && b.id)) return true; if (own(x) === mine) seen++; return false; });
+    return seen > 1 ? mine + seen : mine;
+  };
+  function partSig(rows) { var n = 0, s = 0; rows.forEach(function (r) { n++; s = (s + (+r.updated || +r.created || +r.at || 0) % 1000000007 + String(r.id || '').length * 7) % 2147483647; }); return n + ':' + s; }
+  function yearParts(data) {
+    var biz = data.biz || [], byId = {}, byName = {}, P = {}, key = function (s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
+    biz.forEach(function (b) { byId[b.id] = b; byName[key(b.name)] = b; });
+    (data.doc || []).forEach(function (d) {
+      var b = byId[d.biz] || byName[key(d.seller && d.seller.name)], sh = b ? NS.bizShort(b, biz) : 'Other', fy = /^\d{4}-\d{2}-\d{2}/.test(d.date || '') ? NS.fy(d.date.slice(0, 10)) : 'No date';
+      var k = sh + '|' + fy, x = P[k] || (P[k] = { dir: [sh], name: sh + ' ' + fy + '.nsbiz', biz: b ? { id: b.id, name: b.name, short: sh } : null, fy: fy, data: { doc: [] } });
+      x.data.doc.push(d);
+    });
+    var out = Object.keys(P).map(function (k) { return P[k]; });
+    out.push({ dir: [], name: 'NSBiz Masters.nsbiz', data: { biz: biz, party: data.party || [], item: data.item || [], meta: data.meta || [], bin: data.bin || [] } });
+    out.push({ dir: [], name: 'NSBiz History.nsbiz', data: { log: data.log || [], ver: data.ver || [] } });
+    /* the backup's own bookkeeping (when it last ran) changes at every save and must not make the masters file count as changed */
+    var BOOK = { lastBackup: 1, autosave: 1 };
+    out.forEach(function (x) { x.path = x.dir.concat(x.name).join('/'); x.sig = Object.keys(x.data).map(function (s) { var rows = s === 'meta' ? x.data[s].filter(function (m) { return !(m && BOOK[m.id]); }) : x.data[s]; return s + '=' + partSig(rows); }).join(','); });
+    return out;
+  }
+  function partText(x, big) { return JSON.stringify({ app: 'Nivesh Sahayak', kind: 'backup', part: x.fy ? 'year' : x.name.indexOf('History') >= 0 ? 'history' : 'masters', version: 1, saved: new Date().toISOString(), business: x.biz || undefined, fy: x.fy || undefined, data: x.data }, null, big ? 0 : 1); }
+  /* writes the changed parts into Data, and once a day every part into Backups › <date> (the newest KEEP_DAYS days kept) */
+  function writeParts(h, data, big) {
+    var parts = yearParts(data);
+    return Promise.all([fdbGet('parts'), fdbGet('partsDay')]).then(function (r) {
+      var was = r[0] || {}, now = {}, today = NS.today();
+      parts.forEach(function (x) { now[x.path] = x.sig; });
+      var chain = Promise.resolve(), wrote = 0;
+      parts.forEach(function (x) {
+        if (was[x.path] === x.sig) return;
+        chain = chain.then(function () { return nsDir(h, ['Data'].concat(x.dir)).then(function (d) { return putFile(d, x.name, partText(x, big)); }).then(function () { wrote++; }); });
+      });
+      return chain.then(function () { return fdbSet('parts', now); }).then(function () {
+        /* the old single file is replaced by these parts: removed once, so nobody brings back a stale whole copy by mistake */
+        if (!r[0]) nsDir(h, ['Data']).then(function (d) { return d.removeEntry(BACKUP_NAME + '.json'); }).catch(function () {});
+        if (r[1] === today) return;
+        var c2 = Promise.resolve();
+        parts.forEach(function (x) { c2 = c2.then(function () { return nsDir(h, ['Backups', today].concat(x.dir)).then(function (d) { return putFile(d, x.name, partText(x, true)); }); }); });
+        return c2.then(function () { return fdbSet('partsDay', today); }).then(function () {
+          return nsDir(h, ['Backups']).then(function (d) {
+            var it = d.entries(), dirs = [], step = function () { return it.next().then(function (q) { if (q.done) return dirs; if (q.value[1].kind === 'directory' && /^\d{4}-\d{2}-\d{2}$/.test(q.value[0])) dirs.push(q.value[0]); return step(); }); };
+            return step().then(function (L) { return Promise.all(L.sort().reverse().slice(KEEP_DAYS).map(function (n) { return d.removeEntry(n, { recursive: true }).catch(function () {}); })); });
+          });
+        });
+      }).then(function () { return wrote; });
+    });
+  }
+  NS.backupParts = yearParts;
 
   /* ---------- Stage 4: copies of the data files, NSBiz › Backup › Mon … Sun (like Tally and Evershine) ----------
      Each day of the week has its own folder, so the last seven days are always there; next week's Monday replaces this one.
@@ -982,7 +1074,8 @@
     kept: function () { return addonCall('keptData'); },
     status: function () { return addonCall('status'); },
     show: function () { return addonCall('show'); },
-    now: function () { return afWrite(true); }
+    now: function () { return afWrite(true); },
+    error: function () { return AF.err ? String(AF.err && AF.err.stack || AF.err) : ''; }
   };
   /* "Bring back the add-on's copy" (My data › Auto-save): the current data is saved first, as for any copy brought back */
   NS.addonRestore = function () {
@@ -1024,12 +1117,9 @@
                every 10 minutes (and always when asked to save now); the copies of the data files below are made every time and are the real backup. */
             return (NSStore.docStat ? NSStore.docStat().catch(function () { return null; }) : Promise.resolve(null)).then(function (ds) {
               var big = ds && ds.n > 5000, t0 = Date.now();
-              if (!force && big && AF.jsonAt && t0 - AF.jsonAt < 600000) return null;
+              if (!force && big && AF.jsonAt && t0 - AF.jsonAt < 120000) return null;   /* split by year (2 Dec 2026): only changed files are written, so every 2 minutes is enough */
               AF.jsonAt = t0;
-              return NSStore.exportAll().then(function (data) {
-                var b = { app: 'Nivesh Sahayak', kind: 'backup', version: 1, saved: new Date().toISOString(), data: data }, txt = JSON.stringify(b, null, big ? 0 : 1);
-                return nsDir(h, ['Data']).then(function (d) { return putFile(d, BACKUP_NAME + '.json', txt); }).then(function () { return dailyCopy(h, txt); });
-              });
+              return NSStore.exportAll().then(function (data) { return writeParts(h, data, big); });
             });
           }).then(function () { return fileCopy(h).catch(function () {}); }).then(function () {
             var now = Date.now();
@@ -1037,7 +1127,7 @@
               .then(function () { return afNote({ name: nsPlace(h) + ' › Data', last: now, host: location.hostname }); }).then(function () { return 'ok'; });
           });
         });
-      }).catch(function () { return 'fail'; });
+      }).catch(function (e) { AF.err = e; return 'fail'; });   /* AF.err: the last reason, for NS.autosaveError() */
     };
     return (navigator.locks && navigator.locks.request ? navigator.locks.request('ns-af-top', go) : go()).then(function (st) {
       AF.st = st; afBar(st === 'ask' ? 'oa.paused' : null); if (st === 'ok') hideReminder();
@@ -1134,12 +1224,12 @@
         var h = r[0];
         if (!h) return NSStore.meta('autosave').then(function (n) { return { supported: true, on: false, here: true, other: n && n.host !== location.hostname ? n : null }; });
         return h.queryPermission({ mode: 'readwrite' }).then(function (p) {
-          return { supported: true, on: true, here: true, name: nsPlace(h) + ' › Data', file: BACKUP_NAME + '.json', allowed: p === 'granted', last: r[1] || 0 };
+          return { supported: true, on: true, here: true, name: nsPlace(h) + ' › Data', file: 'NSBiz Masters.nsbiz', allowed: p === 'granted', last: r[1] || 0 };
         });
       }).catch(function () { return { supported: true, on: false, here: true }; });
     }
     return NSStore.meta('autosave').then(function (n) {
-      return n && n.name ? { supported: true, on: true, elsewhere: true, allowed: !n.paused, name: n.name, file: BACKUP_NAME + '.json', last: n.last || 0, host: n.host || '' } : { supported: true, on: false };
+      return n && n.name ? { supported: true, on: true, elsewhere: true, allowed: !n.paused, name: n.name, file: 'NSBiz Masters.nsbiz', last: n.last || 0, host: n.host || '' } : { supported: true, on: false };
     }, function () { return { supported: true, on: false, home: false }; });
   }
   /* other files in the NSBiz folder (GST templates, filled returns): the page that keeps the folder (the App, or My data) does the
@@ -1361,7 +1451,7 @@
         (f.other ? '<p class="note">' + E(T('oa.other', { host: f.other.host || '' })) + '</p>' : '') +
         '<p class="soft">' + E(T('oa.all')) + ' ' + E(T(here ? 'oa.here' : 'oa.away2')) + '</p>';
       afPane = getPane + afPane;
-      var restore = '<label class="btn sm">' + E(T('md.restore')) + '<input type="file" accept=".json,application/json" data-act="restore" hidden></label>';
+      var restore = '<label class="btn sm">' + E(T('md.restore')) + '<input type="file" accept=".nsbiz,.json,application/json" data-act="restore" multiple hidden></label>';
       var inApp = !!(window.NSApp && NSApp.openUrl), hub = location.origin === HOME.origin ? '' : '<a class="btn sm" href="' + (inApp ? '#do/my/" data-close-box' : 'https://my.niveshsahayak.in/" target="_blank" rel="noopener"') + '>' + E(T('md2.open')) + (inApp ? '' : ' ↗') + '</a>';   /* in the App: the Data Manager opens on an App screen (owner 2026-11-18) */   /* not on the full data page itself */
       var tabs = [['ov', 'md2.ov'], ['bk', 'md2.bk'], ['af', 'md2.folder'], ['ac', 'b3.ac.t']];
       var cur = NS._mdTab && tabs.some(function (t) { return t[0] === NS._mdTab; }) ? NS._mdTab : 'ov';
@@ -1431,7 +1521,8 @@
     var t = e.target;
     if (t.getAttribute && t.getAttribute('data-act') === 'restore' && t.files && t.files[0]) {
       /* on the My data page itself the page shows the result; the My data box opens only on other pages (round C) */
-      NS.restoreFromFile(t.files[0]).then(function () { if (NS.onRestore) NS.onRestore(); if (!document.getElementById('my-app')) NS.openMyData(); }, function () {});
+      var fl = [].slice.call(t.files);   /* several year files at once: each is merged by id */
+      fl.slice(1).reduce(function (q, f) { return q.then(function () { return NS.restoreFromFile(f); }); }, NS.restoreFromFile(fl[0])).then(function () { if (NS.onRestore) NS.onRestore(); if (!document.getElementById('my-app')) NS.openMyData(); }, function () {});
       t.value = '';
     }
   });

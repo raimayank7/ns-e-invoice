@@ -122,6 +122,11 @@
 
     'gst.len': 'A GSTIN has 15 letters and numbers, for example 03ABCDE1234F1Z5.',
     'gst.chk': 'This GSTIN’s last character doesn’t match. Please check it for a typing mistake.',
+    'gs.ng_h': "{b} has no GSTIN saved.",
+    'gs.ng_p': "Type it here once to make the return. It is saved with the business.",
+    'gs.ng_save': "Save GSTIN",
+    'gs.ng_bad': "Type the full 15-character GSTIN.",
+    'gs.ng_ok': "GSTIN saved for {b}.",
     'bk.saved': 'Backup file saved. Keep it somewhere safe: a pen drive, Google Drive, or WhatsApp to yourself.',
     'bk.notours': 'This is not a Nivesh Sahayak backup file.',
     'bk.restored': '{n} records brought back. Newer records you already had were kept.',
@@ -538,6 +543,7 @@
     'g1.w.exp': 'Export bill {no}: add the port code, shipping bill number and date in the offline tool.', 'g1.w.nopos': 'Bill {no}: no place of supply or buyer state, so your own state is used.',
     'g1.w.noorig': 'Note {no}: original invoice {o} is not saved here, so the place of supply and table come from the note itself.', 'g1.w.adv': 'Advance {no} is in table 11A. When a bill or a refund uses it, the adjustment shows in table 11B.', 'g1.s.atadj': 'Advances adjusted',
     'g1.w.plain': '{n} bills without GST (plain invoices or notes without GST) are left out.', 'g1.w.dup': 'The number series “{s}” has the same number twice. Correct it before filing.',
+    'g1.w.irns': "{n} bills ({a} … {b}) have an e-invoice IRN: the portal already puts them in GSTR-1, so check them there and do not upload them twice.",
     'g1.w.irn': 'Bill {no} has an e-invoice IRN: the portal already puts it in GSTR-1, so check it there and do not upload it twice.',
     'g1.w.gap': 'The number series “{s}” skips {n} number(s). They are counted as cancelled in table 13; change that if they were issued in another month.',
     /* e-invoice (e-invoice.niveshsahayak.in) and e-way bill (eway-bill.niveshsahayak.in): many documents from Excel (bulk.js) */

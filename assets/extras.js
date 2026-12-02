@@ -234,7 +234,7 @@
       '<p class="lk-msg" aria-live="assertive"></p><button type="submit" class="btn primary">' + esc(tt('unlock')) + '</button>' +
       '<button type="button" class="link" data-forgot>' + esc(tt('forgot')) + '</button><div class="lk-forgot" hidden><p>' + esc(tt('forgotp')) + '</p>' +
       '<button type="button" class="btn danger" data-erase>' + esc(tt('erase')) + '</button>' +
-      '<label class="btn" data-rest hidden>' + esc(NS.t('md.restore')) + '<input type="file" accept=".json,application/json" hidden></label></div></form>';
+      '<label class="btn" data-rest hidden>' + esc(NS.t('md.restore')) + '<input type="file" accept=".nsbiz,.json,application/json" hidden></label></div></form>';
     document.body.appendChild(o);
     var f = $('form', o), inp = $('input', o), msg = $('.lk-msg', o);
     f.addEventListener('submit', function (e) {
