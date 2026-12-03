@@ -528,6 +528,8 @@ li.ds-row{cursor:grab}li.ds-drag{opacity:.45}li.ds-a{box-shadow:0 -3px 0 var(--a
 /* GST and TDS tools in the official format (gstform.js). Inside the App: no website pitch or guides, the official sheet first */
 html.gst-app main>.hero,html.gst-app main>.prose,html.gst-app main .prose,html.gst-app [id$="-status"],html.gst-app main>.cta-box,html.gst-app main>section:not(.tool){display:none!important}
 .off-box{margin:14px 0}.off-sheet{background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;padding:18px 20px;font:13px/1.4 var(--font,system-ui,sans-serif);max-width:1100px}
+.off-box{min-width:0;max-width:100%}.off-sheet{box-sizing:border-box;min-width:0;max-width:min(1100px,100%)}.off-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.off-scroll>.off-t{margin-top:4px}   /* audit 3 Dec: wide tables scroll inside the sheet */
+@media print{.off-scroll{overflow:visible}}
 .off-hd{text-align:center;margin-bottom:10px}.off-hd .off-form{display:block;font-size:17px;letter-spacing:.04em}.off-hd .off-rule{display:block;font-size:12px}.off-hd .off-title{display:block;font-weight:600;margin-top:2px}
 .off-t{width:100%;border-collapse:collapse;margin:4px 0 12px;font-variant-numeric:tabular-nums}.off-t th,.off-t td{border:1px solid #9aa3ad;padding:5px 7px;text-align:start;vertical-align:top;color:#111;background:#fff}
 .off-t thead th{background:#eef1f4;font-weight:600}.off-t .n{text-align:end;white-space:nowrap}.off-t .off-sub th{background:#f6f7f9;font-weight:600}.off-t .off-tot td{font-weight:700;background:#f6f7f9}
@@ -649,7 +651,8 @@ input[data-pkro]{cursor:pointer}input[data-pkro]:not(:disabled){caret-color:tran
 /* makers-better: the declaration maker's bottom bar on phones and tablets, like the other makers (decl.js) */
 .mk-dcbar{display:none}
 @media (max-width:960px){.mk-dcbar{display:flex;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
-.mk-dcbar .btn{flex:1 1 0;min-height:44px;justify-content:center}#dc{padding-bottom:76px}}
+.mk-dcbar .btn{flex:1 1 0;min-height:44px;justify-content:center}#dc{padding-bottom:76px}
+html:not(.appdoc):has(.mk-dcbar) body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}   /* audit 3 Dec: the footer (credit line) was under the bar */
 /* inside the App the document bar (core.js appDoc) has these buttons already */
 html.appdoc .mk-dcbar{display:none!important}html.appdoc #dc{padding-bottom:0}
 @media print{.mk-dcbar{display:none!important}}
@@ -690,3 +693,19 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 
 /* Share this business box (my.js shareBiz) */
 .sh-dlg{max-width:440px;width:calc(100% - 32px)}.sh-dlg .sh-ys{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 4px 26px}.sh-dlg .sh-msg{color:var(--bad,#b91c1c);margin:6px 0 0}.sh-dlg .sh-msg:empty{display:none}
+/* audit 3 Dec: a long "fill the figures from your file" button wraps on phones instead of widening the page (cma and others) */
+.tbf-go .btn,.tbf-go a.btn{white-space:normal;max-width:100%;height:auto;text-align:center;line-height:1.25}
+/* audit 3 Dec: touch screens get finger-size targets (help ?, ticks, small links, side-menu headings, chips) without bigger
+   icons, keyboard chips are hidden where there is no keyboard, and two small wraps on the makers are kept on one line */
+@media (pointer:coarse){
+  .hp-q{position:relative}.hp-q::after{content:"";position:absolute;inset:-9px}
+  label.chk,.chk{min-height:40px}
+  .hub-link a{display:inline-flex;align-items:center;min-height:40px}
+  .side-h{min-height:40px;display:flex;align-items:center;margin-block:4px}
+  .pr-chip,.chip,.mk-chip{min-height:40px}
+  .btn kbd,button kbd,a kbd{display:none}
+}
+.mk-trade>span{white-space:nowrap}
+.hub-link a{overflow-wrap:break-word}
+[dir=rtl] .pv-btn b,[dir=rtl] .tab-sum,[dir=rtl] .amt,[dir=rtl] .ns-money{unicode-bidi:isolate;direction:ltr;display:inline-block}
+.off-sign th{width:40%}.off-sign td{width:60%}   /* audit 3 Dec: the box to sign is the wide column */

@@ -12366,3 +12366,21 @@ NS.addLang("sd", {
  "s.w.minwl": "ريٽ ڏسو (ShareYourGroup پيج، ان تي اشتهار ڏيکاريا وڃن ٿا)",
  "ev.pinst": "اي-انوائس پورٽل جي لسٽ ۾ PIN ڪوڊ {p} {s} جو ناهي: PIN ڪوڊ يا رياست چيڪ ڪريو، نه ته پورٽل فائل رد ڪري سگهي ٿو."
 });
+
+/* audit fixes 3 Dec 2026: dispatch box words, GSTIN code 99 */
+NS.addLang('sd', {
+ "dp.grp_tr": "ٽرانسپورٽ",
+ "dp.grp_goods": "مال ۽ خريدار جو آرڊر",
+ "dp.grp_ewb": "اي-وي بل",
+ "dp.pkgs": "پيڪيجن جو تعداد",
+ "dp.wt": "وزن",
+ "dp.mark": "پيڪيجن تي نشان",
+ "dp.po": "خريدار جو آرڊر (PO) نمبر",
+ "dp.podate": "PO تاريخ",
+ "dp.ttype": "ليڻ ديڻ جو قسم (اي-وي بل)",
+ "dp.ewbdt": "اي-وي بل جي تاريخ",
+ "dp.shipto": "شپ ٽو",
+ "dp.same": "گراهڪ وارو ئي",
+ "dp.none": "نه ڏنل",
+ "dp.done": "ٿي ويو"
+});

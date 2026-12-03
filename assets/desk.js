@@ -1092,6 +1092,10 @@
   }
   function draw(qs) {
     var words = qs.toLowerCase().split(/\s+/).filter(Boolean);
+    /* audit 3 Dec: everyday phrasings ("gst return", "gstr 1 json", "invoice format online") also find the screen: words that only
+       describe the kind of thing ask nothing of the match, as long as one real word is left */
+    var FILL = { 'return': 1, returns: 1, json: 1, file: 1, files: 1, format: 1, formats: 1, online: 1, free: 1, software: 1, app: 1, tool: 1, tools: 1, maker: 1, make: 1, generator: 1, 'for': 1, the: 1, a: 1, an: 1, of: 1, to: 1, 'in': 1, how: 1, my: 1, kaise: 1, banaye: 1 };
+    var real = words.filter(function (w) { return !FILL[w]; }); if (real.length) words = real;
     var one = goMode && /^[a-z]$/i.test(qs.trim()) ? qs.trim().toUpperCase() : '';
     var hit = one ? items.filter(function (x) { return x.code && x.code.charAt(0) === one; }) :
       items.filter(function (x) { var h = (x.t + ' ' + (x.s || '') + ' ' + (x.e || '')).toLowerCase(); return words.every(function (w) { return h.indexOf(w) >= 0; }); });

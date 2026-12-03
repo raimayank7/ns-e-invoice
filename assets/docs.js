@@ -248,7 +248,7 @@
     var ed = $('#ed', root);
     var hub = (window.NS_CFG && NS_CFG.vault ? new URL(NS_CFG.vault, location.href).origin : 'https://my.niveshsahayak.in') + '/';
     ed.innerHTML =
-      '<p class="hub-link"><a href="' + hub + '" target="_blank" rel="noopener">' + esc(t('hub.link')) + ' ›</a></p>' +
+      '<p class="hub-link"><a href="' + hub + '" target="_blank" rel="noopener">' + esc(t('hub.link')).replace(/\s+(\S+)$/, ' $1') + ' ›</a></p>' +
       '<fieldset class="card" id="biz-card"><legend>' + esc(t('lg.biz')) + '</legend><p class="biz-line" hidden><b data-bizl></b> <button type="button" class="btn sm" data-bizopen>' + esc(t('d.bizchg')) + '</button></p><div class="fg">' +
         field('s-name', t('l.bname'), { ph: t('ph.bname'), wide: true, hint: t('h.bname') }) +
         field('s-addr', t('l.addr'), { type: 'textarea', wide: true, ph: t('ph.addr') }) +
@@ -1158,8 +1158,25 @@
   }
   ['ns-shown', 'ns-data'].forEach(function (ev) { document.addEventListener(ev, syncSaved); });
   window.addEventListener('focus', syncSaved);
+  /* audit 3 Dec (owner's bill SRSI-2627-00781): a saved bill keeps its own copy of the seller; a copy brought in from other software
+     (no street, logo or UPI) printed bare while Preview showed the business record. Empty seller fields are filled from the saved
+     business with the same GSTIN (else the same name); the bill's own GSTIN, PAN and e-invoice details are never changed. */
+  var GAPS = ['addr', 'city', 'pin', 'state', 'phone', 'email', 'logo', 'sign', 'bankName', 'bankAcc', 'bankIfsc', 'bankBranch', 'upi'], BIZC = null;
+  function sellerGaps(d) {
+    if (!d || !d.seller || T.buying) return;
+    var fill = function (L) {
+      var s = d.seller, g = String(s.gstin || '').toUpperCase(), n = String(s.name || '').trim().toLowerCase();
+      var b = (L || []).filter(function (x) { return g && String(x.gstin || '').toUpperCase() === g; })[0] || (L || []).filter(function (x) { return n && String(x.name || '').trim().toLowerCase() === n; })[0];
+      if (!b) return false; var ch = false;
+      GAPS.forEach(function (k) { if (!String(s[k] == null ? '' : s[k]).trim() && b[k]) { s[k] = b[k]; ch = true; } });
+      return ch;
+    };
+    if (BIZC) { fill(BIZC); return; }
+    NSStore.list('biz').then(function (L) { BIZC = L || []; if (fill(BIZC) && d === doc) { try { draw(); } catch (e) {} } }).catch(function () {});
+  }
   function openDoc(rec, asCopy) {
     doc = Object.assign(blank(), JSON.parse(JSON.stringify(rec)));
+    sellerGaps(doc);
     if (doc.type === 'exp') doc.type = 'expinv';
     delete doc.id; delete doc.created; delete doc.updated; delete doc.total;
     editingId = asCopy ? null : rec.id;
@@ -1402,7 +1419,7 @@
     redraw = render;
     /* NSBiz prints and shares a document from its own voucher screen through this page in a hidden frame (vdocs.js): what it needs */
     window.NSDocOut = { id: function () { return editingId; }, nodes: function () { showTab('preview', true); fit(); return $$('.sh', sheet); }, paper: function () { return doc.paper; },
-      show: function (d) { doc = Object.assign(blank(), JSON.parse(JSON.stringify(d))); delete doc.total; editingId = d.id || '(preview)'; draw(); showTab('preview', true); fit(); return $$('.sh', sheet); },
+      show: function (d) { doc = Object.assign(blank(), JSON.parse(JSON.stringify(d))); sellerGaps(doc); delete doc.total; editingId = d.id || '(preview)'; draw(); showTab('preview', true); fit(); return $$('.sh', sheet); },
       settled: ready, redraw: function () { draw(true); fit(); },
       file: fileName, title: function () { return docName() + ' ' + doc.no; }, text: shareText, phone: function () { return doc.buyer && doc.buyer.phone; } };
     /* "Change number series" under the number box: the prefix of this document (each kind for quotation and note) */

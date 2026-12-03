@@ -42,14 +42,54 @@
     contract: { me: 'Singh Builders', you: 'Mehta Housing Society', pan: 'ABCPS5678B', items: [['Plaster work, 2nd floor', '995411', 450, 'Sq ft', 28, 18], ['Waterproofing of roof', '995411', 1, 'Job', 15000, 18]] },
     service: { me: 'Kapoor and Associates', you: 'Bright Exports', pan: 'ABCPK1234C', items: [['Accounts writing for October', '998222', 1, 'Month', 6000, 18], ['GST return filing', '998222', 1, 'Nos', 1500, 18]] }
   };
+  /* audit 3 Dec: a trade's own maker fills its own example (a clinic bill never gets steel nails); the "Example for" list shows only on
+     the general makers (HSN/SAC and rates as of 22 Sep 2025: health care services exempt, restaurant 5%, salon 5%, garments up to
+     Rs 2,500 a piece 5%, motor vehicle parts and repair 18%) */
+  var SITE_TRADE = {
+    pharmacy: { me: 'Jain Medical Store', you: 'Suresh Kumar', pan: 'ABCPJ1234M', items: [['Paracetamol 500 mg (10 tablets)', '3004', 2, 'Strip', 25, 5], ['Cough syrup 100 ml', '3004', 1, 'Bottle', 95, 5]] },
+    restaurant: { me: 'Punjab Da Dhaba', you: 'Table guest', pan: 'ABCPD1234R', items: [['Dal makhani', '996331', 2, 'Plate', 220, 5], ['Butter naan', '996331', 6, 'Nos', 45, 5], ['Lassi', '996331', 2, 'Glass', 80, 5]] },
+    clinic: { me: 'Care Clinic', you: 'Kamla Devi', pan: 'ABCPC1234N', items: [['Consultation', '999312', 1, 'Visit', 500, 0], ['Dressing', '999312', 1, 'Nos', 150, 0]] },
+    'job-card': { me: 'Smart Mobile Repair', you: 'Rohit Arora', pan: 'ABCPR1234J', items: [['Display (screen) replacement', '8517', 1, 'Nos', 2800, 18], ['Repair labour', '998716', 1, 'Job', 500, 18]] },
+    garage: { me: 'Bajwa Auto Works', you: 'Harpreet Singh', pan: 'ABCPB1234G', items: [['Engine oil 3.5 L', '2710', 1, 'Can', 1450, 18], ['Oil filter', '8421', 1, 'Nos', 320, 18], ['General service labour', '998714', 1, 'Job', 800, 18]] },
+    garment: { me: 'Style Point Garments', you: 'Anita Rani', pan: 'ABCPS1234T', items: [['Cotton shirt', '6205', 2, 'Nos', 899, 5], ['Kurti', '6204', 1, 'Nos', 1199, 5]] },
+    salon: { me: 'Glow Unisex Salon', you: 'Priya Sharma', pan: 'ABCPG5678S', items: [['Haircut', '999721', 1, 'Nos', 300, 5], ['Facial', '999722', 1, 'Nos', 900, 5]] },
+    'export-invoice': { me: 'Sharma Hand Tools', you: 'Global Tools LLC', pan: 'ABCPS9876E', items: [['Hand tool set, 24 pieces', '8206', 100, 'Set', 1250, 18]] }
+  };
+  /* only the general makers offer "Example for" (hardware, kirana, medical, contractor, services) */
+  var GENERAL = { billing: 1, quotation: 1, proforma: 1, 'sales-order': 1, challan: 1, 'purchase-order': 1, 'credit-note': 1, 'debit-note': 1, 'cash-memo': 1, 'self-invoice': 1, pos: 1, 'e-invoice': 1, 'eway-bill': 1, app: 1 };
+  var SITE = (window.NS_CFG && (NS_CFG.inApp || String(NS_CFG.host || '').split('.')[0])) || '';
   NS.mkTrades = TRADES;
+  function fillZero(d) {
+    var today = NS.today ? NS.today() : new Date().toISOString().slice(0, 10), empty = function (v) { return v === '' || v == null || +v === 0; };
+    if ('rent' in d && 'dueDay' in d && empty(d.rent)) { d.rent = '15000'; if ('maint' in d && empty(d.maint)) d.maint = '1000'; if ('prop' in d && !d.prop) d.prop = '22 Model Town, Ludhiana'; }   /* rent bill */
+    if ('termMonths' in d && 'freq' in d && empty(d.amount)) { d.amount = '6000'; if (!d.title) d.title = 'AMC of 2 split air conditioners'; if (!d.visits) d.visits = 4; }   /* AMC */
+    if ('plan' in d && 'billDay' in d && empty(d.amount)) { d.amount = '450'; if (!d.plan) d.plan = 'Cable TV basic pack'; }   /* subscriber */
+    if ('usualAm' in d && 'fatRate' in d && empty(d.rate)) {   /* milk passbook: rate, usual litres and the days filled in */
+      d.rate = '58'; d.usualAm = '5'; d.usualPm = '4';
+      if (window.NSDairy && NSDairy.fillDays && (!d.days || !d.days.length)) try { NSDairy.fillDays(d, { am: d.usualAm, pm: d.usualPm, fat: '', snf: '' }); } catch (e) {}
+    }
+    if (Array.isArray(d.lines) && 'tmode' in d) d.lines.forEach(function (l, i) {   /* trip sheet */
+      if (i) return; if (!l.date) l.date = today;
+      if ('km' in l) { if (!l.desc) l.desc = 'Ludhiana to Chandigarh airport'; if (empty(l.km)) l.km = '110'; if (empty(l.rate)) l.rate = '14'; if (empty(l.amt)) l.amt = '1540'; }
+      else if ('charge' in l) { if (!l.to) l.to = 'Jalandhar'; if (empty(l.n)) l.n = '2'; if (empty(l.wt)) l.wt = '3'; if (empty(l.charge)) l.charge = '240'; }
+      else if ('base' in l) { if (!l.desc) l.desc = 'Delhi to Goa air ticket'; if (empty(l.base)) l.base = '8500'; if (empty(l.svc)) l.svc = '500'; }
+    });
+  }
   NS.mkExample = function (d, type) {
-    var ex = ' (' + t('mk.exmark') + ')', tr = TRADES[NS.mkTrade] || TRADES.hardware;
+    var ex = ' (' + t('mk.exmark') + ')', tr = SITE_TRADE[SITE] || TRADES[NS.mkTrade] || TRADES.hardware;
     var me = { name: tr.me + ex, addr: '12 Main Bazaar', city: 'Ludhiana', pin: '141008', state: '03', gstin: gstin('03', tr.pan), phone: '9800000001' };
-    var you = { name: tr.you + ex, addr: '45 Ring Road', city: 'Ludhiana', pin: '141001', state: '03', gstin: '', phone: '9800000002' };
     d.seller = d.seller || {};
     if (!String(d.seller.name || '').trim()) Object.keys(me).forEach(function (k) { if (k in d.seller || k === 'name') d.seller[k] = me[k]; });
+    /* the example customer lives in the seller's own state, so a saved business elsewhere never gets an IGST example
+       (a restaurant bill is always CGST + SGST) */
+    var sst = d.seller.state || '03', home = sst === '03';
+    var you = { name: tr.you + ex, addr: '45 Ring Road', city: home ? 'Ludhiana' : (d.seller.city || ''), pin: home ? '141001' : (d.seller.pin || ''), state: sst, gstin: '', phone: '9800000002' };
+    if (SITE === 'export-invoice') you = { name: tr.you + ex, addr: '210 Harbor Street, Houston, TX 77002', city: 'Houston', pin: '', state: '96', gstin: '', phone: '' };
     if (d.buyer) Object.keys(you).forEach(function (k) { if (k in d.buyer || k === 'name') d.buyer[k] = you[k]; });
+    if (SITE === 'export-invoice') { d.exp = Object.assign(d.exp || {}, { cur: 'USD', fx: '84.50', country: 'US', port: 'INNSA1 Nhava Sheva', lut: 'AD030426000123A', lutDate: '2026-04-01' }); d.pos = '96'; }
+    if (type === 'cashmemo' && d.withGst === false && d.seller.gstin) d.withGst = true;   /* audit 3 Dec: a GST-registered example seller shows GST on the cash memo */
+    var phExp = '';
+    if (SITE === 'pharmacy') { var nx = new Date(); nx.setFullYear(nx.getFullYear() + 2); phExp = String(nx.getMonth() + 1).padStart(2, '0') + '/' + String(nx.getFullYear()).slice(2); }
     if (type === 'salary' && d.buyer) d.buyer.name = 'Raju Kumar' + ex;
     if (type === 'rent' && d.buyer) d.buyer.name = 'Anil Mehta' + ex;
     if (Array.isArray(d.items) && d.items[0]) {
@@ -63,6 +103,7 @@
         if ('rate' in it) it.rate = r[4]; else if ('mrp' in it) it.mrp = r[4];
         if ('price' in it) it.price = r[4];   /* restaurant menu lines */
         if ('gst' in it) it.gst = r[5];
+        if (phExp) { if ('batch' in it) it.batch = 'PC' + (24 + r[2]); if ('exp' in it) it.exp = phExp; if ('sch' in it) it.sch = ''; }   /* pharmacy: a batch, an expiry two years ahead, no schedule mark */
         return it;
       });
     }
@@ -105,6 +146,8 @@
       d.shift = 'Morning'; d.staff = 'Ramesh';
       d.noz = [{ noz: '1', fuel: 'Petrol', open: '125000', close: '126200', test: '5', price: '96.50' }, { noz: '2', fuel: 'Diesel', open: '98000', close: '99500', test: '5', price: '89.60' }];
     }
+    /* audit 3 Dec: these makers' examples showed 0.00 everywhere: give them amounts (found by the fields of their blank document) */
+    fillZero(d);
     if (type === 'receipt') { d.amount = '5000'; d.purpose = 'Part payment for bill INV/26-27/001'; }
     if (type === 'voucher' && d.lines) d.lines = [{ desc: 'Shop rent for this month', head: 'Rent', amt: '8000' }];
     if (type === 'rent') { d.rent = '15000'; d.prop = '22 Model Town, Ludhiana'; if ('acct' in d) d.acct = false; }   /* the example landlord is no saved business: kept out of the accounts */
@@ -200,7 +243,7 @@
       var h = '';
       if (undoEx) h += '<span class="mk-note">' + esc(t('mk.exon')) + '</span><button type="button" class="btn sm" data-mk="unex">' + esc(t('mk.exoff')) + '</button>';
       else if (!L.length && o.example) h += '<button type="button" class="btn sm" data-mk="ex">' + esc(t('mk.example')) + '</button>' +
-        '<label class="mk-trade"><span>' + esc(t('mk.trade')) + '</span> <select data-mk-trade>' + Object.keys(TRADES).map(function (k) { return '<option value="' + k + '"' + (k === (NS.mkTrade || 'hardware') ? ' selected' : '') + '>' + esc(t('mk.t_' + k)) + '</option>'; }).join('') + '</select></label>' +
+        (GENERAL[SITE] ? '<label class="mk-trade"><span>' + esc(t('mk.trade')) + '</span> <select data-mk-trade>' + Object.keys(TRADES).map(function (k) { return '<option value="' + k + '"' + (k === (NS.mkTrade || 'hardware') ? ' selected' : '') + '>' + esc(t('mk.t_' + k)) + '</option>'; }).join('') + '</select></label>' : '') +
         '<span class="mk-note">' + esc(t('mk.exwhy')) + '</span>';
       if (!undoEx && L.length && o.copy) h += '<button type="button" class="btn sm" data-mk="last">' + esc(t('mk.last')) + '</button>';
       var p = partyBox(), seen = {}, names = [];

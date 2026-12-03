@@ -56,8 +56,8 @@
 (function (G) {
   'use strict';
   function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
-  function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
-  function r3(n) { return Math.round((n + Number.EPSILON) * 1000) / 1000; }
+  function r2(n) { return Math.round((+n + Number.EPSILON) * 100) / 100; }
+  function r3(n) { return Math.round((+n + Number.EPSILON) * 1000) / 1000; }
   function key(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
   var OUTR = { damage: 1, own: 1, sample: 1, gift: 1, lost: 1, expired: 1, short: 1, jwloss: 1 };   /* jwloss: loss and waste at the job worker (ITC-04), not theft */
   var INR = { found: 1, extra: 1 };

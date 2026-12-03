@@ -46,7 +46,7 @@
   function days(from) { return Math.round((Date.parse(NS.today()) - Date.parse(from)) / 864e5); }
   function dmy(iso) { var m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function digits(s) { return String(s || '').replace(/\D/g, ''); }
-  function r3(n) { return Math.round((n + Number.EPSILON) * 1000) / 1000; }
+  function r3(n) { return Math.round((+n + Number.EPSILON) * 1000) / 1000; }
   function clip(s, n) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, n); }
   function lines(addr) {
     var l = String(addr || '').split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean), a = '', b = '';

@@ -12367,3 +12367,21 @@ NS.addLang("as", {
  "s.w.minwl": "ৰেট চাওক (ShareYourGroup পেজ, ইয়াত বিজ্ঞাপন দেখুৱায়)",
  "ev.pinst": "ই-ইনভইচ পৰ্টেলৰ লিষ্টত PIN কোড {p} {s}ৰ নহয়: PIN কোড বা ৰাজ্য চাই লওক, নহ'লে পৰ্টেলে ফাইলটো নাকচ কৰিব পাৰে।"
 });
+
+/* audit fixes 3 Dec 2026: dispatch box words, GSTIN code 99 */
+NS.addLang('as', {
+ "dp.grp_tr": "পৰিবহন",
+ "dp.grp_goods": "মাল আৰু ক্ৰেতাৰ অৰ্ডাৰ",
+ "dp.grp_ewb": "ই-ৱে বিল",
+ "dp.pkgs": "পেকেজৰ সংখ্যা",
+ "dp.wt": "ওজন",
+ "dp.mark": "পেকেজৰ ওপৰৰ চিন",
+ "dp.po": "ক্ৰেতাৰ অৰ্ডাৰ (PO) নং",
+ "dp.podate": "PO তাৰিখ",
+ "dp.ttype": "লেনদেনৰ প্ৰকাৰ (ই-ৱে বিল)",
+ "dp.ewbdt": "ই-ৱে বিলৰ তাৰিখ",
+ "dp.shipto": "শ্বিপ টু",
+ "dp.same": "গ্ৰাহকৰ দৰেই",
+ "dp.none": "দিয়া নাই",
+ "dp.done": "হ'ল"
+});

@@ -54,7 +54,7 @@
 (function (G) {
   'use strict';
   function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
-  function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function r2(n) { return Math.round((+n + Number.EPSILON) * 100) / 100; }
   function key(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
   var UT = { '04': 1, '26': 1, '31': 1, '35': 1, '38': 1 };
   var BANKISH = { upi: 1, cheque: 1, bank: 1, card: 1, dd: 1, other: 1 };

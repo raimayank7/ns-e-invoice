@@ -11317,3 +11317,18 @@ NS.addLang("hi", {
  "s.w.minwl": "रेट देखें (ShareYourGroup पेज, इस पर विज्ञापन दिखते हैं)",
  "ev.pinst": "ई-इनवॉइस पोर्टल की लिस्ट में PIN कोड {p} {s} का नहीं है: PIN कोड या राज्य चेक करें, वरना पोर्टल फ़ाइल रिजेक्ट कर सकता है।"
 });
+
+/* audit fixes 3 Dec 2026: dispatch box words, GSTIN code 99 */
+NS.addLang('hi', {
+ "gi.st99": "दूसरे देश: विदेशी ऑनलाइन सेवा देने वाला (OIDAR)",
+ "gi.k.nr": "भारत से बाहर के सप्लायर का रजिस्ट्रेशन (अक्षर 3 से 12 PAN नहीं हैं)"
+});
+/* audit fixes 3 Dec 2026: GSTR-3B screen */
+NS.addLang('hi', {
+ "g3.k.itc": "उपलब्ध ITC",
+ "g3.k.used": "टैक्स में इस्तेमाल ITC",
+ "g3.k.left": "अगले महीने के लिए बचा ITC",
+ "g3.more": "और",
+ "g3.annual": "सालाना रिटर्न (GSTR-9)",
+ "g3.monthone": "महीना"
+});

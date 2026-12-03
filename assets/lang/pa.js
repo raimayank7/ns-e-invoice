@@ -11360,3 +11360,18 @@ NS.addLang("pa", {
  "s.w.minwl": "ਰੇਟ ਵੇਖੋ (ShareYourGroup ਪੇਜ, ਇਸ 'ਤੇ ਇਸ਼ਤਿਹਾਰ ਦਿਸਦੇ ਹਨ)",
  "ev.pinst": "ਈ-ਇਨਵੌਇਸ ਪੋਰਟਲ ਦੀ ਲਿਸਟ ਵਿੱਚ PIN ਕੋਡ {p} {s} ਦਾ ਨਹੀਂ ਹੈ: PIN ਕੋਡ ਜਾਂ ਰਾਜ ਚੈੱਕ ਕਰੋ, ਨਹੀਂ ਤਾਂ ਪੋਰਟਲ ਫ਼ਾਈਲ ਰੱਦ ਕਰ ਸਕਦਾ ਹੈ।"
 });
+
+/* audit fixes 3 Dec 2026: dispatch box words, GSTIN code 99 */
+NS.addLang('pa', {
+ "gi.st99": "ਹੋਰ ਦੇਸ਼: ਵਿਦੇਸ਼ੀ ਆਨਲਾਈਨ ਸੇਵਾ ਦੇਣ ਵਾਲਾ (OIDAR)",
+ "gi.k.nr": "ਭਾਰਤ ਤੋਂ ਬਾਹਰਲੇ ਸਪਲਾਇਰ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ (ਅੱਖਰ 3 ਤੋਂ 12 PAN ਨਹੀਂ ਹਨ)"
+});
+/* audit fixes 3 Dec 2026: GSTR-3B screen */
+NS.addLang('pa', {
+ "g3.k.itc": "ਉਪਲਬਧ ITC",
+ "g3.k.used": "ਟੈਕਸ ਵਿੱਚ ਵਰਤਿਆ ITC",
+ "g3.k.left": "ਅਗਲੇ ਮਹੀਨੇ ਲਈ ਬਚਿਆ ITC",
+ "g3.more": "ਹੋਰ",
+ "g3.annual": "ਸਾਲਾਨਾ ਰਿਟਰਨ (GSTR-9)",
+ "g3.monthone": "ਮਹੀਨਾ"
+});

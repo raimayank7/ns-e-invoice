@@ -12,7 +12,7 @@
   'use strict';
   function key(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
   function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
-  function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function r2(n) { return Math.round((+n + Number.EPSILON) * 100) / 100; }
   var SALES = { invoice: 1, cashmemo: 1, pharma: 1, resto: 1 };
 
   function partyOf(d) { return d && (d.type === 'pbill' ? (d.buyer && d.buyer.name) : (d.buyer && d.buyer.name)) || ''; }

@@ -70,7 +70,7 @@
 
   /* ---------- numbers and money ---------- */
   NS.num = function (v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
-  NS.r2 = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; };
+  NS.r2 = function (n) { if (typeof n !== 'number') n = NS.num(n); return Math.round((+n + Number.EPSILON) * 100) / 100; };   /* audit 3 Dec: a rate saved as text ('4999.75') was glued to EPSILON as text and showed NaN / 0.00 */
   NS.money = function (n, sym) { var v = NS.r2(n); return (v < 0 ? '-' : '') + (sym === false ? '' : '₹') + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };   /* -₹1,500.00, never ₹-1,500.00 (round C) */
   NS.qty = function (n) { return NS.r2(n).toLocaleString('en-IN', { maximumFractionDigits: 3 }); };
 
@@ -1408,7 +1408,7 @@
     var a = NS.$('#ns-side a[data-ic=app]'), base = a ? a.href : 'https://app.niveshsahayak.in/', site = location.hostname.split('.')[0];
     var go = location.origin === HOME.origin || !/niveshsahayak\.in$/.test(location.hostname) ? base : base.replace(/\/?$/, '/') + '#do/' + site + '/';
     var bar = NS.el('div', { id: 'ns-wknote', class: 'remind', role: 'note' });
-    bar.innerHTML = '<div class="wrap"><span></span><a class="btn primary" data-ic="app"></a><button type="button" class="btn" data-wk-ok></button></div>';
+    bar.innerHTML = '<div class="wrap"><span></span><a class="btn primary" data-ic="app"></a><button type="button" class="btn" data-wk-ok data-ic="check"></button></div>';
     NS.$('span', bar).textContent = NS.t('wk.note'); var l = NS.$('a', bar); l.href = go; l.textContent = NS.t('wk.open');
     NS.$('[data-wk-ok]', bar).textContent = NS.t('wk.ok');
     NS.$('[data-wk-ok]', bar).onclick = function () { try { localStorage.setItem('ns-wk-note', '1'); } catch (e) {} bar.remove(); };

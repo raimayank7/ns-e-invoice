@@ -12367,3 +12367,21 @@ NS.addLang("mai", {
  "s.w.minwl": "रेट देखू (ShareYourGroup पेज, एहि पर विज्ञापन देखाइत अछि)",
  "ev.pinst": "ई-इनवॉइस पोर्टलक लिस्टमे PIN कोड {p} {s} क नहि अछि: PIN कोड वा राज्य चेक करू, नहि त पोर्टल फाइल रिजेक्ट कऽ सकैत अछि।"
 });
+
+/* audit fixes 3 Dec 2026: dispatch box words, GSTIN code 99 */
+NS.addLang('mai', {
+ "dp.grp_tr": "ढुलाइ",
+ "dp.grp_goods": "माल आ खरीददारक ऑर्डर",
+ "dp.grp_ewb": "ई-वे बिल",
+ "dp.pkgs": "पैकेजक संख्या",
+ "dp.wt": "वजन",
+ "dp.mark": "पैकेज पर निशान",
+ "dp.po": "खरीददारक ऑर्डर (PO) नं.",
+ "dp.podate": "PO तारीख",
+ "dp.ttype": "लेन-देनक प्रकार (ई-वे बिल)",
+ "dp.ewbdt": "ई-वे बिलक तारीख",
+ "dp.shipto": "शिप टू",
+ "dp.same": "ग्राहक जकाँ",
+ "dp.none": "नहि देल गेल",
+ "dp.done": "भ’ गेल"
+});
