@@ -363,7 +363,8 @@ dialog.vs::backdrop{background:transparent}
 dialog.vs[open]{animation:vs-in .16s ease-out}
 @keyframes vs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 dialog.vs .dlg-hd{justify-content:flex-start;gap:14px;padding:12px 24px;background:var(--surface);box-shadow:0 1px 0 var(--line);border-bottom:0}
-dialog.vs .dlg-hd h2{font-size:1.25rem;order:2}
+dialog.vs .dlg-hd h2{font-size:1.25rem;order:2;white-space:nowrap;flex:none}
+dialog.vs .dlg-hd{flex-wrap:wrap;row-gap:8px}
 dialog.vs .dlg-h{display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--surface);box-shadow:0 1px 0 var(--line);position:sticky;top:0;z-index:2;margin:0}
 dialog.vs .dlg-h{justify-content:flex-start}dialog.vs .dlg-h h2{order:2;margin:0;font-size:1.25rem}dialog.vs .dlg-h .vs-back,dialog.vs .dlg-h>form{order:1;margin:0}
 dialog.vs .dlg-h::before{content:"";order:0;width:4px;align-self:stretch;border-radius:4px;background:var(--accent)}
@@ -599,7 +600,7 @@ html.ns-soft dialog.vs[open],html.ns-soft dialog.vs[open]::backdrop{animation:no
 @media (min-width:1100px) and (pointer:fine){html.sc-on .sc-panel{width:262px}html.sc-on [data-pane]{margin-inline-end:268px}}   /* room for the icon and the full name */
 /* What's new note: a slim bar at the bottom, above the status bar (phones: above the tab bar) */
 #ns-inst{max-width:min(520px,calc(100vw - 24px));border:0;border-radius:18px;padding:20px 22px;box-shadow:0 20px 50px rgb(0 0 0 / .35);background:var(--surface);color:var(--ink)}
-.side-inst{display:block;box-sizing:border-box;width:100%;min-height:42px;padding:8px 12px;text-align:start;font:inherit;font-weight:600;color:#0E7C66;background:none;border:0;cursor:pointer}@media (min-width:761px){.side-inst{display:none}}
+.side-inst{display:block;box-sizing:border-box;width:100%;min-height:42px;padding:8px 12px;text-align:start;font:inherit;font-weight:600;color:var(--accent);background:none;border:0;cursor:pointer}@media (min-width:761px){.side-inst{display:none}}
 #ns-inst::backdrop{background:rgb(10 20 30 / .45)}#ns-inst h2{margin:0 0 .5em;font-size:1.25rem}
 .inst-why{margin:0 0 .8em;padding-left:1.2em}.inst-why li{margin:.3em 0}.inst-how{font-weight:600;margin:.6em 0 .2em}.inst-steps li{margin:.35em 0}
 .inst-win{font-size:.9rem}.inst-b{display:flex;justify-content:flex-end;margin-top:12px}

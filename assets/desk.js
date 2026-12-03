@@ -109,6 +109,9 @@
       var TABSHORT = { home: 'Dashboard', sales: 'Sales', money: 'Receipts', dues: 'Dues', parties: 'Parties', day: 'My day', buy: 'Purchases', books: 'Day Book' };
       var tb = NS.el('nav', { class: 'tabbar', 'aria-label': T('menu') });
       document.body.appendChild(tb);
+      /* bars that sit on top of the tab bar (the App's action bar on phones) use its real height: it differs by look, and Horizon puts it at the top (3 Dec 2026) */
+      var tbH = function () { var r = tb.getBoundingClientRect(), on = r.height > 0 && r.bottom > innerHeight - 40; root.style.setProperty('--tabbar-h', on ? Math.max(0, Math.round(innerHeight - r.top)) + 'px' : 'env(safe-area-inset-bottom,0px)'); };
+      if (window.ResizeObserver) new ResizeObserver(tbH).observe(tb); addEventListener('resize', tbH); tbH();
       var fillTab = function () {
         var PREF = ['home', 'sales', 'money', 'dues', 'parties', 'day'], all = $$('a[data-sec]', hub).filter(function (x) { return x.getAttribute('data-sec') !== 'features' && !(NS.featHidden && NS.featHidden(x)); }), pick = [];
         PREF.forEach(function (k) { var a = all.filter(function (x) { return x.getAttribute('data-sec') === k; })[0]; if (a && pick.length < 4) pick.push(a); });

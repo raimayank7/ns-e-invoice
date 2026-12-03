@@ -37,6 +37,9 @@
   [['msg', ['messages-sms-whatsapp', 'dues-and-reminders']], ['mig', ['bring-data-from-other-software', 'opening-balances']], ['pd', ['look-print-designs-envelopes']],
    ['env', ['look-print-designs-envelopes']], ['inbox', ['nsbiz-helper-add-on']], ['home', ['look-print-designs-envelopes']], ['dues', ['messages-sms-whatsapp']], ['settings', ['nsbiz-helper-add-on']]]
     .forEach(function (x) { var l = SEC[x[0]] || (SEC[x[0]] = []); x[1].forEach(function (s) { if (l.indexOf(s) < 0) l.push(s); }); });
+  /* help written 3 Dec 2026 for screens that had none */
+  [['ftools', ['free-tools']], ['pdffill', ['pdf-tools', 'free-tools']], ['b2profit', ['profit-report-and-salesmen']], ['b2sman', ['profit-report-and-salesmen']], ['charts', ['charts', 'accounting-reports']]]
+    .forEach(function (x) { var l = SEC[x[0]] || (SEC[x[0]] = []); x[1].forEach(function (s) { if (l.indexOf(s) < 0) l.push(s); }); });
   SEC.masters.sort(function (a, b) { return (b === 'masters') - (a === 'masters'); });   /* the Masters article first on its own screen */
   var DO = { ifsc: ['ifsc-code-checker', 'pin-code-finder'], pincode: ['pin-code-finder', 'distance-calculator'], distance: ['distance-calculator', 'pin-code-finder'] };
   var IDX = null, loading = null;

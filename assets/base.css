@@ -687,3 +687,6 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 .gst-ask{background:var(--surface);border:1px solid var(--warn,#b45309);border-left-width:4px;border-radius:var(--r,10px);padding:12px 14px;margin:0 0 14px}
 .gst-ask p{margin:0 0 8px}.gst-ask .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gst-ask input{flex:1 1 14em;max-width:20em;text-transform:uppercase;font-family:var(--mono,monospace)}
 .gst-ask-msg{color:var(--bad,#b91c1c);margin:6px 0 0}.gst-ask-msg:empty{display:none}
+
+/* Share this business box (my.js shareBiz) */
+.sh-dlg{max-width:440px;width:calc(100% - 32px)}.sh-dlg .sh-ys{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 4px 26px}.sh-dlg .sh-msg{color:var(--bad,#b91c1c);margin:6px 0 0}.sh-dlg .sh-msg:empty{display:none}

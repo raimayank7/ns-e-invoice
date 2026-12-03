@@ -80,6 +80,9 @@
   }
 
   /* ---------- checks (problems block the download, notes are only shown) ---------- */
+  /* first 3 digits of the PIN code allowed for each state, from the e-invoice portal's own Master Codes page (einvoice1.gst.gov.in/Others/MasterCodes, read 3 Dec 2026; code 25 Daman and Diu folded into 26) */
+  var PINST = {"01":[[180,194]],"02":[[171,177]],"03":[[140,160]],"04":[[160,160]],"05":[[244,263]],"06":[[121,136]],"07":[[110,110]],"08":[[301,345]],"09":[[201,285]],"10":[[800,855]],"11":[[737,737]],"12":[[790,792]],"13":[[797,798]],"14":[[795,795]],"15":[[796,796]],"16":[[799,799]],"17":[[793,794]],"18":[[781,788]],"19":[[700,743]],"20":[[813,835]],"21":[[751,770]],"22":[[490,497]],"23":[[450,488]],"24":[[360,396]],"26":[[362,362],[396,396]],"27":[[400,445]],"29":[[560,591]],"30":[[403,403]],"31":[[682,682]],"32":[[670,695]],"33":[[600,643]],"34":[[533,533],[605,605],[607,607],[609,609]],"35":[[744,744]],"36":[[500,509]],"37":[[500,535]],"38":[[194,194]]};
+  function pinOk(st, pin) { var r = PINST[st], p = +String(pin).slice(0, 3); return !r || r.some(function (x) { return p >= x[0] && p <= x[1]; }); }
   function check(d, tt, what) {
     var e = ex(d), bad = [], note = [], exp = /^EXP/.test(e.sup), s = d.seller, b = d.buyer;
     function need(ok, id, msg) { if (!ok) bad.push([id, msg]); }
@@ -90,6 +93,7 @@
       need(clip(who.city, 50).length >= 3, pre + '-city', w + t('ev.city'));
       need(/^[1-9]\d{5}$/.test(digits(who.pin)), pre + '-pin', w + t('ev.pin'));
       need(!!who.state, pre + '-state', w + t('ev.state'));
+      if (who.state && /^[1-9]\d{5}$/.test(digits(who.pin)) && !pinOk(who.state, digits(who.pin))) note.push(w + t('ev.pinst', { p: digits(who.pin), s: NS.stateName(who.state) }));
     }
     var wd = window.NSEinvWhat ? window.NSEinvWhat(d) : 'inv';
     if (what === 'einv' && !canEinv(d)) bad.push(['d-kind', wd === 'inv' ? t('ev.tax') : 'An e-invoice is made only for a note with GST, by a registered business.']);

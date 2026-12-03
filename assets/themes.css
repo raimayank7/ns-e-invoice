@@ -122,7 +122,7 @@ html[data-pack=dock] .card,html[data-pack=dock] .tile,html[data-pack=dock] .rows
 html[data-pack=dock] .rows{gap:12px}
 html[data-pack=dock] .btn{border-radius:999px}
 html[data-pack=dock] :is(input,select,textarea){border-radius:14px}
-html[data-pack=dock] .hd{background:transparent;border-bottom:0}
+html[data-pack=dock] .hd{background:var(--bg);border-bottom:0}
 @media (min-width:861px) and (pointer:fine){
   html[data-pack=dock].has-hub .tabbar{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sbh,30px) + 12px);z-index:35;gap:6px;background:var(--surface);border:0;border-radius:26px;padding:6px 12px;box-shadow:0 8px 28px rgba(40,20,100,.28)}
   html[data-pack=dock].has-hub .tabbar a,html[data-pack=dock].has-hub .tabbar button{flex:0 0 auto;min-width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;border-radius:18px;background:none;color:var(--soft);text-decoration:none;font:600 .72rem/1.15 var(--font);cursor:pointer}
@@ -130,7 +130,7 @@ html[data-pack=dock] .hd{background:transparent;border-bottom:0}
   html[data-pack=dock].has-hub .tabbar a[aria-current=page]{color:var(--accent-ink);background:var(--accent)}
   html[data-pack=dock].has-hub .tabbar [data-side-btn],html[data-pack=dock].has-hub .tabbar .n{display:none}
   html[data-pack=dock].has-hub body{padding-bottom:calc(var(--sbh,30px) + 90px)}
-  html[data-pack=dock] .mbar{background:transparent;border-bottom:0}
+  html[data-pack=dock] .mbar{background:var(--bg);border-bottom:0;box-shadow:0 6px 10px -8px rgba(0,0,0,.28)}
 }
 /* home of Horizon and Launcher: the Shortcuts become a tile grid in the middle of the page */
 @media (min-width:1280px) and (pointer:fine){
@@ -210,7 +210,7 @@ html[data-pack=forest] .sbar{background:var(--surface);border-top:2px solid var(
 }
 /* --- Studio (ocean): a white sheet on a tinted desk, floating rounded side panel --- */
 html[data-pack=ocean]{--r:14px;--sw:250px}
-html[data-pack=ocean] .hd{background:transparent;border-bottom:0}
+html[data-pack=ocean] .hd{background:var(--bg);border-bottom:0}
 html[data-pack=ocean] .card,html[data-pack=ocean] .tile{border:1px solid var(--line);border-radius:14px}
 html[data-pack=ocean] .btn{border-radius:10px}
 html[data-pack=ocean] .tbl th{background:var(--surface2);border-bottom:2px solid var(--accent)}
@@ -218,7 +218,7 @@ html[data-pack=ocean] .tbl th{background:var(--surface2);border-bottom:2px solid
   html[data-pack=ocean] .side{inset-block:calc(var(--tb) + 8px) calc(var(--sbh) + 10px);inset-inline-start:10px;width:calc(var(--sw) - 20px);border:0;border-radius:18px;box-shadow:0 6px 24px rgba(8,60,80,.18)}
   html[data-pack=ocean] main#main{margin-inline-start:var(--sw)}
   html[data-pack=ocean] [data-pane]{background:var(--surface);border-radius:18px;box-shadow:0 6px 24px rgba(8,60,80,.14);padding:14px 18px 22px;margin-block:8px;margin-inline-end:12px}
-  html[data-pack=ocean] .mbar{background:transparent;border-bottom:0}
+  html[data-pack=ocean] .mbar{background:var(--bg);border-bottom:0;box-shadow:0 6px 10px -8px rgba(0,0,0,.28)}
   html[data-pack=ocean] .mb-menus{border-bottom:0}
 }
 /* ===== the voucher screens (dialog.vs: every entry form) follow the pack too ===== */
@@ -227,6 +227,7 @@ html[data-pack=rose] dialog.vs .dlg-hd,html[data-pack=rose] dialog.vs .dlg-h{bac
 html[data-pack=rose] dialog.vs form{border-radius:16px}
 html[data-pack=blue] dialog.vs .dlg-hd,html[data-pack=blue] dialog.vs .dlg-h{background:var(--bar);color:var(--bar-ink)}
 html[data-pack=blue] dialog.vs .dlg-hd h2,html[data-pack=blue] dialog.vs .dlg-h h2{color:var(--bar-ink)}
+html[data-pack=blue] dialog.vs :is(.dlg-hd,.dlg-h) :is(.soft,.vt-pos){color:var(--bar-ink);opacity:.85}
 html[data-pack=blue] dialog.vs .dlg-hd::before,html[data-pack=blue] dialog.vs .dlg-h::before{background:var(--bar-ink)}
 html[data-pack=blue] dialog.vs :is(.vs-foot,.dlg-foot){border-top:3px solid var(--accent)}
 html[data-pack=earth] dialog.vs .dlg-hd,html[data-pack=earth] dialog.vs .dlg-h{background:transparent;box-shadow:none;border-bottom:4px double var(--ink)}
@@ -234,6 +235,7 @@ html[data-pack=earth] dialog.vs :is(.vs-foot,.dlg-foot){border-top:4px double va
 html[data-pack=earth] dialog.vs input,html[data-pack=earth] dialog.vs select,html[data-pack=earth] dialog.vs textarea{background:transparent;border:0;border-bottom:1px dotted var(--ink);border-radius:0}
 html[data-pack=forest] dialog.vs .dlg-hd,html[data-pack=forest] dialog.vs .dlg-h{background:var(--bar);color:var(--bar-ink)}
 html[data-pack=forest] dialog.vs .dlg-hd h2,html[data-pack=forest] dialog.vs .dlg-h h2{color:var(--bar-ink)}
+html[data-pack=forest] dialog.vs :is(.dlg-hd,.dlg-h) :is(.soft,.vt-pos){color:var(--bar-ink);opacity:.85}
 html[data-pack=forest] dialog.vs :is(.vs-foot,.dlg-foot){background:var(--surface2);border-top:2px solid var(--accent)}
 html[data-pack=graphite] dialog.vs form{padding:8px 14px 0}
 html[data-pack=graphite] dialog.vs :is(input,select,textarea){padding:4px 8px}

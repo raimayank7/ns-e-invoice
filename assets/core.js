@@ -535,6 +535,7 @@
     return file.text().then(function (txt) {
       var b = JSON.parse(txt);
       if (!b || b.app !== 'Nivesh Sahayak' || !b.data) throw new Error(NS.t('bk.notours'));
+      if (b.part === 'company') return NS.importCompany(b.data, { file: file.name || '' });   /* one business: added beside the others, nothing of theirs replaced */
       return NSStore.importAll(b.data, false, { file: file.name || '' });
     }).then(function (n) { NS.toast(n ? NS.t('bk.restored', { n: n }) : NS.t('bk.nothing')); return n; },
       function (e) { NS.toast(e instanceof SyntaxError ? NS.t('bk.unread') : (e.message || NS.t('bk.unread')), 'bad'); throw e; });
@@ -644,6 +645,85 @@
     return seen > 1 ? mine + seen : mine;
   };
   function partSig(rows) { var n = 0, s = 0; rows.forEach(function (r) { n++; s = (s + (+r.updated || +r.created || +r.at || 0) % 1000000007 + String(r.id || '').length * 7) % 2147483647; }); return n + ':' + s; }
+  /* ---------- one business on its own (owner, 3 Dec 2026: "what if a user wants to share a single company's data?") ----------
+     NS.bizSet(data, bizId, years) = only that business: its own record, its bills of the chosen years (all when years is empty), the
+     parties and items it uses or that are kept for it alone, and from the settings only its own part; the other businesses' details,
+     parties, settings and bank accounts never go with it. Meta rows are cut down to: settings (shared values + this business), the
+     party and item groups its records use, its bank accounts, the transporters and vehicles on its bills, and the own expense heads. */
+  function kk(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function docBiz(d, byId, byName) { return byId[d.biz] || byName[kk(d.seller && d.seller.name)] || null; }
+  NS.bizSet = function (data, bizId, years) {
+    var biz = data.biz || [], b = biz.filter(function (x) { return x.id === bizId; })[0]; if (!b) return null;
+    var byId = {}, byName = {}; biz.forEach(function (x) { byId[x.id] = x; byName[kk(x.name)] = x; });
+    var yr = years && years.length ? years.reduce(function (o, y) { o[y] = 1; return o; }, {}) : null;
+    var docs = (data.doc || []).filter(function (d) { var x = docBiz(d, byId, byName); if (!x || x.id !== bizId) return false; return !yr || yr[/^\d{4}-\d{2}-\d{2}/.test(d.date || '') ? NS.fy(d.date.slice(0, 10)) : 'No date']; });
+    var allDocs = (data.doc || []).filter(function (d) { var x = docBiz(d, byId, byName); return x && x.id === bizId; });
+    var pn = {}, inm = {}, trn = {}, veh = {};
+    allDocs.forEach(function (d) {
+      [d.buyer, d.party, d.supplier].forEach(function (x) { if (x && x.name) pn[kk(x.name)] = 1; }); if (d.name) pn[kk(d.name)] = 1;
+      (d.items || d.lines || []).forEach(function (it) { if (it && (it.desc || it.item)) inm[kk(it.desc || it.item)] = 1; });
+      [d.disp, d.tr, d.einv].forEach(function (x) { if (x && x.tname) trn[kk(x.tname)] = 1; if (x && x.veh) veh[String(x.veh).toUpperCase().replace(/[\s.\-]/g, '')] = 1; });
+    });
+    var party = (data.party || []).filter(function (x) { return x.biz ? x.biz === bizId : !!pn[kk(x.name)]; });
+    var item = (data.item || []).filter(function (x) { return x.biz ? x.biz === bizId : !!inm[kk(x.desc)]; });
+    var meta = [];
+    (data.meta || []).forEach(function (m) {
+      if (!m || !m.v) return; var v = m.v, o = null;
+      if (m.id === 'settings') { o = {}; Object.keys(v).forEach(function (k) { if (k !== 'byBiz' && k !== 'defBiz') o[k] = v[k]; }); if (v.byBiz && v.byBiz[bizId]) o.byBiz = { }, o.byBiz[bizId] = v.byBiz[bizId]; o.defBiz = bizId; }
+      else if (m.id === 'banks') { if (v[bizId]) { o = {}; o[bizId] = v[bizId]; } }
+      else if (m.id === 'groups') {
+        var want = {}; party.concat(item).forEach(function (x) { if (x.group) want[x.group] = 1; if (x.cat) want[kk(x.cat)] = 1; });
+        o = {}; ['party', 'item'].forEach(function (s) { var L = Array.isArray(v[s]) ? v[s] : [], keep = {}, more = true;
+          L.forEach(function (g) { if (want[g.id] || want[kk(g.name)]) keep[g.id] = 1; });
+          while (more) { more = false; L.forEach(function (g) { if (keep[g.id] && g.under && !keep[g.under] && L.some(function (z) { return z.id === g.under; })) { keep[g.under] = 1; more = true; } }); }
+          o[s] = L.filter(function (g) { return keep[g.id]; }); });
+      }
+      else if (m.id === 'dispatch') o = { tr: (v.tr || []).filter(function (x) { return trn[kk(x.name)]; }), veh: (v.veh || []).filter(function (x) { return veh[String(x.no || '').toUpperCase().replace(/[\s.\-]/g, '')]; }) };
+      else if (m.id === 'heads') o = v;
+      if (o) meta.push({ id: m.id, v: o, updated: m.updated || Date.now() });
+    });
+    return { biz: [b], party: party, item: item, doc: docs, meta: meta };
+  };
+  /* the years a business has bills in, oldest first */
+  NS.bizYears = function (data, bizId) {
+    var s = NS.bizSet(data, bizId); if (!s) return [];
+    var y = {}; s.doc.forEach(function (d) { y[/^\d{4}-\d{2}-\d{2}/.test(d.date || '') ? NS.fy(d.date.slice(0, 10)) : 'No date'] = 1; });
+    return Object.keys(y).sort();
+  };
+  /* "Share this business": one .nsbiz file of that business alone, all years or the chosen ones */
+  NS.shareBusiness = function (bizId, years) {
+    return NSStore.exportAll().then(function (data) {
+      var set = NS.bizSet(data, bizId, years); if (!set) throw new Error('This business was not found.');
+      var b = set.biz[0], sh = NS.bizShort(b, data.biz || []), ys = years && years.length ? years.slice().sort() : NS.bizYears(data, bizId).filter(function (y) { return y !== 'No date'; });
+      var name = sh + (ys.length ? ' ' + ys[0] + (ys.length > 1 ? ' to ' + ys[ys.length - 1] : '') : '') + '.nsbiz';
+      var txt = JSON.stringify({ app: 'Nivesh Sahayak', kind: 'backup', part: 'company', version: 1, saved: new Date().toISOString(), business: { id: b.id, name: b.name, short: sh }, years: years && years.length ? ys : 'all', data: set });
+      var blob = new Blob([txt], { type: 'application/json' }), a = NS.el('a', { href: URL.createObjectURL(blob), download: name });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      return { name: name, docs: set.doc.length, parties: set.party.length, items: set.item.length };
+    });
+  };
+  /* bringing one business in: its records merge by id like any backup, but its settings, groups, bank accounts and transporters are
+     ADDED to this computer's own (never replacing them), so the other businesses here keep everything */
+  NS.importCompany = function (data, info) {
+    var meta = data.meta || [], rest = {}; Object.keys(data).forEach(function (k) { if (k !== 'meta') rest[k] = data[k]; });
+    return NSStore.importAll(rest, false, info).then(function (n) {
+      var bid = (data.biz && data.biz[0] && data.biz[0].id) || '';
+      return meta.reduce(function (q, m) {
+        return q.then(function () {
+          return NSStore.meta(m.id).then(function (cur) {
+            var v = m.v || {}, out = cur && typeof cur === 'object' ? JSON.parse(JSON.stringify(cur)) : null;
+            if (m.id === 'settings') { out = out || {}; Object.keys(v).forEach(function (k) { if (k !== 'byBiz' && k !== 'defBiz' && out[k] == null) out[k] = v[k]; }); if (v.byBiz && v.byBiz[bid]) { out.byBiz = out.byBiz || {}; if (!out.byBiz[bid]) out.byBiz[bid] = v.byBiz[bid]; } if (!out.defBiz) out.defBiz = bid; }
+            else if (m.id === 'banks') { out = out || {}; Object.keys(v).forEach(function (k) { var L = out[k] = Array.isArray(out[k]) ? out[k] : []; (v[k] || []).forEach(function (x) { if (!L.some(function (y) { return kk(y.name) === kk(x.name); })) L.push(x); }); }); }
+            else if (m.id === 'groups') { out = out || {}; ['party', 'item'].forEach(function (s) { var L = out[s] = Array.isArray(out[s]) ? out[s] : []; (v[s] || []).forEach(function (g) { if (!L.some(function (y) { return y.id === g.id; })) L.push(g); }); }); }
+            else if (m.id === 'dispatch') { out = out || { tr: [], veh: [] }; out.tr = out.tr || []; out.veh = out.veh || []; (v.tr || []).forEach(function (x) { if (!out.tr.some(function (y) { return kk(y.name) === kk(x.name); })) out.tr.push(x); }); (v.veh || []).forEach(function (x) { if (!out.veh.some(function (y) { return String(y.no) === String(x.no); })) out.veh.push(x); }); }
+            else if (m.id === 'heads') { if (out) return; out = v; }
+            else return;
+            return NSStore.meta(m.id, out);
+          });
+        });
+      }, Promise.resolve()).then(function () { return n; });
+    });
+  };
   function yearParts(data) {
     var biz = data.biz || [], byId = {}, byName = {}, P = {}, key = function (s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
     biz.forEach(function (b) { byId[b.id] = b; byName[key(b.name)] = b; });
@@ -653,6 +733,9 @@
       x.data.doc.push(d);
     });
     var out = Object.keys(P).map(function (k) { return P[k]; });
+    /* each company folder is complete on its own (owner, 3 Dec 2026): "<short> Masters.nsbiz" holds that business alone, so one folder can be shared */
+    biz.forEach(function (b) { var st = NS.bizSet({ biz: biz, party: data.party, item: data.item, meta: data.meta, doc: data.doc }, b.id); if (!st) return; var sh = NS.bizShort(b, biz);
+      out.push({ dir: [sh], name: sh + ' Masters.nsbiz', biz: { id: b.id, name: b.name, short: sh }, cm: 1, data: { biz: st.biz, party: st.party, item: st.item, meta: st.meta } }); });
     out.push({ dir: [], name: 'NSBiz Masters.nsbiz', data: { biz: biz, party: data.party || [], item: data.item || [], meta: data.meta || [], bin: data.bin || [] } });
     out.push({ dir: [], name: 'NSBiz History.nsbiz', data: { log: data.log || [], ver: data.ver || [] } });
     /* the backup's own bookkeeping (when it last ran) changes at every save and must not make the masters file count as changed */
@@ -660,7 +743,7 @@
     out.forEach(function (x) { x.path = x.dir.concat(x.name).join('/'); x.sig = Object.keys(x.data).map(function (s) { var rows = s === 'meta' ? x.data[s].filter(function (m) { return !(m && BOOK[m.id]); }) : x.data[s]; return s + '=' + partSig(rows); }).join(','); });
     return out;
   }
-  function partText(x, big) { return JSON.stringify({ app: 'Nivesh Sahayak', kind: 'backup', part: x.fy ? 'year' : x.name.indexOf('History') >= 0 ? 'history' : 'masters', version: 1, saved: new Date().toISOString(), business: x.biz || undefined, fy: x.fy || undefined, data: x.data }, null, big ? 0 : 1); }
+  function partText(x, big) { return JSON.stringify({ app: 'Nivesh Sahayak', kind: 'backup', part: x.fy ? 'year' : x.cm ? 'company' : x.name.indexOf('History') >= 0 ? 'history' : 'masters', version: 1, saved: new Date().toISOString(), business: x.biz || undefined, fy: x.fy || undefined, data: x.data }, null, big ? 0 : 1); }
   /* writes the changed parts into Data, and once a day every part into Backups › <date> (the newest KEEP_DAYS days kept) */
   function writeParts(h, data, big) {
     var parts = yearParts(data);
