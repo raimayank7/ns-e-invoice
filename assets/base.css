@@ -46,6 +46,8 @@ h1,h2,h3,h4{font-family:var(--font-head);line-height:1.25;letter-spacing:-.01em}
 .nsb-b{margin-inline-start:.12em;border-radius:999px;padding:.1em .22em .14em;font-size:.7em;color:#fff;background:linear-gradient(170deg,#E9BC52,#B47F23);box-shadow:0 2px 6px rgba(142,100,25,.35),inset 0 1px 0 rgba(255,255,255,.4)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nsb-n{background-image:linear-gradient(170deg,#9AF5E8 0%,#1E9C8E 100%)}:root:not([data-theme=light]) .nsb-b{color:#0E1726;background:linear-gradient(170deg,#FBE29A,#D9A23A);box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}}
 :root[data-theme=dark] .nsb-n{background-image:linear-gradient(170deg,#9AF5E8 0%,#1E9C8E 100%)}:root[data-theme=dark] .nsb-b{color:#0E1726;background:linear-gradient(170deg,#FBE29A,#D9A23A);box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+/* header shows the emblem + the gold Biz pill only (owner 2026-12-03: "remove NS") */
+.brand b.nsb-only .nsb-b{margin-inline-start:0}
 @media (max-width:1099px){.brand b.nsb{font-size:37px}}@media (max-width:520px){.brand b.nsb{font-size:28px}}@media (max-width:380px){.brand b.nsb{font-size:22px}}
 @media (forced-colors:active){.nsb-n{color:CanvasText;background:none;filter:none}.nsb-b{border:1px solid CanvasText}}
 .brand-ic{display:inline-flex;vertical-align:-.2em;margin-inline-start:.15em;color:var(--accent)}
@@ -512,7 +514,7 @@ html[data-en-only] [data-lang-pick],html[data-en-only] [data-lang-set],html[data
 .set-nav{position:sticky;top:8px;display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
 .set-nh{margin:8px 8px 2px;font:600 .72rem/1.2 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .set-ni{all:unset;cursor:pointer;padding:8px 10px;border-radius:7px;font-weight:600;line-height:1.25}.set-ni.sub{padding-inline-start:18px;font-weight:500}
-.set-ni:hover{background:var(--line)}.set-ni.on{background:var(--accent,#0e746a);color:#fff}.set-ni:focus-visible{outline:2px solid var(--accent,#0e746a);outline-offset:2px}
+.set-ni:hover{background:var(--line)}.set-ni.on{background:var(--accent,#0e746a);color:var(--accent-ink,#fff)}.set-ni:focus-visible{outline:2px solid var(--accent,#0e746a);outline-offset:2px}
 .set-body>form.set>fieldset.card,.set-body>.card{margin-top:0}
 @media (max-width:760px){.set-wrap{grid-template-columns:1fr}.set-nav{position:static;flex-direction:row;flex-wrap:wrap}.set-nh{flex-basis:100%}.set-ni.sub{padding-inline-start:10px}}
 /* the App switches screens at once (owner 19 Nov) */
@@ -628,7 +630,7 @@ input[data-pkro]{cursor:pointer}input[data-pkro]:not(:disabled){caret-color:tran
 .pk-box{position:fixed;z-index:2147483000;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--ink,#14201e);border:1px solid var(--line,#cfdad7);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.28);overflow:hidden;min-height:120px}
 .pk-q{margin:8px;padding:8px 10px;border:1px solid var(--line,#cfdad7);border-radius:8px;font:inherit;color:inherit;background:var(--bg,transparent);min-height:38px}
 .pk-ul{list-style:none;margin:0;padding:0 6px;overflow:auto;flex:1}.pk-o{padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
-.pk-o b{font-weight:600}.pk-o small{color:var(--soft,#5b6b67);font-size:.82em}.pk-o.on{background:var(--accent,#0e746a);color:#fff}.pk-o.on small{color:#e6f3f1}
+.pk-o b{font-weight:600}.pk-o small{color:var(--soft,#5b6b67);font-size:.82em}.pk-o.on{background:var(--accent,#0e746a);color:var(--accent-ink,#fff)}.pk-o.on small{color:#e6f3f1}
 .pk-typed{font-style:italic}.pk-new{font-weight:700;color:var(--accent,#0e746a)}.pk-new.on{color:#fff}.pk-none{padding:10px;color:var(--soft,#5b6b67)}
 /* on a phone: a panel at the bottom, above the keyboard (1 Dec) */
 .pk-bg{position:fixed;inset:0;z-index:2147482999;background:rgba(0,0,0,.45);touch-action:none}
@@ -709,3 +711,19 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 .hub-link a{overflow-wrap:break-word}
 [dir=rtl] .pv-btn b,[dir=rtl] .tab-sum,[dir=rtl] .amt,[dir=rtl] .ns-money{unicode-bidi:isolate;direction:ltr;display:inline-block}
 .off-sign th{width:40%}.off-sign td{width:60%}   /* audit 3 Dec: the box to sign is the wide column */
+/* UI check 3 Dec: the quiet credit line under screen lists (outside a report sheet) was dark grey on the dark background. Paper sheets keep their print colours. */
+@media screen{
+:root[data-theme=dark] .ns-cl:not(:is(.lg-paper,.sh,#sheet,.paper,.pv-sheet) .ns-cl) :is(.cl-by,.cl-ns){color:#C9D4E0}
+}
+@media screen and (prefers-color-scheme:dark){
+:root:not([data-theme=light]) .ns-cl:not(:is(.lg-paper,.sh,#sheet,.paper,.pv-sheet) .ns-cl) :is(.cl-by,.cl-ns){color:#C9D4E0}
+}
+
+/* update notice (owner 3 Dec 2026): above the App's tab bar, status bar and bottom action bars */
+.ns-upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--tabbar-h,0px) + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:10px 12px 10px 16px;border-radius:12px;background:#0E3B36;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px;line-height:1.35}
+.ns-upd-m{flex:1 1 220px}
+.ns-upd-b{display:flex;gap:8px;flex:0 0 auto}
+.ns-upd .btn{min-height:36px;padding:6px 14px}
+.ns-upd .btn:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.ns-upd .btn.primary{background:#E9BC52;color:#1B1405;border-color:#E9BC52}
+@media print{.ns-upd{display:none!important}}

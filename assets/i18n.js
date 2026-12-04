@@ -3268,6 +3268,7 @@
     /* line under the promotion card (core.js NS.sponsor) */
     'sp.promo': "Want your business on this card? Promote it here",
     'blk.msg': "Part of this page did not load, so some boxes may stay empty or buttons may not work.", 'blk.tip': "An ad blocker or an old saved copy of the page can cause this. Reload the page. If it happens again, turn the ad blocker off for niveshsahayak.in: this site shows no Google ads and keeps your data on your own device.", 'blk.reload': "Reload the page", 'blk.close': "Close",
+    'upd.msg': "Some changes have been made. Please click Refresh to update your app.", 'upd.go': "Refresh", 'upd.later': "Later", 'upd.unsaved': "An entry is not saved yet. Refresh anyway? What you typed in it will be lost.",
     'db.blocked': 'Your saved data is still open in another Nivesh Sahayak tab from before an update. Close the other Nivesh Sahayak tabs, or reload them. This page then continues by itself.',
     /* Report it + contact form (contact.js) */
     'ct.note': 'Found a mistake or something not working? Please tell us. It helps everyone.', 'ct.btn': 'Report it', 'ct.title': 'Report a mistake',

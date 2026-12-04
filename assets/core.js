@@ -3046,6 +3046,49 @@
     }, true);
   };
 
+  /* ---------- update notice (owner 3 Dec 2026): when a newer version of this site is published, an open page shows
+     "Some changes have been made. Please click Refresh to update your app." Refresh empties this site's saved copies (the
+     service worker's ns-* caches), asks for the newest sw.js and reloads, so every new file is fetched again (a hard refresh).
+     A newer version = a new sw.js (its name holds a fingerprint of every bundle, so any code or style change makes one). The
+     browser looks for it on page loads; the App lives on one page, so we also ask every 30 minutes and when the window comes
+     back into view. Only the top page shows the notice (pages inside the App's frames do not); never on a first visit. ---------- */
+  NS.updates = function () {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+    var top = true; try { top = window.top === window; } catch (e) { top = false; }
+    if (!top) return;
+    var had = !!navigator.serviceWorker.controller, shown = false;
+    function hard() {
+      var go = function () { location.reload(); };
+      var jobs = [];
+      if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return /^ns-/.test(n); }).map(function (n) { return caches.delete(n); })); }));
+      jobs.push(navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }));
+      Promise.all(jobs).then(go, go); setTimeout(go, 4000);
+    }
+    function bar() {
+      if (shown || !document.body) return; shown = true;
+      var b = NS.el('div', { id: 'ns-upd', class: 'ns-upd', role: 'status', 'aria-live': 'polite' });
+      b.innerHTML = '<span class="ns-upd-m"></span><span class="ns-upd-b"><button type="button" class="btn primary" data-upd-go></button><button type="button" class="btn" data-upd-later></button></span>';
+      var fill = function () { b.querySelector('.ns-upd-m').textContent = NS.t('upd.msg'); b.querySelector('[data-upd-go]').textContent = NS.t('upd.go'); b.querySelector('[data-upd-later]').textContent = NS.t('upd.later'); };
+      fill(); document.addEventListener('ns-lang', fill);
+      b.querySelector('[data-upd-later]').onclick = function () { b.remove(); shown = false; setTimeout(function () { if (!document.getElementById('ns-upd')) bar(); }, 60 * 60 * 1000); };
+      b.querySelector('[data-upd-go]').onclick = function () {
+        /* an entry still being typed (open, or parked in the status bar) would be lost: ask first */
+        if (document.querySelector('dialog[data-dirty]') && NS.ask) {
+          NS.ask(NS.t('upd.unsaved'), { ok: NS.t('upd.go'), danger: true }).then(function (yes) { if (yes) hard(); });
+        } else hard();
+      };
+      document.body.appendChild(b);
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had) bar(); had = true; });
+    navigator.serviceWorker.getRegistration().then(function (r) {
+      if (!r) return;
+      if (r.waiting && had) bar();
+      var check = function () { if (navigator.onLine !== false) r.update().catch(function () {}); };
+      setInterval(check, 30 * 60 * 1000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+    }).catch(function () {});
+  };
+
   /* ---------- page start ---------- */
   NS.start = function () {
     var lang = NS.initLang ? NS.initLang() : null;
@@ -3055,6 +3098,7 @@
     var y = NS.$('[data-year]'); if (y) y.textContent = new Date().getFullYear();
     NS.sponsor();
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(function () {});
+    NS.updates();
     /* the loading screen stays until the screen text is in the reader's language (at most 1.2 s), so English never flashes first */
     /* on the first page of a visit it also waits until the logo has drawn itself (NS_BOOT_T, set in the page head; at most 3 s more) */
     var show = function () {
