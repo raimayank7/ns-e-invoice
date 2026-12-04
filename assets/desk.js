@@ -176,6 +176,9 @@
   function formKey(f) { var r = FORMKEY.filter(function (x) { return x[0] === f; })[0]; return r ? r[2] || 'Alt+G ' + r[1] : ''; }
   function secKey(s) { if (CALBL[s]) return CALBL[s]; var m = SECKEY[s], fk = m && fName(s); return fk || (m && m[1] ? 'Alt+' + m[1] : m ? 'Alt+G ' + m[0] : ''); }
   /* an item of the list that is not one of the App's screens: drawn like a side link */
+  /* logo polish (owner 4 Dec 2026): the emblem draws itself once per visit on the empty Dashboard, then the BIZ pill pops in */
+  var DLT = Date.now();
+  function dashAnim() { try { if (sessionStorage.getItem('ns-dl')) return ''; sessionStorage.setItem('ns-dl', '1'); } catch (e) { return ''; } return document.documentElement.classList.contains('bq') ? ' dl-anim' : ' dl-pop'; }   /* the loading screen just drew the emblem: only the pill pops in */
   function vItem(x) {
     var a = NS.el('a', { 'class': 'side-v', 'data-ic': x.ic || 'dot' }), key = '';
     if (x.f) { a.href = '#'; a.setAttribute('data-dform', x.f); key = formKey(x.f); if (offForm(x.f)) a.hidden = true; }
@@ -199,7 +202,7 @@
   NS.crumbs = function (cur) {   /* called by the App when it draws a screen: the Dashboard gets the shortcut panel */
     var on = cur === 'home' && root.classList.contains('has-hub');
     root.classList.toggle('sc-on', on);
-    return on ? scPanel() + '<div class="dash-logo" aria-hidden="true"><span class="brand"><img class="mk mk-l" src="/icons/mark-light-270.webp" alt=""><img class="mk mk-d" src="/icons/mark-dark-270.webp" alt=""><b class="nsb"><span class="nsb-b">Biz</span></b></span></div>' : '';
+    return on ? scPanel() + '<div class="dash-logo' + dashAnim() + '" aria-hidden="true"><span class="brand"><span class="dl-em"><img class="mk mk-l" src="/icons/mark-light-270.webp" alt=""><img class="mk mk-d" src="/icons/mark-dark-270.webp" alt=""><img class="dl-draw dl-l" src="/icons/draw-light.svg?' + DLT + '" alt=""><img class="dl-draw dl-d" src="/icons/draw-dark.svg?' + DLT + '" alt=""></span><b class="nsb"><span class="nsb-b">Biz</span></b></span></div>' : '';
   };
   /* ---- 4. the Dashboard's shortcut panel (like Busy and Evershine): the usual entries and reports with their keys ---- */
   var VIC = { sale: 'shop', pbill: 'cart', min: 'money', mout: 'send', contra: 'bank', b2jv: 'journal', exp: 'coins', challan: 'truck', credit: 'repeat', debit: 'repeat', note: 'repeat' };
@@ -825,12 +828,12 @@
       var b = $('[data-desk-install]'); if (b) b.hidden = false;
       /* phones: the title bar has no room for the button, so the side menu gets it too */
       var sd = $('#ns-side'), g = sd && $('.side-g', sd);
-      if (g && !$('.side-inst', sd)) { var x = NS.el('button', { type: 'button', class: 'side-a side-inst', 'data-desk-install': '' }); x.textContent = 'Install NSBiz on this device'; g.parentNode.insertBefore(x, g); }   /* above the groups: never folded away */
+      if (g && !$('.side-inst', sd)) { var x = NS.el('button', { type: 'button', class: 'side-a side-inst', 'data-desk-install': '' }); x.setAttribute('aria-label', 'Install NSBiz on this device'); x.innerHTML = '<img src="/icons/icon-192.png" alt="" width="40" height="40"><span class="si-t"><b>Install NSBiz</b><small>Own icon, opens like an app, works offline.</small></span><span class="si-go">Install</span>'; g.parentNode.insertBefore(x, g); }   /* above the groups: never folded away */
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showBtn); else showBtn();
     window.addEventListener('load', function () { setTimeout(installNote, 8000); });
   }
-  window.addEventListener('appinstalled', function () { var n = $('#ns-instnote'); if (n) n.remove(); });
+  window.addEventListener('appinstalled', function () { var n = $('#ns-instnote'); if (n) n.remove(); var si = $('.side-inst'); if (si) si.remove(); });
   function install() {
     if (ISAPP) { installBox(); return; }
     if (!deferredInstall) { NS.toast(T('installhow')); return; }

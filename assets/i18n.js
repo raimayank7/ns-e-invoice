@@ -884,7 +884,7 @@
     'fe.upto': 'Paid up to', 'fe.bal': 'Balance', 'fe.remind': 'WhatsApp reminder', 'fe.duesh': 'From the latest receipt of each student. Highlighted rows are behind or have a balance.', 'fe.nodues': 'No fee receipts saved for this school yet.',
     /* gstr3b (gstr3b.niveshsahayak.in) */
     'nav.gstr3b': 'GSTR-3B working', 'f.gstr3b': 'GSTR-3B working sheet',
-    'g3.nobiz': 'No business saved yet', 'g3.refill': 'Fill again from saved bills', 'g3.save': 'Save this working', 'g3.saved': 'Working saved in your data home.', 'g3.refilled': 'Figures filled again from your saved bills.',
+    'g3.nobiz': 'No business saved yet', 'g3.refill': 'Fill again from saved bills', 'g3.save': 'Save this working', 'g3.fold': 'Change the figures and see the working', 'g3.saved': 'Working saved in your data home.', 'g3.refilled': 'Figures filled again from your saved bills.',
     'g3.loaded': 'Showing your working saved on {d}. Press “Fill again from saved bills” to start over.',
     'g3.formh': 'Figures from your saved bills are filled in. Type over any box, for example with the ITC shown in your GSTR-2B. Boxes you changed are marked.',
     'g3.h.out': '3.1 Tax on outward and reverse charge supplies', 'g3.h.itc': '4(A) Input tax credit available', 'g3.h.rev': '4(B) Input tax credit reversed', 'g3.h.exin': '5 Exempt, nil and non-GST inward supplies', 'g3.h.more': 'Credit brought forward, interest and late fee',

@@ -730,3 +730,29 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 
 /* the footer credit badge (credit.js) kept its words on one line and pushed 320 px phones sideways (letterhead round, 4 Dec 2026) */
 @media (max-width:380px){[data-ns-credit] .ns-credit,[data-ns-credit] .ns-credit span{white-space:normal!important;flex-wrap:wrap;max-width:100%}}
+
+/* Logo polish (owner 4 Dec 2026: "alignment/style should be perfect"):
+   - BIZ letters optically centred in the pill (cap height trimmed, even sides)
+   - the pill lines up with the N and S of the emblem (they sit 7.5% below the picture's middle), not with its outer box
+   - the side menu no longer repeats "NSBIZ" as text under the header logo (kept for screen readers)
+   - a soft light sweeps across the pill (Dashboard every few seconds, header on hover) */
+.brand b.nsb .nsb-b,.dash-logo b.nsb .nsb-b{display:inline-block;padding:.2em .36em .2em .38em;line-height:1;letter-spacing:.03em;text-box:trim-both cap alphabetic;position:relative;overflow:hidden;isolation:isolate}
+@supports not (text-box:trim-both cap alphabetic){.brand b.nsb .nsb-b,.dash-logo b.nsb .nsb-b{padding:.12em .36em .16em .38em}}
+.brand :is(.mk,.dl-em) ~ b.nsb{align-self:stretch;display:inline-flex;align-items:center;position:relative;margin-inline-start:0}.brand :is(.mk,.dl-em) ~ b.nsb .nsb-b{top:7.5%;margin-inline-start:0}header.hd .brand:has(b.nsb){gap:5px}.brand :is(.mk,.dl-em) ~ span:has(> b.nsb){align-self:stretch;display:inline-flex;align-items:stretch}.brand :is(.mk,.dl-em) ~ span > b.nsb{display:inline-flex;align-items:center;position:relative;margin-inline-start:0}.brand :is(.mk,.dl-em) ~ span > b.nsb .nsb-b{top:7.5%;margin-inline-start:0}.dash-logo .brand{gap:10px}
+.brand b.nsb .nsb-b::after,.dash-logo b.nsb .nsb-b::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);opacity:0;pointer-events:none}
+.brand:hover b.nsb .nsb-b::after{animation:nsb-shine .9s ease-out}
+.dash-logo b.nsb .nsb-b::after{animation:nsb-shine 1.1s ease-out 3.2s,nsb-shine-loop 7s ease-in-out 6s infinite}
+@keyframes nsb-shine{0%{left:-60%;opacity:0}15%{opacity:1}100%{left:130%;opacity:0}}
+@keyframes nsb-shine-loop{0%,82%{left:-60%;opacity:0}86%{opacity:1}100%{left:130%;opacity:0}}
+#ns-side .side-h:has(b.nsb-in){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
+.dash-logo .dl-em{position:relative;display:inline-flex;flex:none}
+.dash-logo .dl-draw{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dash-logo.dl-anim .dl-draw.dl-l{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dash-logo.dl-anim .dl-draw.dl-l{display:none}:root:not([data-theme=light]) .dash-logo.dl-anim .dl-draw.dl-d{display:block}}
+:root[data-theme=dark] .dash-logo.dl-anim .dl-draw.dl-l{display:none}:root[data-theme=dark] .dash-logo.dl-anim .dl-draw.dl-d{display:block}
+.dash-logo.dl-anim .mk{opacity:0;animation:ns-fade .5s ease 2.05s forwards}
+.dash-logo.dl-anim b.nsb{opacity:0;animation:dl-pill .6s cubic-bezier(.3,1.35,.5,1) 2.35s forwards}
+@keyframes dl-pill{from{opacity:0;transform:translateX(-18px) scale(.86)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dash-logo.dl-anim .dl-draw{display:none!important}.dash-logo.dl-anim .mk,.dash-logo.dl-anim b.nsb{opacity:1;animation:none}.brand b.nsb .nsb-b::after,.dash-logo b.nsb .nsb-b::after{animation:none!important}}
+.dash-logo.dl-pop b.nsb{opacity:0;animation:dl-pill .6s cubic-bezier(.3,1.35,.5,1) .35s forwards}
+@media (prefers-reduced-motion:reduce){.dash-logo.dl-pop b.nsb{opacity:1;animation:none}}
