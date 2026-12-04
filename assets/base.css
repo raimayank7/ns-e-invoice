@@ -756,3 +756,13 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 @media (prefers-reduced-motion:reduce){.dash-logo.dl-anim .dl-draw{display:none!important}.dash-logo.dl-anim .mk,.dash-logo.dl-anim b.nsb{opacity:1;animation:none}.brand b.nsb .nsb-b::after,.dash-logo b.nsb .nsb-b::after{animation:none!important}}
 .dash-logo.dl-pop b.nsb{opacity:0;animation:dl-pill .6s cubic-bezier(.3,1.35,.5,1) .35s forwards}
 @media (prefers-reduced-motion:reduce){.dash-logo.dl-pop b.nsb{opacity:1;animation:none}}
+
+/* Keys from Nivesh Sahayak (nskey.js, owner 4 Dec 2026): what a key switches off, and the business name beside NSBiz */
+html.lic-s :is([data-sponsor],.sponsor-slot,.sponsor,.sp-promo){display:none!important}
+html.lic-u :is(a[href="/support/"],a[href$="niveshsahayak.in/support/"],a[href*="sponsor.niveshsahayak.in"],.free-line a){display:none!important}
+.lic-bn{display:inline-flex;align-items:center;gap:8px;min-width:0;margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid var(--line);font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
+.lic-bn img{height:28px;width:auto;max-width:56px;object-fit:contain;border-radius:4px}
+.lic-bn b{overflow:hidden;text-overflow:ellipsis;max-width:22ch}
+@media (max-width:760px){header .lic-bn{display:none}}   /* phones: no room beside the logo; the business name already shows on the Dashboard */
+.nk-id{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.nk-id code{font:700 1.05rem/1.2 var(--mono,monospace);letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:var(--sk,rgba(0,0,0,.06))}
+.nk-on{border:1px solid color-mix(in srgb,var(--ok) 50%,var(--line));border-radius:10px;padding:10px 12px;margin:0 0 12px}.nk-on ul{margin:6px 0;padding-inline-start:18px}.nk-bad{color:var(--bad)}

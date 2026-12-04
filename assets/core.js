@@ -1894,7 +1894,7 @@
      promote themselves (promo.niveshsahayak.in). data-sponsor="rotate" (bottom of the App) moves to the next card every 30 s */
   NS.sponsor = function () {
     var slot = NS.$('[data-sponsor]');
-    if (!slot || NS._sp) return;
+    if (!slot || NS._sp || document.documentElement.classList.contains('lic-s')) return;   /* a key from Nivesh Sahayak turned sponsor cards off (nskey.js) */
     NS._sp = true;
     var india = /Calcutta|Kolkata/.test((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '');
     var promo = function () { return '<p class="sp-promo"><a href="https://promo.niveshsahayak.in/" target="_blank" rel="noopener">' + NS.esc(NS.t('sp.promo')) + ' →</a></p>'; };
