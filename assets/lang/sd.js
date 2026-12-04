@@ -12391,3 +12391,9 @@ NS.addLang('sd', {
  "upd.later": "پوءِ",
  "upd.unsaved": "هڪ اندراج اڃا محفوظ ناهي ٿيو. پوءِ به ريفريش ڪجي؟ ٽائيپ ڪيل مٽجي ويندو."
 });
+
+/* audit fixes 4 Dec 2026: What to print box on the makers */
+NS.addLang("sd", {
+ "psh.what": "ڇا پرنٽ ڪجي",
+ "psh.hint": "توهان جي چونڊ هن قسم جي هر ڊاڪيومينٽ تي لاڳو ٿيندي، پراڻن ۽ نون ٻنهي تي."
+});

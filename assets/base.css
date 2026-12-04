@@ -727,3 +727,6 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 .ns-upd .btn:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 .ns-upd .btn.primary{background:#E9BC52;color:#1B1405;border-color:#E9BC52}
 @media print{.ns-upd{display:none!important}}
+
+/* the footer credit badge (credit.js) kept its words on one line and pushed 320 px phones sideways (letterhead round, 4 Dec 2026) */
+@media (max-width:380px){[data-ns-credit] .ns-credit,[data-ns-credit] .ns-credit span{white-space:normal!important;flex-wrap:wrap;max-width:100%}}

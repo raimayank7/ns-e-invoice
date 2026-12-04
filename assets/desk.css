@@ -321,6 +321,7 @@ html.embed body{padding-bottom:0}
 [data-ic=t-roc]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='7' width='16' height='13' rx='2'/%3E%3Cpath d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16'/%3E%3C/svg%3E")}
 [data-ic=t-advocate]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z'/%3E%3C/svg%3E")}
 [data-ic=t-drafts]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3v5h5M19 8v2M14 21l7-7-2-2-7 7v2z'/%3E%3C/svg%3E")}
+[data-ic=t-letterhead]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='2' width='16' height='20' rx='2'/%3E%3Cpath d='M4 8h16M8 5h5M8 13h8M8 17h6'/%3E%3C/svg%3E")}
 [data-ic=t-file]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v6M12 9l-6 6M12 9l6 6M6 15v6M18 15v6'/%3E%3C/svg%3E")}
 [data-ic=t-compare]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z'/%3E%3C/svg%3E")}
 [data-ic=t-learn]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5'/%3E%3C/svg%3E")}
@@ -644,3 +645,5 @@ html.embed .wn-filter,html.inapp .wn-filter{top:0}
 @media print{.ns-alt{display:none!important}}
 /* Shortcuts panel: the buttons share the panel height (owner 27 Nov: no empty space below); a short list keeps them at most 96px tall, a long one scrolls */
 html.sc-on .sc-panel h3{flex:none}html.sc-on .sc-panel .sc-i{flex:1 1 0;min-height:36px;max-height:96px}
+/* audit B 4 Dec: side-menu group headings are 40 px tap targets on phones and touch screens (they were 30 px) */
+@media (max-width:1023px),(pointer:coarse){html:not(.side-mini) .side .sg-h{min-height:40px;padding-top:8px;padding-bottom:8px}}

@@ -12392,3 +12392,9 @@ NS.addLang('bho', {
  "upd.later": "बाद में",
  "upd.unsaved": "एगो एंट्री अबहीं सेव नइखे भइल। तबो रिफ्रेश करीं? जवन टाइप कइले बानी ऊ मिट जाई।"
 });
+
+/* audit fixes 4 Dec 2026: What to print box on the makers */
+NS.addLang("bho", {
+ "psh.what": "का प्रिंट करीं",
+ "psh.hint": "रउरा पसंद एह तरह के हर डॉक्यूमेंट पर लागू होई, पुरान आ नया दूनो पर।"
+});

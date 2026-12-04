@@ -12392,3 +12392,9 @@ NS.addLang('mai', {
  "upd.later": "बाद मे",
  "upd.unsaved": "एकटा एंट्री एखन धरि सेव नहि भेल अछि। तैयो रिफ्रेश करब? जे टाइप केने छी से मेटा जाएत।"
 });
+
+/* audit fixes 4 Dec 2026: What to print box on the makers */
+NS.addLang("mai", {
+ "psh.what": "की प्रिंट करी",
+ "psh.hint": "अहाँक चुनाव एहि तरहक हर डॉक्यूमेंट पर लागू होएत, पुरान आ नव दुनू पर।"
+});
