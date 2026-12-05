@@ -587,8 +587,12 @@
   function appTop() { try { return window.top.NS_CFG && !!window.top.NS_CFG.inapp && window.top.location.origin === location.origin; } catch (e) { return false; } }
   /* this page may choose the folder and write the file: the App, or the My data site, as a page of its own (not in someone's frame) */
   NS.folderHere = function () { return appTop() || (location.origin === HOME.origin && window.top === window); };
-  /* computers only (owner): phones and tablets keep "Save a backup file" (Android Chrome has the folder picker too, so look at the device) */
-  NS.folderSupported = function () {
+  /* auto save into a folder: computers, and Android phones and tablets whose browser has the folder picker (owner 5 Dec 2026: "just like
+     NSBudget, let Android users save their data automatically on their phone"; until then computers only). iPhone and iPad browsers
+     have no folder picker: they keep "Save a backup file" and the daily download. */
+  NS.folderSupported = function () { return 'showDirectoryPicker' in window && !/iPhone|iPad|iPod/i.test(navigator.userAgent); };
+  /* the office shared folder (several PCs on one data folder) stays a computer thing */
+  NS.folderPc = function () {
     return 'showDirectoryPicker' in window && !/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) &&
       !(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
   };
@@ -1174,6 +1178,14 @@
     }).catch(function (e) { NS.toast(e && e.message && e.message !== 'addon' ? e.message : NS.t('ax.fail'), 'bad'); throw e; });
   };
 
+  /* Android phones and tablets (owner 5 Dec 2026: "Folder, ask once a day"): Chrome on Android takes back the right to write into the
+     chosen folder about 20 seconds after Allow (seen on the test phone, Chrome 158), so the folder cannot be written silently. There
+     NSBiz asks once a day, on the first tap of the day, writes the data files and the day's copy, and stays quiet the rest of the day
+     (the records are always kept inside NSBiz on the phone as well). ns-af-day = the day of the last good write. */
+  var DAYMODE = /Android/i.test(navigator.userAgent);
+  function dayDone() { try { return localStorage.getItem('ns-af-day') === NS.today(); } catch (e) { return false; } }
+  function dayMark() { try { localStorage.setItem('ns-af-day', NS.today()); } catch (e) {} }
+  NS.folderDaily = function () { return DAYMODE; };
   /* the writer: the full backup file, the same as "Back up everything" */
   var AF = { t: 0, st: '', note: null };
   function afNote(v) { return window.NSStore ? NSStore.meta('autosave', v).catch(function () {}) : Promise.resolve(); }
@@ -1213,6 +1225,7 @@
       }).catch(function (e) { AF.err = e; return 'fail'; });   /* AF.err: the last reason, for NS.autosaveError() */
     };
     return (navigator.locks && navigator.locks.request ? navigator.locks.request('ns-af-top', go) : go()).then(function (st) {
+      if (DAYMODE) { AF.st = st; if (st === 'ok') { dayMark(); hideReminder(); } if (st === 'ask' && !dayDone()) armAsk(); return st; }
       AF.st = st; afBar(st === 'ask' ? 'oa.paused' : null); if (st === 'ok') hideReminder();
       if (st === 'ask') armAsk();
       if (st === 'ask' && window.NSStore) NSStore.meta('autosave').then(function (n) { if (n && n.name && !n.paused) afNote(Object.assign({}, n, { paused: true })); }).catch(function () {});
@@ -1223,7 +1236,7 @@
      (not a click on Later or on the auto save buttons themselves, which ask on their own) */
   var asked = false;
   function armAsk() {
-    if (asked || !NS.folderHere()) return; asked = true;
+    if (asked === (DAYMODE ? NS.today() : true) || !NS.folderHere()) return; asked = DAYMODE ? NS.today() : true;   /* Android: once a day */
     var h = function (e) {
       if (e.target && e.target.closest && e.target.closest('[data-act^="folder"],[data-act="af-later"]')) return;
       document.removeEventListener('pointerdown', h, true); document.removeEventListener('keydown', h, true);
@@ -1307,7 +1320,7 @@
         var h = r[0];
         if (!h) return NSStore.meta('autosave').then(function (n) { return { supported: true, on: false, here: true, other: n && n.host !== location.hostname ? n : null }; });
         return h.queryPermission({ mode: 'readwrite' }).then(function (p) {
-          return { supported: true, on: true, here: true, name: nsPlace(h) + ' › Data', file: 'NSBiz Masters.nsbiz', allowed: p === 'granted', last: r[1] || 0 };
+          return { supported: true, on: true, here: true, name: nsPlace(h) + ' › Data', file: 'NSBiz Masters.nsbiz', allowed: p === 'granted' || DAYMODE && dayDone(), daily: DAYMODE, last: r[1] || 0 };
         });
       }).catch(function () { return { supported: true, on: false, here: true }; });
     }
@@ -1529,7 +1542,7 @@
       var store = !f.addon && NS.onComputer() && NS.addonStores[NS.browserName()];
       var getPane = store ? '<p class="note">' + E(T('ax.get', { b: NS.browserName() })) + ' <a class="btn sm" href="' + store + '" target="_blank" rel="noopener">' + E(T('ax.getbtn', { b: NS.browserName() })) + ' ↗</a></p>' : '';
       var afPane = f.addon ? addPane : !f.supported ? '<p>' + off + E(T('ux.af.pc')) + '</p><div class="md-bar">' + B('backup', 'md.save', 1) + '</div>' + dlRow : instTip + NS.mdRow(T('oa.t'), fTxt + (f.on && f.last ? '<br>' + E(T('md.last')) + ' ' + E(new Date(f.last).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : ''),
-          (f.on ? T('oa.on', { file: f.file || BACKUP_NAME + '.json', name: f.name }) + (f.allowed ? '' : ' ' + T('oa.ask')) : T('oa.off')),
+          (f.on ? T('oa.on', { file: f.file || BACKUP_NAME + '.json', name: f.name }) + (f.daily ? ' ' + T('oa.daily') : '') + (f.allowed ? '' : ' ' + T('oa.ask')) : T('oa.off')),
           f.home === false ? '' : f.elsewhere ? FB('folder-pick', 'oa.open', 1) : f.on ? (f.allowed ? '' : FB('folder-allow', 'md.allow', 1)) + B('folder-off', 'md.turnoff') : FB('folder-pick', 'md.choose', 1)) +
         (f.other ? '<p class="note">' + E(T('oa.other', { host: f.other.host || '' })) + '</p>' : '') +
         '<p class="soft">' + E(T('oa.all')) + ' ' + E(T(here ? 'oa.here' : 'oa.away2')) + '</p>';
