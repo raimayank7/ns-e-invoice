@@ -517,7 +517,14 @@ html[data-en-only] [data-lang-pick],html[data-en-only] [data-lang-set],html[data
 .set-ni{all:unset;cursor:pointer;padding:8px 10px;border-radius:7px;font-weight:600;line-height:1.25}.set-ni.sub{padding-inline-start:18px;font-weight:500}
 .set-ni:hover{background:var(--line)}.set-ni.on{background:var(--accent,#0e746a);color:var(--accent-ink,#fff)}.set-ni:focus-visible{outline:2px solid var(--accent,#0e746a);outline-offset:2px}
 .set-body>form.set>fieldset.card,.set-body>.card{margin-top:0}
-@media (max-width:760px){.set-wrap{grid-template-columns:1fr}.set-nav{position:static;flex-direction:row;flex-wrap:wrap}.set-nh{flex-basis:100%}.set-ni.sub{padding-inline-start:10px}}
+.set-list{display:contents}.set-bar{display:none}
+@media (max-width:760px){.set-wrap{grid-template-columns:1fr}
+  .set-nav{position:static;padding:0;gap:0;border-radius:12px}
+  .set-bar{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+  .set-bar .ht-barl{color:var(--soft);font-size:.8rem}.set-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .set-bar svg{flex:none;transition:transform .15s}.set-nav.open .set-bar svg{transform:rotate(180deg)}
+  .set-list{display:none}.set-nav.open .set-list{display:flex;flex-direction:column;gap:2px;padding:4px 8px 10px;border-top:1px solid var(--line)}
+  .set-ni{min-height:24px;padding:10px 12px}.set-ni.sub{padding-inline-start:22px}}
 /* the App switches screens at once (owner 19 Nov) */
 html.ns-soft #main>*,html.ns-soft [data-pane],html.ns-soft #main [data-pane]>*{animation:none!important}
 /* one font in the whole App (owner 19 Nov: headings, amounts, codes and text alike); numbers keep their columns with tabular figures.
