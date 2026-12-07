@@ -6504,6 +6504,9 @@
     "dc.p.share": "the shares must add up to 100",
     "dc.p.billsum": "the bills listed add up to a different amount",
     "dc.p.billamt": "one bill line has no amount",
+    "dc.p.signer": "type the name of the person who signs (for a firm or company, the partner or director); the form needs a person, not only the business name",
+    "dc.p.phone": "write it with the country code, for example +91 98140 00000",
+    "dc.sfrom": "Fill the seller (Part B) from a saved party",
     "dc.p.guard": "name a guardian for the minor nominee",
     /* India plan D: trust, warranty (2026-11-17) */
     "tr.t": "Donations and members",
