@@ -143,6 +143,10 @@ details.faq summary{font-weight:700;cursor:pointer;font-family:var(--font-head)}
 .sp-promo{margin:6px 2px 0;font-size:.82rem;text-align:end}.sp-promo a{color:var(--soft)}.sp-promo a:hover{color:var(--link)}
 .sponsor-slot{transition:opacity .25s}.sponsor-slot.sp-out{opacity:0}
 @media print{.sponsor-slot{display:none!important}}
+/* ad places (guide and help pages only, core.js NS.adPlaces): nothing shows until an ad is filled or a sponsor card takes the place */
+.pk-place{max-width:780px;margin:22px auto;min-height:1px}.pk-place:not([data-on]):not(.pk-card) .pk-lab{display:none}.pk-lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#667);text-align:center;margin:0 0 4px}.pk-card .sponsor{margin:0}
+@media print{.pk-place{display:none!important}}
+html.embed .pk-place{display:none!important}
 
 /* dialogs, toast, reminder */
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px)}

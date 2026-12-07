@@ -160,6 +160,9 @@
       var done = false;
       function finish(m) { if (done) return; done = true; mode = m; res(m); }
       if (!('indexedDB' in window)) return finish('local');
+      /* a guide or help page with ad places (build.py data-adpage, 7 Dec 2026) never opens the data home: an ad script on the
+         page then has no way in to the person's records. These pages save nothing; the language choice stays in this browser. */
+      var de = document.documentElement; if (de && de.hasAttribute && de.hasAttribute('data-adpage')) return finish('local');
       var early = window.__nsVF;   /* the App home started the data home from its head (build.py) */
       if (early && early.src === VAULT) {
         frame = early;

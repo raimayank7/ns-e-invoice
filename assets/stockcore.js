@@ -726,6 +726,16 @@
      the reorder level, less projected (twice the level when nothing sold); never less than the reorder quantity.
      Rows: [{ k, name, unit, m, have, po, so, projected, min, max, rq, lead, daily, suggest, supplier, due }], due first. */
   var PO_OPEN = { '': 1, popen: 1 }, SO_OPEN = { '': 1, sopen: 1, spart: 1 };
+  /* suggested order quantities, rounded UP: whole numbers for count units (and any item whose stock has no decimals), at most
+     2 decimals for weight and volume units (owner, 7 Dec 2026: no "566.665 Nos") */
+  var WHOLE = /^(nos?|no\.?s?|numbers?|pcs?|pieces?|box(es)?|pkts?|packets?|sets?|pairs?|bags?|bottles?|dozens?|doz|units?|cartons?|rolls?|sheets?|bundles?|packs?)$/i,
+    MEASURE = /^(kgs?|kilo(gram)?s?|g|gms?|grams?|l|ltrs?|litres?|liters?|ml|m|mtrs?|metres?|meters?|quintals?|qtl|tonnes?|tons?|mt|sq\.? ?ft|sqm|cft|cbm)$/i;
+  function roundUp(q, unit, have) {
+    var u = String(unit || '').trim().replace(/\.$/, '');
+    if (MEASURE.test(u)) return Math.ceil(q * 100 - 1e-6) / 100;
+    if (WHOLE.test(u) || Math.abs(have - Math.round(have)) < 1e-9) return Math.ceil(q - 1e-9);
+    return Math.ceil(q * 100 - 1e-6) / 100;
+  }
   function reorder(docs, items, biz, today, opt) {
     opt = opt || {};
     var b = key(biz), all = moves(docs, items, biz), T = tracked(all, items), S = {}, PO = {}, SO = {}, used = {}, lastSup = {};
@@ -755,7 +765,7 @@
       if (!(min > 0) && !(max > 0) && !opt.all) return null;
       var have = r3(s.close || 0), po = r3(PO[k] || 0), so = r3(SO[k] || 0), proj = r3(have + po - so), daily = r3((Math.max(0, used[k] || 0)) / 90);
       var due = min > 0 ? proj <= min : proj < 0, target = max > 0 ? max : daily > 0 ? daily * ((lead || 0) + 15) + min : 2 * min, sug = 0;
-      if (due) { sug = Math.max(rq, r3(target - proj)); if (sug > 0 && rq > 0) sug = Math.ceil(sug / rq - 1e-9) * rq; sug = Math.ceil(sug * 1000 - 1e-6) / 1000; }
+      if (due) { sug = Math.max(rq, r3(target - proj)); if (sug > 0 && rq > 0) sug = Math.ceil(sug / rq - 1e-9) * rq; sug = roundUp(sug, T[k].unit, have); }
       return { k: k, name: T[k].name, unit: T[k].unit, m: T[k].m, have: have, po: po, so: so, projected: proj, min: min, max: max, rq: rq, lead: lead, daily: daily,
         suggest: due ? sug : 0, supplier: String(m.supplier || lastSup[k] || '').trim(), due: due };
     }).filter(Boolean);
@@ -767,7 +777,7 @@
   /* Stock ledger additions */
   API.itemGroupOf = itemGroupOf; API.groupTree = groupTree; API.VT = VT; API.ledgers = ledgers; API.ledgerTotals = ledgerTotals;
   /* stock valuation (FIFO or weighted average) */
-  API.valuation = valuation; API.fifoValue = fifoValue; API.lotsOn = lotsOn;
+  API.roundUp = roundUp; API.valuation = valuation; API.fifoValue = fifoValue; API.lotsOn = lotsOn;
   API.godownMatrix = godownMatrix; API.batchLedger = batchLedger; API.movement = movement;
   /* ERP round 1 */
   API.stockRole = stockRole; API.shortfall = shortfall; API.batchPick = batchPick; API.serialCheck = serialCheck; API.badUnits = badUnits; API.reorder = reorder; API.PO_OPEN = PO_OPEN; API.SO_OPEN = SO_OPEN;

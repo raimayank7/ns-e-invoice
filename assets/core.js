@@ -1940,6 +1940,97 @@
     }).catch(function () { show([]); });
   };
 
+
+  /* ---------- Ad places on guide and help pages (owner 7 Dec 2026: AdSense on Nivesh Sahayak, Auto ads OFF, fixed places only) ----------
+     Only where the page says data-adpage (build.py: guide and help pages of the tool sites; never the App, My data, the makers' own
+     screens or the App's copies of them), so an ad script never runs on a page that shows the person's own records.
+     Up to three places: display before the second heading, in-article before a middle heading on long guides, multiplex at the end.
+     Never right beside a button, form field or table. A place asks for an ad only when it comes near the screen. If an ad blocker hides
+     it, the ad script cannot load, Google answers "unfilled", or nothing is filled after 8 s, the place shows a sponsor card instead
+     (the end place just closes: the page's own sponsor card sits right under it). Class names avoid "ad-" words that blocker lists hide.
+     Same units as GroupChatOn (owner shared them 7 Dec 2026). A key from Nivesh Sahayak that turns sponsor cards off (lic-s) turns these off too. */
+  var AD_CLIENT = 'ca-pub-5935207738848708', AD_UNITS = { display: '3496736383', article: '2020003182', multiplex: '4837738215' };
+  NS.adPlaces = function () {
+    var html = document.documentElement;
+    if (!html || !html.hasAttribute || !html.hasAttribute('data-adpage') || html.classList.contains('lic-s') || html.classList.contains('embed') || NS._ap) return;
+    NS._ap = true;
+    var main = NS.$('#main'); if (!main) return;
+    var box = main.querySelector('.prose') || main;
+    var heads = Array.prototype.filter.call(box.querySelectorAll('h2'), function (h) { return !h.closest('.faq, details, form, .tool, #tool'); });
+    var busy = function (el) { return !!el && (/^(FORM|TABLE|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || !!el.querySelector && !!el.querySelector('form,table,button,input,select,textarea')); };
+    var places = [];
+    var before = function (h, kind) { if (!h || busy(h.previousElementSibling)) return; var d = make(kind); h.parentNode.insertBefore(d, h); places.push(d); };
+    function make(kind) {
+      var d = document.createElement('div'); d.className = 'pk-place pk-' + kind; d.setAttribute('data-pk', kind);
+      d.innerHTML = '<span class="pk-lab">' + NS.esc(NS.t('pk.ad')) + '</span>'; return d;
+    }
+    if (heads.length >= 2) before(heads[1], 'display');
+    if (heads.length >= 5 && box.scrollHeight > 2400) before(heads[Math.ceil(heads.length / 2) + 1], 'article');
+    var end = make('multiplex'), sp = main.querySelector('[data-sponsor]');
+    if (sp) main.insertBefore(end, sp); else main.appendChild(end);
+    places.push(end);
+    /* an ad blocker: a bait box with the names blocker lists hide */
+    var bait = document.createElement('div'); bait.className = 'adsbox ad-banner ad-label textads'; bait.style.cssText = 'position:absolute;left:-10px;top:0;width:1px;height:1px';
+    bait.innerHTML = '&nbsp;'; document.body.appendChild(bait);
+    var blocked = null, promos = null, loaded = null;
+    function isBlocked() { if (blocked === null) { blocked = !bait.offsetHeight || getComputedStyle(bait).display === 'none'; bait.remove(); } return blocked; }
+    function cards() {
+      return promos || (promos = fetch('https://share.groupchaton.com/promos.json', { mode: 'cors' }).then(function (r) { return r.json(); }).then(function (j) {
+        var india = /Calcutta|Kolkata/.test((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '');
+        var list = (j.promos || []).filter(function (p) { return p && p.href && !((p.own || p.family) && p.family !== 'designs') && !(p.india && !india) && !RIVAL.test([p.title, p.line, p.href].join(' ')); });
+        for (var k = list.length - 1; k > 0; k--) { var r = Math.floor(Math.random() * (k + 1)), x = list[k]; list[k] = list[r]; list[r] = x; }
+        return list;
+      }).catch(function () { return []; }));
+    }
+    var used = 0;
+    function fallback(d) {
+      if (d.__fb) return; d.__fb = true;
+      if (d.getAttribute('data-pk') === 'multiplex') { d.remove(); return; }
+      cards().then(function (list) {
+        var p = list[used++ % Math.max(1, list.length)];
+        if (!p) { d.remove(); return; }
+        var img = p.imgs && p.imgs.length ? p.imgs[Math.floor(Math.random() * p.imgs.length)] : (p.img_icon || '');
+        d.className = 'pk-place pk-card';
+        d.innerHTML = '<a class="sponsor" href="' + NS.esc(p.href) + '" target="_blank" rel="' + (p.own ? 'noopener' : 'sponsored noopener') + '">' +
+          (img ? '<img src="' + NS.esc(img) + '" alt="" loading="lazy" width="96" height="96">' : '') +
+          '<span><small>' + NS.esc(p.tag || NS.t('sp.label')) + '</small><b>' + NS.esc(p.title || '') + '</b>' + (p.line ? '<span>' + NS.esc(p.line) + '</span>' : '') +
+          (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>';
+      });
+    }
+    function script() {
+      return loaded || (loaded = new Promise(function (res, rej) {
+        var s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + AD_CLIENT;
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      }));
+    }
+    function ask(d) {
+      if (d.__asked) return; d.__asked = true;
+      if (isBlocked() || d.offsetWidth < 120) return fallback(d);
+      var kind = d.getAttribute('data-pk'), ins = document.createElement('ins');
+      ins.className = 'adsbygoogle'; ins.style.display = 'block';
+      ins.setAttribute('data-ad-client', AD_CLIENT); ins.setAttribute('data-ad-slot', AD_UNITS[kind]);
+      if (kind === 'article') { ins.style.textAlign = 'center'; ins.setAttribute('data-ad-layout', 'in-article'); ins.setAttribute('data-ad-format', 'fluid'); }
+      else if (kind === 'multiplex') ins.setAttribute('data-ad-format', 'autorelaxed');
+      else { ins.setAttribute('data-ad-format', 'auto'); ins.setAttribute('data-full-width-responsive', 'true'); }
+      d.appendChild(ins);
+      var done = false, check = function () {
+        var st = ins.getAttribute('data-ad-status');
+        if (st === 'filled') { done = true; d.setAttribute('data-on', ''); }
+        else if (st && st !== 'filled') { done = true; fallback(d); }
+      };
+      new MutationObserver(check).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+      setTimeout(function () { if (!done && ins.getAttribute('data-ad-status') !== 'filled') fallback(d); }, 8000);
+      script().then(function () { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { fallback(d); } }, function () { fallback(d); });
+    }
+    var near = function (d) { var r = d.getBoundingClientRect(); return r.top < innerHeight + 700 && r.bottom > -700; };
+    var todo = places.slice();
+    function look() { todo = todo.filter(function (d) { if (near(d)) { ask(d); return false; } return true; }); if (!todo.length) { removeEventListener('scroll', look); clearInterval(tick); } }
+    addEventListener('scroll', look, { passive: true });
+    var tick = setInterval(look, 1500);
+    setTimeout(look, 300);
+  };
+
   /* ---------- PDF for the share sheet: the printed sheets drawn into a PDF in the browser (html2canvas + jsPDF, loaded only when needed) ---------- */
   var JS = {}, LIBS = [['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'],
     ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk']];
@@ -3110,6 +3201,7 @@
     NS.btnIcons(); NS.nsbMarks();
     var y = NS.$('[data-year]'); if (y) y.textContent = new Date().getFullYear();
     NS.sponsor();
+    NS.adPlaces();
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(function () {});
     NS.updates();
     /* the loading screen stays until the screen text is in the reader's language (at most 1.2 s), so English never flashes first */

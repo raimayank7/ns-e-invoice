@@ -822,7 +822,7 @@
       if (o2.words) e.line(NS.inWords(tt.grand));
       balRows(d, tt).forEach(function (x) { e.line(plain(x[0]) + ': ' + plain(x[1])); });
       if (tcsDeclRow(d)) e.line(tcsDeclRow(d));
-      if (T.qr && o2.qr && s.upi && tt.grand > 0 && d.status !== 'paid') { e.align('center').line('Scan to pay by UPI'); NSRp.qr(e, 'upi://pay?pa=' + encodeURIComponent(s.upi) + '&pn=' + encodeURIComponent(s.name || '') + '&am=' + tt.grand.toFixed(2) + '&cu=INR', o); e.line(s.upi); }
+      if (T.qr && o2.qr && s.upi && tt.grand > 0 && d.status !== 'paid') { e.align('center').line('Scan to pay by UPI'); NSRp.qr(e, 'upi://pay?pa=' + encodeURIComponent(s.upi) + '&pn=' + encodeURIComponent(s.name || '') + '&am=' + tt.grand.toFixed(2) + '&cu=INR' + (d.no ? '&tn=' + encodeURIComponent(String(d.no).slice(0, 40)) : ''), o); e.line(s.upi); }
       e.align('center').newline().line(d.notes && o2.notes ? plain(d.notes).slice(0, n * 2) : 'Thank you, visit again'); NSRp.credit(e, o);   /* paper feed, cut and cash drawer: NSRp.finish */
     };
   }
@@ -936,7 +936,7 @@
   }
   function drawQr(box, s, d, amount) {
     if (!window.qrcode) return;
-    var link = 'upi://pay?pa=' + encodeURIComponent(s.upi.trim()) + '&pn=' + encodeURIComponent((s.name || '').slice(0, 40)) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent((docName() + ' ' + d.no).slice(0, 40));
+    var link = 'upi://pay?pa=' + encodeURIComponent(s.upi.trim()) + '&pn=' + encodeURIComponent((s.name || '').slice(0, 40)) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(String((d.no ? d.no + ' ' : '') + docName()).trim().slice(0, 40));   /* the bill number first: it is what the payer's bank shows in the statement, so bank import can settle this bill (owner 7 Dec 2026) */
     try { var qr = qrcode(0, 'M'); qr.addData(link); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); box.setAttribute('data-link', link); } catch (e) { box.hidden = true; }
   }
   function fit() {
