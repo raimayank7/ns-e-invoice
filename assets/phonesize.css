@@ -1,0 +1,63 @@
+/* Phone sizes like everyday Android money apps (owner 7 Dec 2026: the same as NSBudget 1.9, after comparing with Tarsi, Money Manager
+   and TimelyBills): 14 px text, 20 px screen titles, 16 px section headings, buttons and fields at least 44 px tall.
+   Every NSBiz page (the App, My data, every maker and tool site), only when the screen is not a computer with a mouse: computers keep
+   the compact desktop sizes of desk.css; long reading text (guides, FAQs, .prose) stays 16 px; the paper preview (.sh) keeps its px sizes.
+   Loaded last on every site. The scope sits in :where() so these rules never outweigh a screen's own class rules;
+   the user's own text size (data-tsize) and the high-contrast pack keep their bigger sizes. */
+@media not ((min-width:900px) and (pointer:fine)){
+  :where(html:not([data-pack=contrast])){font-size:14px}
+  :where(html:not([data-pack=contrast])) body{font-size:1rem;line-height:1.5}
+
+  /* headings: screen title 20 px, section heading 16 px, small heading 15 px */
+  :where(html:not([data-pack=contrast])) h1{font-size:1.43rem;line-height:1.25}
+  :where(html:not([data-pack=contrast])) :is(.hero h1,.tool-top h1,.prose h1){font-size:1.43rem}
+  :where(html:not([data-pack=contrast])) :is(.ph-title,.ph-pn){font-size:1.43rem}
+  :where(html:not([data-pack=contrast])) .ph-bn{font-size:1.143rem}
+  :where(html:not([data-pack=contrast])) h2{font-size:1.143rem}
+  :where(html:not([data-pack=contrast])) :is(.prose h2,.dlg-h h2,.dk-hd h2){font-size:1.143rem}   /* the paper preview (.sh h2) keeps its own size */
+  :where(html:not([data-pack=contrast])) h3{font-size:1.07rem}
+  :where(html:not([data-pack=contrast])) .prose h3{font-size:1.07rem}
+
+  /* buttons: 14 px words, 44 px tall (the smallest comfortable tap area) */
+  :where(html:not([data-pack=contrast])) .btn{font-size:1rem;min-height:44px}
+  :where(html:not([data-pack=contrast])) .btn.sm{font-size:.93rem;min-height:44px;padding-top:4px;padding-bottom:4px}
+  :where(html:not([data-pack=contrast])) :is(.icon-btn,.side-btn){min-width:44px;min-height:44px}
+  :where(html:not([data-pack=contrast])) .bz-tab{min-height:44px}
+  /* base.css gives touch screens 38 px with !important (phone test of 21 Nov); phones now get the full 44 px. The bottom bars keep
+     their own taller buttons (their !important rules are more specific). */
+  :where(html:not([data-pack=contrast])) :is(.btn,.btn.sm,summary.btn,.qa-new .btn.sm){min-height:44px!important}
+  :where(html:not([data-pack=contrast])) .hp-q{min-width:44px!important;min-height:44px!important}
+  :where(html:not([data-pack=contrast])) .mk-x{min-width:44px;min-height:44px}
+  :where(html:not([data-pack=contrast])) .vt-find{min-height:44px!important;height:44px}
+  :where(html:not([data-pack=contrast])) :is(button.link,.series-link){min-height:44px;display:inline-flex;align-items:center}
+  :where(html:not([data-pack=contrast])) :is(.side a,.side .sg-h,.hub-nav a){min-height:44px}
+
+  /* fields: 44 px tall; the words in them stay 16 px on every phone (smaller words make iPhone Safari zoom the page when a field is tapped) */
+  :where(html:not([data-pack=contrast])) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea){min-height:44px;font-size:16px}
+  :where(html:not([data-pack=contrast])) :is(label.chk,.fg label.chk){min-height:44px}
+  /* entry screens, makers inside the App and the Declarations form use 32 px boxes beside their labels (owner 21 Nov, a computer layout);
+     on phones the boxes grow to 44 px and their words to 16 px, the labels to 12 px. min-height outranks their fixed height. */
+  :where(html:not([data-pack=contrast])) :is(dialog.vs .fg>.f>:is(input:not([type=checkbox]):not([type=radio]),select,textarea),html.appdoc #dc .f :is(input,select,textarea),html.appdoc #dc .row select,html.appdoc-pv .ed-col .fg>.f>:is(input:not([type=checkbox]):not([type=radio]),select,textarea)){min-height:44px!important;font-size:16px}
+  :where(html:not([data-pack=contrast])) :is(dialog.vs .fg>.f>label:not(.chk),html.appdoc #dc .f>label,html.appdoc-pv .ed-col .fg>.f>label){font-size:12.5px;padding-top:12px}
+
+  /* small words never go below 12 px (the 14 px base made rem-sized labels smaller too): bottom bars, row details, status, hints */
+  :where(html:not([data-pack=contrast])) .rows .ph-l .soft{font-size:12.5px}
+  :where(html:not([data-pack=contrast])) .rows .ph-s{font-size:12px}
+  :where(html:not([data-pack=contrast])) .hint{font-size:12px}
+  :where(html:not([data-pack=contrast])) .sample-note{font-size:13px}
+  :where(html:not([data-pack=contrast])) #tool .actions .btn{font-size:12px}
+  :where(html:not([data-pack=contrast])) dialog.vs.nb-on .nbar.nbar.nbar>.btn{font-size:12px!important}
+  :where(html:not([data-pack=contrast])) :is(.tabbar a,.tabbar button){font-size:12px}
+  :where(html:not([data-pack=contrast])) :is(.ph-tile){font-size:12px}
+
+  /* long reading text keeps the reading size (guides, help articles, the FAQ under a tool) */
+  :where(html:not([data-pack=contrast])) .prose{font-size:16px}
+  :where(html:not([data-pack=contrast])) .prose h1{font-size:1.43rem}
+  /* every other button a tool draws, the letterhead's link buttons, the colour dots of the makers */
+  :where(html:not([data-pack=contrast])) button{min-height:44px}
+  :where(html:not([data-pack=contrast])) .linkbtn{min-height:44px;display:inline-flex;align-items:center}
+  :where(html:not([data-pack=contrast])) .sw{width:40px;height:40px}
+  :where(html:not([data-pack=contrast])) .pr-chips button{min-height:44px}
+  /* captions written as .75-.78rem would fall under 11 px at the 14 px base: they stay at least 12 px (and grow with a bigger text size) */
+  :where(html:not([data-pack=contrast])) :is(small,.pill,.lc,.gc-b,.pr-fine,.vt-day,.jg-h,.st-ft){font-size:max(12px,.86rem)}
+}
