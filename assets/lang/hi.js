@@ -11453,3 +11453,9 @@ NS.addLang("hi", {
 NS.addLang('hi', {
  "pk.ad": "विज्ञापन"
 });
+/* Explainers on tool home pages */
+NS.addLang('hi', {
+ "ex.what": "बुनियादी बातें जानें",
+ "ex.how": "यह कैसे काम करता है",
+ "ex.rel": "इसके साथ काम आने वाले फ़्री टूल"
+});

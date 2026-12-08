@@ -12414,3 +12414,9 @@ NS.addLang('kn', {
  "g2.sg.fixed": "ನಿಮ್ಮ ಬಿಲ್ ನಂಬರ್ {a} ಈಗ {b}, GSTR-2B ಯಲ್ಲಿರುವಂತೆ.",
  "g2.sg.undone": "ಹಿಂಪಡೆಯಲಾಗಿದೆ."
 });
+/* Explainers on tool home pages */
+NS.addLang('kn', {
+ "ex.what": "ಮೂಲ ವಿಷಯಗಳನ್ನು ತಿಳಿಯಿರಿ",
+ "ex.how": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
+ "ex.rel": "ಇದರ ಜೊತೆ ಬಳಸುವ ಉಚಿತ ಟೂಲ್‌ಗಳು"
+});

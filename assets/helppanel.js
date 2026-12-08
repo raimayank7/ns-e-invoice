@@ -10,7 +10,7 @@
    a screen language without it gets the English list and a one-line note (hp.en). Screen words: NS.t('hp.*'). */
 (function () {
   'use strict';
-  var $ = NS.$, $$ = NS.$$, esc = NS.esc;
+  var $ = NS.$, $$ = NS.$$, esc = NS.esc, cardN = 0;
   function T(k, v) { return NS.t('hp.' + k, v); }
   var IN_APP = window.NS_CFG && NS_CFG.inApp;   /* a maker's copy inside the App (app.niveshsahayak.in/do/<site>/) */
   /* App sections and the articles that explain them, most useful first */
@@ -148,7 +148,7 @@
     });
     if (/^#?q=/.test(location.hash)) { inp.value = decodeURIComponent(location.hash.replace(/^#?q=/, '')); draw(); }
   }
-  function urlOf(a) { return a.site && a.site !== (IDX && IDX.site) && a.url ? a.url : (IN_APP && a.url ? a.url : a.path); }
+  function urlOf(a) { return a.url || a.path; }   /* help moved to help.niveshsahayak.in (8 Dec 2026): the full address is where the article lives */
 
   /* ---------- the panel ---------- */
   var dlg, body, inp, view = 'list';
@@ -227,7 +227,19 @@
       $$('img[src]', art).forEach(function (x) { x.setAttribute('src', new URL(x.getAttribute('src'), full).href); x.loading = 'lazy'; });
       var h1 = $('h1', art); if (h1) { var h = document.createElement('h3'); h.className = 'hp-h1'; h.innerHTML = h1.innerHTML; h1.replaceWith(h); }
       var al = a.lang || 'en', rtl = /^(ur|ks|sd)$/.test(al);
-      body.innerHTML = (al === 'en' && NS.lang && NS.lang() !== 'en' ? '<p class="hp-note">' + esc(T('en')) + '</p>' : '') + '<article class="hp-art" lang="' + esc(al) + '" dir="' + (rtl ? 'rtl' : 'ltr') + '">' + art.innerHTML + '</article><p class="hp-full"><a href="' + esc(full) + '" target="_blank" rel="noopener">' + esc(T('page')) + ' ↗</a></p>';
+      body.innerHTML = (al === 'en' && NS.lang && NS.lang() !== 'en' ? '<p class="hp-note">' + esc(T('en')) + '</p>' : '') + '<article class="hp-art" lang="' + esc(al) + '" dir="' + (rtl ? 'rtl' : 'ltr') + '">' + art.innerHTML + '</article><p class="hp-full"><a href="' + esc(full) + '" target="_blank" rel="noopener">' + esc(T('page')) + ' ↗</a></p><div class="hp-sp hp-sp-end" hidden></div>';
+      /* the Help panel: sponsor cards by the article's length, never Google ads (owner 8 Dec 2026): one at the end, and inside a
+         long article one before the second heading, then before every second heading after it, at least 700 px apart, 4 in all */
+      if (NS.sponsorInto) {
+        var ar = $('.hp-art', body), last = -1e9, put = 0;
+        $$('h2', ar).forEach(function (h, i) {
+          if (put >= 3 || i < 1 || (i > 1 && i % 2 === 0)) return;
+          if (h.offsetTop - last < 700 || ar.offsetHeight - h.offsetTop < 400) return;
+          var d = document.createElement('div'); d.className = 'hp-sp'; d.hidden = true; h.parentNode.insertBefore(d, h);
+          NS.sponsorInto(d, ++cardN); last = h.offsetTop; put++;
+        });
+        NS.sponsorInto($('.hp-sp-end', body), ++cardN);
+      }
       body.scrollTop = 0;
       var t = $('.hp-h1', body); if (t) { t.tabIndex = -1; t.focus(); }
     }).catch(function () {

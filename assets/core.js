@@ -1902,11 +1902,35 @@
 
   /* ---------- one sponsor card (only where the page has a slot) ---------- */
   var RIVAL = /invoice|billing|bill\s?book|accounting|gst\s?software|vyapar|khatabook|zoho|tally|busy|marg|quickbooks|refrens|swipe/i;
+  /* one sponsor card into a box (owner 8 Dec 2026: inside the App, help shows sponsor cards only, never Google ads):
+     used by the Help panel; n = which card of the shuffled list (two boxes on one screen show different cards) */
+  var spList = null;
+  NS.sponsorInto = function (box, n) {
+    if (!box || document.documentElement.classList.contains('lic-s')) return;
+    var india = /Calcutta|Kolkata/.test((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '');
+    (spList || (spList = fetch('https://share.groupchaton.com/promos.json', { mode: 'cors' }).then(function (r) { return r.json(); }).then(function (j) {
+      var l = (j.promos || []).filter(function (p) { return p && p.href && !((p.own || p.family) && p.family !== 'designs') && !(p.india && !india) && !RIVAL.test([p.title, p.line, p.href].join(' ')); });
+      for (var k = l.length - 1; k > 0; k--) { var r = Math.floor(Math.random() * (k + 1)), x = l[k]; l[k] = l[r]; l[r] = x; }
+      var hosts = {};   /* one card per advertiser, so cards next to each other are never the same company */
+      return l.filter(function (p) { var h; try { h = new URL(p.href).hostname.replace(/^www[.]/, ''); } catch (e) { h = p.href; } if (hosts[h]) return false; hosts[h] = 1; return true; });
+    }).catch(function () { return []; }))).then(function (l) {
+      var p = l[(n || 0) % Math.max(1, l.length)];
+      if (!p || !box.isConnected) { box.remove(); return; }
+      var img = p.imgs && p.imgs.length ? p.imgs[Math.floor(Math.random() * p.imgs.length)] : (p.img_icon || '');
+      box.innerHTML = '<a class="sponsor" href="' + NS.esc(p.href) + '" target="_blank" rel="' + (p.own ? 'noopener' : 'sponsored noopener') + '">' +
+        (img ? '<img src="' + NS.esc(img) + '" alt="" loading="lazy" width="96" height="96">' : '') +
+        '<span><small>' + NS.esc(p.tag || NS.t('sp.label')) + '</small><b>' + NS.esc(p.title || '') + '</b>' + (p.line ? '<span>' + NS.esc(p.line) + '</span>' : '') +
+        (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>';
+      box.hidden = false;
+    });
+  };
   /* own (Ko-fi) and family (GroupChatOn sites) cards are never shown here, except Nivesh Sahayak's own website-design card
      (family 'designs', labelled with its tag, not marked sponsored); under the card a short line invites businesses to
      promote themselves (promo.niveshsahayak.in). data-sponsor="rotate" (bottom of the App) moves to the next card every 30 s */
   NS.sponsor = function () {
-    var slot = NS.$('[data-sponsor]');
+    /* owner 8 Dec 2026: a tool's home page has more than one place (in its reading part, below the tool): each gets a
+       different card, and only the last one says "Promote it here" */
+    var slots = Array.prototype.slice.call(document.querySelectorAll('[data-sponsor]')), slot = slots[0];
     if (!slot || NS._sp || document.documentElement.classList.contains('lic-s')) return;   /* a key from Nivesh Sahayak turned sponsor cards off (nskey.js) */
     NS._sp = true;
     var india = /Calcutta|Kolkata/.test((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '');
@@ -1919,7 +1943,17 @@
         (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>';
     };
     var show = function (list) {
-      var i = 0, draw = function () { slot.innerHTML = (list.length ? card(list[i % list.length]) : '') + promo(); };
+      if (slots.length > 1) {   /* several places: one card per advertiser (two Airtel offers in a row look like spam) */
+        var hosts = {}, hostOf = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+        list = list.filter(function (p) { var h = hostOf(p.href); if (hosts[h]) return false; hosts[h] = 1; return true; });
+      }
+      slots.slice(1).forEach(function (sl, n) {
+        var last = n === slots.length - 2, p = list.length > n + 1 ? list[n + 1] : null;
+        if (!p && !last) { sl.remove(); return; }   /* fewer cards than places: never the same card twice */
+        var d2 = function () { sl.innerHTML = (p ? card(p) : '') + (last ? promo() : ''); };
+        d2(); sl.hidden = false; document.addEventListener('ns-lang', d2);
+      });
+      var i = 0, draw = function () { slot.innerHTML = (list.length ? card(list[i % list.length]) : '') + (slots.length < 2 ? promo() : ''); };
       draw(); slot.hidden = false;
       document.addEventListener('ns-lang', draw);
       if (slot.getAttribute('data-sponsor') !== 'rotate' || list.length < 2) return;
@@ -1952,7 +1986,8 @@
   var AD_CLIENT = 'ca-pub-5935207738848708', AD_UNITS = { display: '3496736383', article: '2020003182', multiplex: '4837738215' };
   NS.adPlaces = function () {
     var html = document.documentElement;
-    if (!html || !html.hasAttribute || !html.hasAttribute('data-adpage') || html.classList.contains('lic-s') || html.classList.contains('embed') || NS._ap) return;
+    var inApp = html && html.classList && html.classList.contains('embed');   /* inside the App: sponsor cards only, no Google ads (owner 8 Dec 2026) */
+    if (!html || !html.hasAttribute || !html.hasAttribute('data-adpage') || html.classList.contains('lic-s') || (inApp && !/^(help|guides)\./.test(location.hostname)) || NS._ap) return;
     NS._ap = true;
     var main = NS.$('#main'); if (!main) return;
     var box = main.querySelector('.prose') || main;
@@ -1964,8 +1999,25 @@
       var d = document.createElement('div'); d.className = 'pk-place pk-' + kind; d.setAttribute('data-pk', kind);
       d.innerHTML = '<span class="pk-lab">' + NS.esc(NS.t('pk.ad')) + '</span>'; return d;
     }
-    if (heads.length >= 2) before(heads[1], 'display');
-    if (heads.length >= 5 && box.scrollHeight > 2400) before(heads[Math.ceil(heads.length / 2) + 1], 'article');
+    /* help. and guides. are reading sites (owner 8 Dec 2026: "ads on Help & Guides are too minimum"): a place after the
+       first part, then one before every second heading further down, at least 700 px apart, at most 5 in the page;
+       a long article without enough headings gets one in its middle paragraph */
+    var reads = /^(help|guides)\./.test(location.hostname) || !!document.querySelector('.rdocs, .rcrumb');   /* the page itself says so too (test copies run on localhost) */
+    if (reads) {
+      var cats = main.querySelectorAll('.rcat');   /* the docs home: places go between subjects, never inside a subject's header */
+      if (cats.length) heads = Array.prototype.slice.call(cats);
+      var lastY = -1e9, top = function (el) { return el.getBoundingClientRect().top + scrollY; };
+      var put = function (h, kind) { if (places.length >= 5 || !h) return; var y = top(h); if (y - lastY < 700) return; var n = places.length; before(h, kind); if (places.length > n) lastY = y; };
+      if (heads.length >= 2) put(heads[1], 'display');
+      for (var hi = 3; hi < heads.length; hi += 2) put(heads[hi], 'article');
+      if (places.length < 2) {
+        var ps = Array.prototype.filter.call(box.querySelectorAll(':scope > p'), function (p) { return (p.textContent || '').length > 80; });
+        if (ps.length >= 6) put(ps[Math.floor(ps.length / 2)], 'article');
+      }
+    } else {
+      if (heads.length >= 2) before(heads[1], 'display');
+      if (heads.length >= 5 && box.scrollHeight > 2400) before(heads[Math.ceil(heads.length / 2) + 1], 'article');
+    }
     var end = make('multiplex'), sp = main.querySelector('[data-sponsor]');
     if (sp) main.insertBefore(end, sp); else main.appendChild(end);
     places.push(end);
@@ -2006,7 +2058,7 @@
     }
     function ask(d) {
       if (d.__asked) return; d.__asked = true;
-      if (isBlocked() || d.offsetWidth < 120) return fallback(d);
+      if (inApp || isBlocked() || d.offsetWidth < 120) return fallback(d);
       var kind = d.getAttribute('data-pk'), ins = document.createElement('ins');
       ins.className = 'adsbygoogle'; ins.style.display = 'block';
       ins.setAttribute('data-ad-client', AD_CLIENT); ins.setAttribute('data-ad-slot', AD_UNITS[kind]);

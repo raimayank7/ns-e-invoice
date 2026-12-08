@@ -12414,3 +12414,9 @@ NS.addLang('mr', {
  "g2.sg.fixed": "तुमचा बिल नंबर {a} आता {b} आहे, GSTR-2B प्रमाणे.",
  "g2.sg.undone": "परत घेतले."
 });
+/* Explainers on tool home pages */
+NS.addLang('mr', {
+ "ex.what": "मूलभूत माहिती जाणून घ्या",
+ "ex.how": "हे कसे काम करते",
+ "ex.rel": "यासोबत उपयोगी मोफत टूल्स"
+});

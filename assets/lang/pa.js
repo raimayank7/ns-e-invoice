@@ -11496,3 +11496,9 @@ NS.addLang("pa", {
 NS.addLang('pa', {
  "pk.ad": "ਇਸ਼ਤਿਹਾਰ"
 });
+/* Explainers on tool home pages */
+NS.addLang("pa", {
+ "ex.what": "ਮੁੱਢਲੀ ਜਾਣਕਾਰੀ",
+ "ex.how": "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ",
+ "ex.rel": "ਇਸ ਨਾਲ ਕੰਮ ਆਉਣ ਵਾਲੇ ਮੁਫ਼ਤ ਟੂਲ"
+});

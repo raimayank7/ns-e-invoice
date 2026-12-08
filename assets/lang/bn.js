@@ -12415,3 +12415,9 @@ NS.addLang('bn', {
  "g2.sg.fixed": "আপনার বিল নম্বর {a} এখন {b}, যেমন GSTR-2B-তে আছে।",
  "g2.sg.undone": "ফিরিয়ে নেওয়া হয়েছে।"
 });
+/* Explainers on tool home pages */
+NS.addLang('bn', {
+ "ex.what": "মূল কথা জেনে নিন",
+ "ex.how": "কীভাবে কাজ করে",
+ "ex.rel": "এর সঙ্গে কাজে লাগে এমন ফ্রি টুল"
+});

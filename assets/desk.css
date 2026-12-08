@@ -656,3 +656,8 @@ html.sc-on .sc-panel h3{flex:none}html.sc-on .sc-panel .sc-i{flex:1 1 0;min-heig
 .side-inst .si-go{flex:none;padding:7px 12px;border-radius:999px;font-weight:700;font-size:.85rem;background:var(--accent);color:var(--accent-ink,#fff)}
 .side-inst:hover,.side-inst:focus-visible{border-color:var(--accent)}
 @media (min-width:761px){.side-inst{display:none}}
+
+/* independent tool sites, help. and guides. (owner 8 Dec 2026): no software side menu; the footer stays, no status bar */
+html.no-side{--sw:0px;--sbh:0px}
+html.no-side main#main{margin-inline-start:0}
+@media (min-width:861px){html.no-side .ft{display:block}html.no-side .sbar{display:none}html.no-side body{padding-bottom:0}html.no-side .hd nav>a{display:inline-flex}}
