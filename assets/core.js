@@ -2022,7 +2022,7 @@
     if (sp) main.insertBefore(end, sp); else main.appendChild(end);
     places.push(end);
     /* an ad blocker: a bait box with the names blocker lists hide */
-    var bait = document.createElement('div'); bait.className = 'adsbox ad-banner ad-label textads'; bait.style.cssText = 'position:absolute;left:-10px;top:0;width:1px;height:1px';
+    var bait = document.createElement('div'); bait.className = 'adsbox ad-banner ad-label textads'; bait.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';   /* fixed, inside the screen: a box outside it scrolls RTL pages sideways */
     bait.innerHTML = '&nbsp;'; document.body.appendChild(bait);
     var blocked = null, promos = null, loaded = null;
     function isBlocked() { if (blocked === null) { blocked = !bait.offsetHeight || getComputedStyle(bait).display === 'none'; bait.remove(); } return blocked; }
