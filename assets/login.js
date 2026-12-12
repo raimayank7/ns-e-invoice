@@ -27,26 +27,38 @@
   function show(msg) {
     if (box) { var m = box.querySelector('[data-lmsg]'); if (m && msg) m.textContent = msg; return; }
     var users = (ST && ST.users) || [];
-    box = document.createElement('dialog'); box.className = 'b2-dlg ns-login'; box.setAttribute('aria-labelledby', 'nsl-h');
-    box.innerHTML = '<form method="dialog" data-lf><h2 id="nsl-h">' + esc(T('title')) + '</h2>' +
-      '<p class="soft" data-lmsg>' + esc(msg || T('intro')) + '</p>' +
-      '<label>' + esc(T('user')) + ' <select name="u" required>' + users.map(function (u) { return '<option>' + esc(u.name) + '</option>'; }).join('') + '</select></label>' +
-      '<label>' + esc(T('pw')) + ' <input name="p" type="password" autocomplete="current-password" required minlength="1"></label>' +
-      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" type="submit">' + esc(T('go')) + '</button>' +
-      '<button class="btn" type="button" data-lrec>' + esc(T('forgot')) + '</button></div>' +
-      '<div data-lrecbox hidden style="margin-top:12px"><p class="soft">' + esc(T('rcp')) + '</p>' +
-      '<label>' + esc(T('rc')) + ' <input name="rc" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" dir="ltr"></label>' +
-      '<label>' + esc(T('newpw')) + ' <input name="np" type="password" autocomplete="new-password" minlength="6"></label>' +
-      '<button class="btn" type="button" data-lrecgo>' + esc(T('userc')) + '</button></div></form>';
+    box = document.createElement('dialog'); box.className = 'ns-login'; box.setAttribute('aria-labelledby', 'nsl-h');
+    var logo = document.querySelector('header .brand'), ini = function (n) { return esc(String(n || '?').trim().charAt(0).toUpperCase()); };
+    var last = ''; try { last = localStorage.getItem('nsbiz-lastuser') || ''; } catch (e) {}
+    var pick = users.some(function (u) { return u.name === last; }) ? last : (users[0] && users[0].name) || '';
+    box.innerHTML = '<form method="dialog" data-lf class="nsl-card">' +
+      '<div class="nsl-logo brand">' + (logo ? logo.innerHTML : '<b>NSBiz</b>') + '</div>' +
+      '<h2 id="nsl-h">' + esc(T('welcome')) + '</h2>' +
+      '<p class="nsl-msg" data-lmsg role="status">' + esc(msg || T('pick')) + '</p>' +
+      '<input type="hidden" name="u" value="' + esc(pick) + '">' +
+      '<div class="nsl-users" role="radiogroup" aria-label="' + esc(T('user')) + '">' + users.map(function (u) {
+        return '<button type="button" class="nsl-u" role="radio" aria-checked="' + (u.name === pick) + '" data-u="' + esc(u.name) + '"><i aria-hidden="true">' + ini(u.name) + '</i><span>' + esc(u.name) + (u.role ? '<small>' + esc(u.role) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
+      '<label class="nsl-l">' + esc(T('pw')) + '<span class="nsl-pw"><input name="p" type="password" autocomplete="current-password" required minlength="1"><button type="button" class="nsl-eye" data-leye>' + esc(T('show')) + '</button></span></label>' +
+      '<button class="nsl-go" type="submit">' + esc(T('go')) + '</button>' +
+      '<div class="nsl-links"><button type="button" class="nsl-link" data-lrec>' + esc(T('forgot')) + '</button></div>' +
+      '<div class="nsl-rec" data-lrecbox hidden><p>' + esc(T('rcp')) + '</p>' +
+      '<label class="nsl-l">' + esc(T('rc')) + '<input name="rc" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" dir="ltr"></label>' +
+      '<label class="nsl-l">' + esc(T('newpw')) + '<input name="np" type="password" autocomplete="new-password" minlength="6"></label>' +
+      '<button class="nsl-go nsl-go2" type="button" data-lrecgo>' + esc(T('userc')) + '</button></div>' +
+      '<p class="nsl-note">' + esc(T('lockn', { n: IDLE })) + '</p></form>' +
+      '<p class="nsl-foot">Designed &amp; Developed by: Nivesh Sahayak</p>';
     document.body.appendChild(box);
     box.addEventListener('cancel', function (e) { e.preventDefault(); });   /* no way around the box */
     var f = box.querySelector('[data-lf]'), say = function (t) { box.querySelector('[data-lmsg]').textContent = t; };
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       say(T('checking'));
-      NSStore.auth('login', { name: f.u.value, pw: f.p.value }).then(function () { location.reload(); }, function (er) { f.p.value = ''; f.p.focus(); say(word(er) || T('e_wrong')); });
+      NSStore.auth('login', { name: f.u.value, pw: f.p.value }).then(function () { try { localStorage.setItem('nsbiz-lastuser', f.u.value); } catch (e) {} location.reload(); }, function (er) { f.p.value = ''; f.p.focus(); say(word(er) || T('e_wrong')); });
     });
-    box.querySelector('[data-lrec]').addEventListener('click', function () { box.querySelector('[data-lrecbox]').hidden = false; });
+    box.querySelectorAll('.nsl-u').forEach(function (b) { b.addEventListener('click', function () {
+      f.u.value = b.getAttribute('data-u'); box.querySelectorAll('.nsl-u').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); f.p.focus(); }); });
+    box.querySelector('[data-leye]').addEventListener('click', function () { var sh = f.p.type === 'password'; f.p.type = sh ? 'text' : 'password'; this.textContent = T(sh ? 'hide' : 'show'); f.p.focus(); });
+    box.querySelector('[data-lrec]').addEventListener('click', function () { var r = box.querySelector('[data-lrecbox]'); r.hidden = !r.hidden; if (!r.hidden) f.rc.focus(); });
     box.querySelector('[data-lrecgo]').addEventListener('click', function () {
       say(T('checkrc'));
       NSStore.auth('recover', { name: f.u.value, code: f.rc.value, pw: f.np.value }).then(function () { location.reload(); }, function (er) { say(word(er)); });

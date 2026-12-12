@@ -2848,6 +2848,11 @@
     "dnv.scanh": "Scan the item's barcode with the camera",
     /* Release B: the login box (login.js) and My data › Users and logins (hubusers.js) */
     "lgn.title": "Log in to NSBiz",
+    "lgn.welcome": "Welcome back",
+    "lgn.pick": "Choose who you are and type your password.",
+    "lgn.show": "Show",
+    "lgn.hide": "Hide",
+    "lgn.lockn": "Locks itself after {n} minutes without use. Your data stays on this device.",
     "lgn.intro": "This business data is protected. Choose your name and type your password.",
     "lgn.user": "User",
     "lgn.pw": "Password",

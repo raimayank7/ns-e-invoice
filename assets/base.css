@@ -897,3 +897,36 @@ html:has(.tool-title) .tool-about{font-size:14px}
   /* a row of buttons is one height even when one label wraps onto two lines */
   html:not([data-pack=contrast]) main :is(.row,.btns,.actions):has(>.btn){align-items:stretch}
 }
+
+/* Login screen (owner 12 Dec 2026: "worst login screen"): a centred card, never a full-width entry screen */
+dialog.ns-login{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px 16px;border:0;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:auto;color:var(--ink);
+  background:radial-gradient(900px 500px at 15% 10%,color-mix(in srgb,var(--brand,#14b8a6) 16%,transparent),transparent 60%),radial-gradient(800px 500px at 90% 90%,color-mix(in srgb,var(--accent,#e3a72f) 12%,transparent),transparent 60%),var(--bg)}
+dialog.ns-login:not([open]){display:none}
+dialog.ns-login::backdrop{background:var(--bg)}
+.nsl-card{width:420px;max-width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 28px 20px;box-shadow:0 30px 80px rgba(0,0,0,.35);margin:0}
+.nsl-logo{display:flex;align-items:center;gap:6px;height:56px;margin-bottom:14px;pointer-events:none}
+.nsl-logo img{height:52px;width:auto}.nsl-logo small{display:none}.nsl-logo b.nsb{font-size:34px}
+#nsl-h{font-size:20px;margin:0 0 4px;font-weight:800}
+.nsl-msg{margin:0 0 16px;color:var(--soft);font-size:14px}
+.nsl-users{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.nsl-u{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.nsl-u i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--line) 80%,transparent);color:var(--ink)}
+.nsl-u span{font-weight:600;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.nsl-u small{display:block;font-size:12px;font-weight:500;color:var(--soft)}
+.nsl-u[aria-checked=true]{border-color:var(--accent,#e3a72f);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#e3a72f) 22%,transparent)}
+.nsl-u[aria-checked=true] i{background:var(--accent,#e3a72f);color:var(--accent-ink,#1b1300)}
+.nsl-l{display:block;font-size:13px;font-weight:600;margin:0 0 12px}
+.nsl-l>input,.nsl-pw input{display:block;width:100%;box-sizing:border-box;height:46px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px}
+.nsl-pw{position:relative;display:block}.nsl-pw input{padding-right:72px}
+.nsl-l input:focus{outline:none;border-color:var(--accent,#e3a72f);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#e3a72f) 22%,transparent)}
+.nsl-eye{position:absolute;right:6px;top:6px;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--brand,#0e746a);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.nsl-go{display:block;width:100%;height:46px;margin-top:4px;border:0;border-radius:10px;background:var(--accent,#e3a72f);color:var(--accent-ink,#1b1300);font-family:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.nsl-go:hover{filter:brightness(1.05)}.nsl-go2{margin-top:2px}
+.nsl-links{display:flex;justify-content:space-between;margin-top:10px}
+.nsl-link{border:0;background:none;padding:8px 0;min-height:36px;color:var(--brand,#0e746a);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+html[data-theme=dark] .nsl-link,html[data-theme=dark] .nsl-eye{color:#5ec7b6}
+.nsl-rec{margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}.nsl-rec p{font-size:13px;color:var(--soft);margin:0 0 10px}
+.nsl-note{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+.nsl-foot{margin:0;font-size:12px;color:var(--soft)}
+@media (max-width:480px){.nsl-card{padding:22px 18px 16px;border-radius:14px}.nsl-users{grid-template-columns:1fr}}
