@@ -76,7 +76,7 @@
   };
   RP.credit = function (e, o) {
     var im = typeof e.image === 'function' ? RP.creditImage() : null;
-    if (!im) { e.align('center').line('NSBiz by Nivesh Sahayak').align('left'); return e; }
+    if (!im) { e.align('center').line('Made with NSBiz').align('left'); return e; }
     e.align('center'); e.image(im.img, im.w, im.h, 'threshold', 128); e.align('left'); return e;
   };
   RP.finish = function (e, o) {   /* paper out past the cutter, cut, then the cash drawer */

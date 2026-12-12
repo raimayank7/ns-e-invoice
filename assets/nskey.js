@@ -99,7 +99,7 @@
   }
 
   function load() {
-    return Promise.all([id(), NSStore.meta('nskey')]).then(function (x) {
+    return store().then(function () { return Promise.all([id(), NSStore.meta('nskey')]); }).then(function (x) {
       var k = x[1] && x[1].key; if (!k) { apply(null); return { id: x[0] }; }
       return check(k, x[0]).then(function (r) { apply(r.ok ? r.p : null); return { id: x[0], key: k, res: r }; });
     });

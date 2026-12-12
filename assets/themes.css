@@ -329,6 +329,10 @@ html[data-pack=contrast].side-mini .side a{min-height:44px}
 html[data-pack]{--sw:0px}
 html[data-pack=rose] dialog.vs,html[data-pack=ocean] dialog.vs{inset:0!important;border-radius:0!important;box-shadow:none!important}
 }
+/* sites without a side menu (every tool site except the App and My data): no theme may keep room for one (owner 11 Dec 2026:
+   the Ocean theme left a 250px empty strip on the left of letterhead., the Rose theme pushed pages against the edge) */
+html.no-side[data-pack]{--sw:0px!important}
+html.no-side[data-pack] main#main{margin-inline:0!important}
 }
 /* the picker (My data > Settings, the quick switcher): uses the page's own variables, so it follows the pack it shows */
 .th-panel{display:grid;gap:6px}

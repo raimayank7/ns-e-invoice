@@ -248,13 +248,15 @@
     });
     $('[data-forgot]', o).addEventListener('click', function () { $('.lk-forgot', o).hidden = false; });
     $('[data-erase]', o).addEventListener('click', function () {
-      if (!NS.okSync(tt('erase_c1'))) return;
-      if (prompt(NS.t('my.wipe.c2')) !== 'DELETE') return;
+      /* the software's own box with DELETE typed into it (owner 11 Dec 2026: no browser prompt) */
+      var sure = NS.ask ? NS.ask(tt('erase_c1'), { danger: 1, type: 'DELETE', typeLabel: NS.t('my.wipe.c2') })
+        : Promise.resolve(window.confirm(tt('erase_c1')) && prompt(NS.t('my.wipe.c2')) === 'DELETE');
+      sure.then(function (yes) { if (!yes) return;
       NSStore.importAll({}, true, { wipe: true }).then(function () {   /* the edit history stays (A-1) */
         ls(HINT, null); ss(SKEY, String(Date.now()));
         $('[data-erase]', o).hidden = true; $('[data-rest]', o).hidden = false;
         msg.textContent = tt('erased');
-      });
+      }); });
     });
     $('[data-rest] input', o).addEventListener('change', function (e) {
       var file = e.target.files[0]; if (!file) return;

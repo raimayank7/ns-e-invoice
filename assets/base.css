@@ -827,8 +827,8 @@ html.lic-u :is(a[href="/support/"],a[href$="niveshsahayak.in/support/"],a[href*=
 .rcat-h h2{margin:0;font-size:1.35rem;flex:1}
 .rcat-h .ri-n{font-size:.85rem}
 .rcat-c{font:600 .76rem/1 var(--mono);color:var(--soft)}
-.dm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px;align-items:start}
-.dm{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;transition:border-color .15s}
+.dm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px;align-items:stretch}
+.dm{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;transition:border-color .15s}
 .dm:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 .dm-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface2)}
 .dm-h h3{margin:0;flex:1;font-size:1rem;line-height:1.25}
@@ -837,15 +837,63 @@ html.lic-u :is(a[href="/support/"],a[href$="niveshsahayak.in/support/"],a[href*=
 :where(.dm-ic){--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E%3C/svg%3E")}
 .dm-ic{width:30px;height:30px;flex:none;border-radius:8px;background:color-mix(in srgb,var(--accent) 16%,transparent);position:relative}
 .dm-ic::before{content:"";position:absolute;inset:6px;background:var(--accent);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-.dm-n{font:700 .74rem/1 var(--mono);color:var(--soft);padding:4px 7px;border:1px solid var(--line);border-radius:6px}
+.dm-n{font:600 .78rem/1 var(--font);color:var(--soft);padding:4px 7px;border:1px solid var(--line);border-radius:6px}
 .prose .dm-list,.dm-list{list-style:none;margin:0;padding:6px 0}
 .dm-list li{margin:0;padding:0}
 .dm-list li::before,.dm-list li::marker{content:none}
 .dm-list a{display:flex;align-items:baseline;gap:8px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.92rem;line-height:1.35}
 .dm-list a::before{content:"›";font:700 .9rem/1 var(--mono);color:var(--accent);flex:none}
 .dm-list a:hover{background:var(--surface2);color:var(--accent)}
-.dm-more summary{cursor:pointer;padding:4px 14px 10px;font:600 .78rem/1.2 var(--mono);color:var(--accent);list-style:none}
+.dm-more summary{cursor:pointer;padding:4px 14px 10px;font:600 .85rem/1.2 var(--font);color:var(--accent);list-style:none}
 .dm-more summary::-webkit-details-marker{display:none}
 .dm-more[open] summary{display:none}
-.dm-open{display:block;padding:9px 14px;border-top:1px dashed var(--line);font:600 .76rem/1.2 var(--mono);color:var(--soft);text-decoration:none;letter-spacing:.02em}
+.dm-open{display:block;margin-top:auto;padding:10px 14px;border-top:1px solid var(--line);font:600 .85rem/1.2 var(--font);color:var(--accent);text-decoration:none}
+.dm-open:hover{background:var(--surface2)}
 .dm-open:hover{color:var(--accent)}
+/* NSBudget's help pages on help.niveshsahayak.in (pull_external.py, 11 Dec 2026): screenshots as small phone frames, and the topic before and after */
+.prose figure.shot,.prose figure.nsb-shot{margin:12px 0 16px;max-width:250px}
+.prose figure.shot img,.prose figure.nsb-shot img{display:block;width:100%;height:auto;border-radius:22px;border:6px solid #14201d;box-shadow:0 8px 24px rgb(0 0 0/.14);background:#fff}
+.prose .nsb-pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 8px}.prose .nsb-pager .next{margin-left:auto}
+/* Footer: only Nivesh Sahayak's own pages (owner 11 Dec 2026: every tool's home page already lists all the tools) */
+.ft .ft-legal{display:flex;flex-wrap:wrap;gap:2px 22px}
+.ft .ft-legal a{display:inline-flex;align-items:center;min-height:40px;color:var(--soft);text-decoration:none}
+.ft .ft-legal a:hover,.ft .ft-legal a:focus-visible{color:var(--ink);text-decoration:underline}
+/* Tool first (owner 11 Dec 2026: NSBiz is software, not a website): on a tool's home page the heading is a slim title bar and
+   the introduction sits below the tool (build.py tool_first) */
+.hero.tool-title{padding-top:14px;padding-bottom:6px}
+.hero.tool-title h1{font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01em}
+.tool-about{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.tool-about p{margin:0 0 8px;color:var(--soft);max-width:75ch;font-size:.95rem}
+/* (paper sheets in a preview keep their own table look: the shaded heading had hidden their dark heading row, 12 Dec 2026) */
+/* Software window look (owner 11 Dec 2026: NSBiz is accounting software, not a website), step 2. Only on tool screens (the
+   pages step 1 gives a .tool-title) and only on computers with a mouse; phones keep their 44 px touch sizes. Desktop
+   accounting programs use 13-14 px text, 32-36 px controls, square-ish panels with a title strip and no floating shadows. */
+@media (min-width:900px) and (pointer:fine){
+html:has(.tool-title) main{font-size:14px}
+html:has(.tool-title) .hero.tool-title{padding-top:10px;padding-bottom:4px}
+html:has(.tool-title) .hero.tool-title h1{font-size:1.15rem}
+html:has(.tool-title) :is(.card,.gt-card,fieldset){border-radius:6px;box-shadow:none;padding:10px 12px;margin:0 0 10px;background:var(--surface);border:1px solid var(--line)}
+html:has(.tool-title) :is(.card,.gt-card)>:is(h2,h3):first-child{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin:-10px -12px 10px;padding:7px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--line) 22%,transparent);border-radius:6px 6px 0 0;width:auto}
+html:has(.tool-title) :is(fieldset,.card,.gt-card)>legend{margin:0;padding:0 6px;border:0;border-radius:0;background:none;width:auto;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
+html:has(.tool-title) main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:14px;min-height:34px;padding:6px 9px;border-radius:5px}
+html:has(.tool-title) main textarea{min-height:60px}
+html:has(.tool-title) main label{font-size:13px}
+html:has(.tool-title) main .btn{font-size:14px;min-height:34px;padding:6px 12px;border-radius:6px}
+html:has(.tool-title) main .btn.sm{min-height:28px;padding:3px 9px;font-size:13px}
+html:has(.tool-title) .tool-top{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:0 0 10px;gap:6px}
+html:has(.tool-title) :is(.tabs,.seg){gap:2px}
+html:has(.tool-title) main table:not(:is(.sh,#sheet,.pv-sheet,.stsheet) table){font-size:13.5px}
+html:has(.tool-title) main :is(th,td):not(:is(.sh,#sheet,.pv-sheet,.stsheet) *){padding:6px 9px}
+html:has(.tool-title) main th:not(:is(.sh,#sheet,.pv-sheet,.stsheet) *){font-weight:600;background:color-mix(in srgb,var(--line) 25%,transparent)}
+html:has(.tool-title) .tool-about{font-size:14px}
+}
+
+/* Last small text found by the full check of all 74 tools (12 Dec 2026): nothing on a tool screen under 12 px, on computers and phones.
+   Document previews drawn at their printed size (cheque, declaration, letterhead, price list, drafts) keep their own sizes. */
+@media screen{
+  html:not([data-pack=contrast]) :is(.mbar .mb-t span,.dpick .dp span,.f small.hint,.g3-mh,.fz-gn,.fz-gt small,.b1-wiz p.soft,.gc-d small,.bk-steps p.hint,.lh-designs .lh-dn,#my-app .hub-main .card>p.soft,#my-app .hub-main h3 small.soft){font-size:12px}
+  html:not([data-pack=contrast]) main td>button.link{font-size:13px}
+  html:not([data-pack=contrast]) :is(.gc-x small,.gc-x a,.prl-safe){font-size:13px}
+  /* a row of buttons is one height even when one label wraps onto two lines */
+  html:not([data-pack=contrast]) main :is(.row,.btns,.actions):has(>.btn){align-items:stretch}
+}

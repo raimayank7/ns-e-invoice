@@ -23,25 +23,35 @@
   /* screen lists that stay inside the page (my., the stock site...) get the same icons */
   function secIcons() { $$('.hub-nav a[data-sec]:not([data-ic])').forEach(function (a) { var k = SECIC[a.getAttribute('data-sec')]; if (k) a.setAttribute('data-ic', k); }); }
 
-  /* ---------- in-app confirm box: NS.ask(message, {ok, no, danger}) -> Promise<boolean> ---------- */
+  /* ---------- in-app confirm box: NS.ask(message, {ok, no, danger, type}) -> Promise<boolean>
+     type: a word the person must type before OK works, such as DELETE (owner 11 Dec 2026: no browser prompt boxes) ---------- */
   var askDlg;
   NS.ask = function (msg, o) {
     o = o || {};
     if (!askDlg) {
       askDlg = NS.el('dialog', { id: 'desk-ask', class: 'desk-ask', 'aria-labelledby': 'desk-ask-m' });
-      askDlg.innerHTML = '<p id="desk-ask-m"></p><div class="btns"><button type="button" class="btn primary" data-ok></button><button type="button" class="btn" data-no></button></div>';
+      askDlg.innerHTML = '<p id="desk-ask-m"></p><label class="desk-ask-type" hidden><span></span><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+        '<div class="btns"><button type="button" class="btn primary" data-ok></button><button type="button" class="btn" data-no></button></div>';
       document.body.appendChild(askDlg);
     }
     $('#desk-ask-m', askDlg).textContent = msg;
     var ok = $('[data-ok]', askDlg), no = $('[data-no]', askDlg);
     ok.textContent = o.ok || T('ok'); no.textContent = o.no || T('cancel');
     ok.classList.toggle('danger', !!o.danger); ok.toggleAttribute('data-noic', !!o.danger); var oi = ok.querySelector('svg'); if (oi && o.danger) oi.remove();
+    var tl = $('.desk-ask-type', askDlg), ti = $('input', tl);
+    tl.hidden = !o.type; ti.value = ''; ok.disabled = !!o.type; ti.oninput = null; ti.onkeydown = null;
+    if (o.type) {
+      $('span', tl).textContent = o.typeLabel || 'Type ' + o.type + ' to confirm.';
+      var match = function () { return ti.value.trim().toUpperCase() === String(o.type).toUpperCase(); };
+      ti.oninput = function () { ok.disabled = !match(); };
+      ti.onkeydown = function (e) { if (e.key === 'Enter' && match()) { e.preventDefault(); ok.click(); } };
+    }
     return new Promise(function (res) {
       var done = false;
       function fin(v) { if (done) return; done = true; ok.onclick = no.onclick = null; askDlg.onclose = null; if (askDlg.open) askDlg.close(); res(v); }
       ok.onclick = function () { fin(true); }; no.onclick = function () { fin(false); };
       askDlg.onclose = function () { fin(false); };
-      askDlg.showModal(); (o.danger ? no : ok).focus();
+      askDlg.showModal(); (o.type ? ti : o.danger ? no : ok).focus();
     });
   };
 

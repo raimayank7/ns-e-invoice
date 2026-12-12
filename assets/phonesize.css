@@ -61,3 +61,16 @@
   /* captions written as .75-.78rem would fall under 11 px at the 14 px base: they stay at least 12 px (and grow with a bigger text size) */
   :where(html:not([data-pack=contrast])) :is(small,.pill,.lc,.gc-b,.pr-fine,.vt-day,.jg-h,.st-ft){font-size:max(12px,.86rem)}
 }
+
+/* No text under 12 px on phones (full check of all 74 tools, 12 Dec 2026): field labels were 0.85 of 14 px (11.9 px) and the guide
+   tiles under a tool 0.72 (10 px). These rules outweigh the makers' own label sizes on phones only; computers are not touched. */
+@media not ((min-width:900px) and (pointer:fine)){
+  html:not([data-pack=contrast]) main :is(.f label,.f .lbl,.dc-row label,.b2-row label,.gf-dlg .f label,.cq-grid label,.cq-opts label,label){font-size:14px}
+  html:not([data-pack=contrast]) main .cards.ps-tiles>a>b{font-size:13px;line-height:1.2}
+  html:not([data-pack=contrast]) main :is(th,.hp-q,.series-link,.it-head span,.dp span,.off-note,.bk-priv){font-size:max(13px,1em)}
+}
+@media not ((min-width:900px) and (pointer:fine)){
+  html:not([data-pack=contrast]) main :is(.cards a span,.cards a small,.cards a p,.link,button.link,a.link){font-size:13px}
+}
+/* the official-form note (GSTR-1, 3B, CMP-08 screens) was 11 px; on screen it is 12 px, printouts keep their size */
+@media screen{html:not([data-pack=contrast]) .off-note{font-size:12px}}
