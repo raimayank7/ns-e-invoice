@@ -3298,7 +3298,7 @@
     'prb.seen': 'Seen {n} times, first {a}, last {b}', 'prb.fixed': 'Fixed in the {d} update', 'prb.quiet': 'Not seen since the update', 'prb.back': 'Came back after the fix', 'prb.open': 'Open',
     'prb.ask': 'Clear the list of problems on this device?', 'prb.cleared': 'The list is empty now', 'prb.local': 'The data home could not be reached, so this list is from this browser only.',
     /* software round 2 (12 Dec 2026): the About page of each tool, the footer strip, the Help panel's steps */
-    'ab.link': 'About this tool', 'ab.page': 'About {t}', 'ab.back': 'Back to {t}', 'f.report': 'Report a problem', 'f.free': 'Free forever',
+    'ab.link': 'About this tool', 'ab.page': 'About {t}', 'ab.back': 'Back to {t}', 'ab.toc': 'On this page', 'ab.open': 'Open {t}', 'ab.free': 'Free, no login. Your data stays on this device.', 'ab.rel': 'Related guides', 'ab.need': 'Need help?', 'f.report': 'Report a problem', 'f.free': 'Free forever',
     'hp.steps': 'Steps for this screen', 'hp.show': 'Show me', 'hp.morehelp': 'More help',
     'f.support': 'Support us', 'free.forever': 'Free forever: every Nivesh Sahayak tool is free to use, and always will be.', 'h.design2': 'All three designs are free to use.',
     /* number series per document: My data › Settings cards and "Change number series" in each maker */
