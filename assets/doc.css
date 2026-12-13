@@ -624,3 +624,26 @@ dialog.or-pick .or-late{color:var(--bad,#b42318)}
 .sh.d-minimal .sh-from .logo{max-height:62px;max-width:180px}
 :is(.sh.d-letter,.sh.d-typewriter) .sh-from .logo{max-width:260px;max-height:70px}
 .sh.d-compact .sh-from .logo{max-width:170px;max-height:64px}
+
+/* software round 2, B (owner 12 Dec 2026): on a computer, the maker's buttons are a compact toolbar at the TOP of the tool, under the title
+   bar, sticky under the site header while the page scrolls, like a desktop program's toolbar. Independent sites only (html.sw2), never
+   inside the App's frame (html.embed); phones keep the bottom bar (part D). */
+@media (min-width:961px){
+html.sw2:not(.embed) #tool{display:flex;flex-direction:column}
+html.sw2:not(.embed) #tool>.actions{order:-1;position:sticky;top:var(--hd-h,64px);bottom:auto;left:auto;right:auto;inset-inline:auto;z-index:16;margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:none}
+html.sw2:not(.embed) #tool>.actions .btn{flex:none;min-width:0;min-height:32px;height:auto;padding:5px 14px;font-size:13.5px;line-height:1.2;border-radius:5px}
+html.sw2:not(.embed) #tool>.actions .btn>svg.bi{width:16px;height:16px}
+html.sw2:not(.embed) #tool>.actions::after{font-size:12px}
+html.sw2:not(.embed):has(#tool .actions) body{padding-bottom:0}
+html.sw2:not(.embed) #tool .pv-col{top:calc(var(--hd-h,64px) + var(--tb-h,46px) + 10px);max-height:calc(100vh - var(--hd-h,64px) - var(--tb-h,46px) - 24px)}
+}
+/* software round 2, D: on phones and touch screens each button of the maker's bottom bar is a real outlined button, an icon above its
+   name, all the same width; Save keeps the theme's own primary colours. Independent sites only. */
+@media (max-width:899px),(pointer:coarse) and (max-width:960px){
+html.sw2:not(.embed) #tool>.actions.nbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+html.sw2:not(.embed) #tool>.actions.nbar>.btn{flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:54px;padding:4px 2px;border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.15;white-space:normal;text-align:center}
+html.sw2:not(.embed) #tool>.actions.nbar>.btn:not(.primary){background:var(--bg);color:var(--ink);border-color:var(--line)}
+html.sw2:not(.embed) #tool>.actions.nbar>.btn>svg.bi{width:20px;height:20px;margin:0;flex:none}
+html.sw2:not(.embed) #tool>.actions.nbar>.btn.nb-x,html.sw2:not(.embed) #tool>.actions.nbar>.btn[hidden]{display:none}
+html.sw2:not(.embed):has(#tool .actions) body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}

@@ -3290,6 +3290,16 @@
     'ct.send': 'Send', 'ct.sending': 'Sending…', 'ct.ok': 'Thank you! Your message has reached us.', 'ct.fail': 'It could not be sent. Please try again, or use the other contact form.',
     'ct.other': 'Open the other contact form', 'ct.short': 'Please write a few more words.', 'ct.wait': 'Please wait a minute before sending again.',
     /* free forever promise and the Support us link (footer, status bar, sponsor.niveshsahayak.in) */
+    /* Problems on this device (problems.js, My data › Settings card hubprob.js; 12 Dec 2026). English screens. */
+    'prb.title': 'Problems on this device', 'prb.intro': 'Errors NSBiz met on this device, kept only here. No bills, names or amounts are kept. The list leaves this device only when you tap Send.',
+    'prb.none': 'No problems found on this device.', 'prb.send': 'Send to us', 'prb.later': 'Not now', 'prb.copy': 'Copy', 'prb.clear': 'Clear the list', 'prb.tell': 'Tell me when something goes wrong',
+    'prb.nudge': 'NSBiz hit a problem. Send it to us?', 'prb.sendh': 'Send the problem list to Nivesh Sahayak', 'prb.sendp': 'This is everything that will be sent. Check it, then choose how to send it.',
+    'prb.wa': 'Send on WhatsApp', 'prb.mail': 'Send by email', 'prb.form': 'Use the Report it form', 'prb.copied': 'Problem list copied', 'prb.copyno': 'Could not copy: select the text and copy it',
+    'prb.seen': 'Seen {n} times, first {a}, last {b}', 'prb.fixed': 'Fixed in the {d} update', 'prb.quiet': 'Not seen since the update', 'prb.back': 'Came back after the fix', 'prb.open': 'Open',
+    'prb.ask': 'Clear the list of problems on this device?', 'prb.cleared': 'The list is empty now', 'prb.local': 'The data home could not be reached, so this list is from this browser only.',
+    /* software round 2 (12 Dec 2026): the About page of each tool, the footer strip, the Help panel's steps */
+    'ab.link': 'About this tool', 'ab.page': 'About {t}', 'ab.back': 'Back to {t}', 'f.report': 'Report a problem', 'f.free': 'Free forever',
+    'hp.steps': 'Steps for this screen', 'hp.show': 'Show me', 'hp.morehelp': 'More help',
     'f.support': 'Support us', 'free.forever': 'Free forever: every Nivesh Sahayak tool is free to use, and always will be.', 'h.design2': 'All three designs are free to use.',
     /* number series per document: My data › Settings cards and "Change number series" in each maker */
     'hub.g.inv': 'Invoice (Billing)', 'hub.g.docs': 'Number series of each document', 'hub.openmk': 'Open the maker', 'hub.pfx': 'Prefix', 'hub.nextno': 'Next number:',

@@ -11502,5 +11502,17 @@ NS.addLang("pa", {
  "ex.how": "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ",
  "ex.rel": "ਇਸ ਨਾਲ ਕੰਮ ਆਉਣ ਵਾਲੇ ਮੁਫ਼ਤ ਟੂਲ"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('pa', {
+ "ab.link": "ਇਸ ਟੂਲ ਬਾਰੇ",
+ "ab.page": "{t} ਬਾਰੇ",
+ "ab.back": "{t} ’ਤੇ ਵਾਪਸ ਜਾਓ",
+ "f.report": "ਸਮੱਸਿਆ ਦੱਸੋ",
+ "f.free": "ਹਮੇਸ਼ਾ ਮੁਫ਼ਤ",
+ "hp.steps": "ਇਸ ਸਕ੍ਰੀਨ ਦੇ ਸਟੈੱਪ",
+ "hp.show": "ਮੈਨੂੰ ਦਿਖਾਓ",
+ "hp.morehelp": "ਹੋਰ ਮਦਦ"
+});
 /* Login screen (12 Dec 2026) */
 NS.addLang("pa", {"lgn.welcome": "ਫਿਰ ਤੋਂ ਜੀ ਆਇਆਂ ਨੂੰ", "lgn.pick": "ਆਪਣਾ ਨਾਮ ਚੁਣੋ ਅਤੇ ਪਾਸਵਰਡ ਲਿਖੋ।", "lgn.show": "ਦਿਖਾਓ", "lgn.hide": "ਲੁਕਾਓ", "lgn.lockn": "{n} ਮਿੰਟ ਵਰਤੋਂ ਨਾ ਹੋਣ ’ਤੇ ਆਪਣੇ-ਆਪ ਲਾਕ ਹੋ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਡਾ ਡੇਟਾ ਇਸੇ ਡਿਵਾਈਸ ’ਤੇ ਰਹਿੰਦਾ ਹੈ।"});

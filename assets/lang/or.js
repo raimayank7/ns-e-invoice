@@ -12284,3 +12284,15 @@ NS.addLang('or', {
  "g2.sg.fixed": "ଆପଣଙ୍କ ବିଲ୍ ନମ୍ବର {a} ଏବେ {b}, GSTR-2B ରେ ଥିବା ପରି।",
  "g2.sg.undone": "ଫେରାଇ ନିଆଗଲା।"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('or', {
+ "ab.link": "ଏହି ଟୁଲ ବିଷୟରେ",
+ "ab.page": "{t} ବିଷୟରେ",
+ "ab.back": "{t} କୁ ଫେରନ୍ତୁ",
+ "f.report": "ସମସ୍ୟା ଜଣାନ୍ତୁ",
+ "f.free": "ସବୁଦିନ ମାଗଣା",
+ "hp.steps": "ଏହି ସ୍କ୍ରିନର ଷ୍ଟେପ",
+ "hp.show": "ମୋତେ ଦେଖାନ୍ତୁ",
+ "hp.morehelp": "ଅଧିକ ସାହାଯ୍ୟ"
+});

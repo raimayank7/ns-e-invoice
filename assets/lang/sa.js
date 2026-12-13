@@ -12415,3 +12415,15 @@ NS.addLang('sa', {
  "g2.sg.fixed": "भवतः बिल्-नंबर् {a} इदानीं {b}, यथा GSTR-2B-मध्ये।",
  "g2.sg.undone": "प्रत्याहृतम्।"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('sa', {
+ "ab.link": "अस्य उपकरणस्य विषये",
+ "ab.page": "{t} विषये",
+ "ab.back": "{t} प्रति प्रत्यागच्छतु",
+ "f.report": "समस्यां सूचयतु",
+ "f.free": "सर्वदा निःशुल्कम्",
+ "hp.steps": "अस्य पटलस्य सोपानानि",
+ "hp.show": "मां दर्शयतु",
+ "hp.morehelp": "अधिकं साहाय्यम्"
+});

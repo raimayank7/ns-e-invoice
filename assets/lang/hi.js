@@ -11459,5 +11459,17 @@ NS.addLang('hi', {
  "ex.how": "यह कैसे काम करता है",
  "ex.rel": "इसके साथ काम आने वाले फ़्री टूल"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('hi', {
+ "ab.link": "इस टूल के बारे में",
+ "ab.page": "{t} के बारे में",
+ "ab.back": "{t} पर वापस जाएँ",
+ "f.report": "समस्या बताएँ",
+ "f.free": "हमेशा मुफ़्त",
+ "hp.steps": "इस स्क्रीन के स्टेप",
+ "hp.show": "मुझे दिखाएँ",
+ "hp.morehelp": "और मदद"
+});
 /* Login screen (12 Dec 2026) */
 NS.addLang("hi", {"lgn.welcome": "फिर से स्वागत है", "lgn.pick": "अपना नाम चुनें और पासवर्ड लिखें।", "lgn.show": "दिखाएँ", "lgn.hide": "छिपाएँ", "lgn.lockn": "{n} मिनट तक इस्तेमाल न होने पर अपने-आप लॉक हो जाता है। आपका डेटा इसी डिवाइस पर रहता है।"});

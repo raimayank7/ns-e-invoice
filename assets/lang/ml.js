@@ -12414,3 +12414,15 @@ NS.addLang('ml', {
  "g2.sg.fixed": "നിങ്ങളുടെ ബിൽ നമ്പർ {a} ഇപ്പോൾ {b} ആണ്, GSTR-2B യിലേതുപോലെ.",
  "g2.sg.undone": "തിരിച്ചെടുത്തു."
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('ml', {
+ "ab.link": "ഈ ടൂളിനെക്കുറിച്ച്",
+ "ab.page": "{t} കുറിച്ച്",
+ "ab.back": "{t} ലേക്ക് മടങ്ങുക",
+ "f.report": "പ്രശ്നം അറിയിക്കുക",
+ "f.free": "എന്നും സൗജന്യം",
+ "hp.steps": "ഈ സ്ക്രീനിലെ ഘട്ടങ്ങൾ",
+ "hp.show": "എനിക്ക് കാണിക്കൂ",
+ "hp.morehelp": "കൂടുതൽ സഹായം"
+});

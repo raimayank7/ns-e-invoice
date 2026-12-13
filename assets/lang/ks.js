@@ -12416,3 +12416,15 @@ NS.addLang('ks', {
  "g2.sg.fixed": "تُہنٛد بِل نمبر {a} چھُ وۄنۍ {b}، یِتھہٕ پٲٹھۍ GSTR-2B منٛز۔",
  "g2.sg.undone": "واپس نیوٚو۔"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('ks', {
+ "ab.link": "About this tool",
+ "ab.page": "About {t}",
+ "ab.back": "Back to {t}",
+ "f.report": "Report a problem",
+ "f.free": "Free forever",
+ "hp.steps": "Steps for this screen",
+ "hp.show": "Show me",
+ "hp.morehelp": "More help"
+});

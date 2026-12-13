@@ -12420,3 +12420,15 @@ NS.addLang('kn', {
  "ex.how": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
  "ex.rel": "ಇದರ ಜೊತೆ ಬಳಸುವ ಉಚಿತ ಟೂಲ್‌ಗಳು"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('kn', {
+ "ab.link": "ಈ ಟೂಲ್ ಬಗ್ಗೆ",
+ "ab.page": "{t} ಬಗ್ಗೆ",
+ "ab.back": "{t} ಗೆ ಹಿಂತಿರುಗಿ",
+ "f.report": "ಸಮಸ್ಯೆ ತಿಳಿಸಿ",
+ "f.free": "ಯಾವಾಗಲೂ ಉಚಿತ",
+ "hp.steps": "ಈ ಸ್ಕ್ರೀನ್‌ನ ಹಂತಗಳು",
+ "hp.show": "ನನಗೆ ತೋರಿಸಿ",
+ "hp.morehelp": "ಇನ್ನಷ್ಟು ಸಹಾಯ"
+});

@@ -12416,3 +12416,15 @@ NS.addLang('sd', {
  "g2.sg.fixed": "توهان جو بل نمبر {a} هاڻي {b} آهي، جيئن GSTR-2B ۾ آهي.",
  "g2.sg.undone": "واپس ورتو ويو."
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('sd', {
+ "ab.link": "هن ٽول بابت",
+ "ab.page": "{t} بابت",
+ "ab.back": "{t} ڏانهن واپس وڃو",
+ "f.report": "مسئلو ٻڌايو",
+ "f.free": "هميشه مفت",
+ "hp.steps": "هن اسڪرين جا قدم",
+ "hp.show": "مونکي ڏيکاريو",
+ "hp.morehelp": "وڌيڪ مدد"
+});

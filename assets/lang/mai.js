@@ -12417,3 +12417,15 @@ NS.addLang('mai', {
  "g2.sg.fixed": "अहाँक बिल नंबर {a} आब {b} अछि, जेना GSTR-2B मे अछि।",
  "g2.sg.undone": "वापस लेल गेल।"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('mai', {
+ "ab.link": "एहि टूलक बारेमे",
+ "ab.page": "{t}क बारेमे",
+ "ab.back": "{t} पर घुरू",
+ "f.report": "समस्या बताउ",
+ "f.free": "सदिखन मुफ्त",
+ "hp.steps": "एहि स्क्रीनक स्टेप",
+ "hp.show": "हमरा देखाउ",
+ "hp.morehelp": "आर मदति"
+});

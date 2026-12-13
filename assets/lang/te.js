@@ -12423,3 +12423,15 @@ NS.addLang('te', {
  "ex.how": "ఇది ఎలా పనిచేస్తుంది",
  "ex.rel": "దీనితో పాటు వాడే ఉచిత టూల్స్"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('te', {
+ "ab.link": "ఈ టూల్ గురించి",
+ "ab.page": "{t} గురించి",
+ "ab.back": "{t} కి తిరిగి వెళ్ళండి",
+ "f.report": "సమస్యను తెలపండి",
+ "f.free": "ఎప్పటికీ ఉచితం",
+ "hp.steps": "ఈ స్క్రీన్ స్టెప్స్",
+ "hp.show": "నాకు చూపించు",
+ "hp.morehelp": "మరింత సహాయం"
+});

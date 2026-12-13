@@ -12417,3 +12417,15 @@ NS.addLang('bho', {
  "g2.sg.fixed": "रउआ बिल नंबर {a} अब {b} बा, जइसन GSTR-2B में बा।",
  "g2.sg.undone": "वापस ले लिहल गइल।"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('bho', {
+ "ab.link": "एह टूल के बारे में",
+ "ab.page": "{t} के बारे में",
+ "ab.back": "{t} पर लवटीं",
+ "f.report": "समस्या बताईं",
+ "f.free": "हमेशा मुफ्त",
+ "hp.steps": "एह स्क्रीन के स्टेप",
+ "hp.show": "हमके देखाईं",
+ "hp.morehelp": "अउरी मदद"
+});

@@ -12417,3 +12417,15 @@ NS.addLang('as', {
  "g2.sg.fixed": "আপোনাৰ বিল নম্বৰ {a} এতিয়া {b}, GSTR-2B-ৰ দৰে।",
  "g2.sg.undone": "উভতাই লোৱা হ'ল।"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('as', {
+ "ab.link": "এই টুলৰ বিষয়ে",
+ "ab.page": "{t}ৰ বিষয়ে",
+ "ab.back": "{t}লৈ উভতি যাওক",
+ "f.report": "সমস্যা জনাওক",
+ "f.free": "সদায় বিনামূলীয়া",
+ "hp.steps": "এই স্ক্ৰীনৰ ষ্টেপ",
+ "hp.show": "মোক দেখুৱাওক",
+ "hp.morehelp": "অধিক সহায়"
+});

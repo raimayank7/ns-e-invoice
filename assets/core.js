@@ -1629,6 +1629,9 @@
     function hdH() {
       var hd = document.querySelector('header.hd'), h = hd && hd.getClientRects().length && /sticky|fixed/.test(getComputedStyle(hd).position) ? hd.offsetHeight : 0;
       document.documentElement.style.setProperty('--hd-h', h + 'px');
+      /* software round 2: the maker's toolbar at the top (computers, own site): the preview keeps clear of it */
+      var tb = document.querySelector('html.sw2:not(.embed) #tool>.actions');
+      if (tb && getComputedStyle(tb).position === 'sticky') document.documentElement.style.setProperty('--tb-h', tb.offsetHeight + 'px');
     }
     function stuck() {
       var bar = document.querySelector('.tool-top');
@@ -1645,7 +1648,7 @@
         var orig = top.querySelector('[data-do="' + k + '"]');
         if (!orig) return;
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn act-x'; b.setAttribute('data-noic', '');
+        b.type = 'button'; b.className = 'btn act-x'; b.setAttribute('data-noic', ''); b.setAttribute('data-act', k);
         var copy = function () { b.innerHTML = orig.innerHTML; };
         copy(); new MutationObserver(copy).observe(orig, { childList: true, subtree: true, characterData: true });
         b.addEventListener('click', function () { orig.click(); });

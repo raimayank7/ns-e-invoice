@@ -12417,3 +12417,15 @@ NS.addLang('ta', {
  "g2.sg.fixed": "உங்கள் பில் நம்பர் {a} இப்போது {b}, GSTR-2B-இல் உள்ளபடி.",
  "g2.sg.undone": "திரும்பப் பெறப்பட்டது."
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('ta', {
+ "ab.link": "இந்த டூல் பற்றி",
+ "ab.page": "{t} பற்றி",
+ "ab.back": "{t}-க்குத் திரும்பு",
+ "f.report": "பிரச்சனையைச் சொல்லுங்கள்",
+ "f.free": "எப்போதும் இலவசம்",
+ "hp.steps": "இந்தத் திரையின் படிகள்",
+ "hp.show": "எனக்குக் காட்டு",
+ "hp.morehelp": "மேலும் உதவி"
+});

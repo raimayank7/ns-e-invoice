@@ -12403,3 +12403,15 @@ NS.addLang('brx', {
  "g2.sg.fixed": "नोंथांनि बिल नं. {a} दा {b}, GSTR-2B आव दंनाय बादि।",
  "g2.sg.undone": "फिन लाबोनाय जादों।"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('brx', {
+ "ab.link": "About this tool",
+ "ab.page": "About {t}",
+ "ab.back": "Back to {t}",
+ "f.report": "Report a problem",
+ "f.free": "Free forever",
+ "hp.steps": "Steps for this screen",
+ "hp.show": "Show me",
+ "hp.morehelp": "More help"
+});

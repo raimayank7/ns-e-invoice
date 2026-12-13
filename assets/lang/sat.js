@@ -12460,3 +12460,15 @@ NS.addLang('sat', {
  "g2.sg.fixed": "ᱟᱢᱟᱜ ᱵᱤᱞ ᱱᱚᱢᱵᱚᱨ {a} ᱱᱤᱛᱚᱜ {b} ᱠᱟᱱᱟ, GSTR-2B ᱨᱮ ᱞᱮᱠᱟ᱾",
  "g2.sg.undone": "ᱨᱩᱣᱟᱹᱲ ᱮᱱᱟ᱾"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('sat', {
+ "ab.link": "About this tool",
+ "ab.page": "About {t}",
+ "ab.back": "Back to {t}",
+ "f.report": "Report a problem",
+ "f.free": "Free forever",
+ "hp.steps": "Steps for this screen",
+ "hp.show": "Show me",
+ "hp.morehelp": "More help"
+});

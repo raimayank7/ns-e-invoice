@@ -294,7 +294,8 @@
     var p = document.createElement('p'); p.id = 'mk-nsbiz'; p.className = 'mk-nsbiz';
     p.innerHTML = '<span>' + esc(t('mk.nsbiz', { n: COUNTS.doc })) + '</span> <a href="https://app.niveshsahayak.in/">' + esc(t('mk.open')) + '</a> <button type="button" class="mk-x" aria-label="' + esc(t('mk.hide')) + '" title="' + esc(t('mk.hide')) + '">×</button>';
     p.querySelector('.mk-x').addEventListener('click', function () { store('ns-mk-nsbiz', 'off'); p.remove(); });
-    root.parentNode.insertBefore(p, root.nextSibling);
+    /* inside the tool's own box, not at the window's left edge (software round 2); the App's copies keep their place */
+    if (document.documentElement.classList.contains('embed')) root.parentNode.insertBefore(p, root.nextSibling); else root.appendChild(p);
   }
 
   /* ---------- 7. the browser speaks another language than this page ---------- */

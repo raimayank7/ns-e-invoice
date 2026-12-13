@@ -1250,7 +1250,21 @@
       }).join('') + '</ul>';
     nbDlg.showModal();
   }
+  /* software round 2, D (owner 12 Dec 2026): on a phone the maker's bar buttons are real buttons, an icon above the name.
+     Independent sites only (html.sw2), never inside the App (html.embed). */
+  var NBACT = { 'new': 'plus', history: 'list', save: 'save', print: 'print', share: 'share' };
+  function nbIcons(ft) {
+    var H = document.documentElement;
+    if (!H.classList.contains('sw2') || H.classList.contains('embed') || !ft.matches('#tool>.actions')) return;
+    [].forEach.call(ft.children, function (b) {
+      if (!b.matches('button,a.btn') || b.querySelector('svg')) return;
+      var k = NBACT[b.getAttribute('data-act') || b.getAttribute('data-do')] || (b.hasAttribute('data-nbmore') ? 'more' : 'go');
+      var svg = NS.icSvg(k); if (!svg) return;
+      b.insertAdjacentHTML('afterbegin', svg);
+    });
+  }
   function nbFit(ft) {
+    nbIcons(ft);
     var box = ft._nbBox, on = (box ? NBV : NBM).matches, mo = ft._nbMo, more = $(':scope>[data-nbmore]', ft), busy = document.activeElement === more;
     if (mo) mo.disconnect();
     var all = [].filter.call(ft.children, function (b) { return b.matches('button,a.btn') && b !== more; });

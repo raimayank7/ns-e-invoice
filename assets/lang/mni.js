@@ -12305,3 +12305,15 @@ NS.addLang('mni', {
  "g2.sg.fixed": "ꯅꯍꯥꯛꯀꯤ ꯕꯤꯜ ꯅꯝꯕꯔ {a} ꯍꯧꯖꯤꯛ {b} ꯑꯣꯏꯔꯦ, GSTR-2B ꯗ ꯂꯩꯕꯒꯨꯝꯅ꯫",
  "g2.sg.undone": "ꯍꯟꯊꯣꯛꯂꯦ꯫"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('mni', {
+ "ab.link": "About this tool",
+ "ab.page": "About {t}",
+ "ab.back": "Back to {t}",
+ "f.report": "Report a problem",
+ "f.free": "Free forever",
+ "hp.steps": "Steps for this screen",
+ "hp.show": "Show me",
+ "hp.morehelp": "More help"
+});

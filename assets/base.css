@@ -898,6 +898,54 @@ html:has(.tool-title) .tool-about{font-size:14px}
   html:not([data-pack=contrast]) main :is(.row,.btns,.actions):has(>.btn){align-items:stretch}
 }
 
+/* ---------- software round 2 (owner 12 Dec 2026). Every rule below is for the independent sites only (html.sw2, set by build.py
+   on every site except the App and My data and their in-App copies) and never inside the App's frame (html.embed). ---------- */
+/* A. a tool's home page is the tool alone; the reading part is on /about-this-tool/ (build.py about_pages) */
+html.sw2 .hero.tool-title{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+html.sw2 .tt-about{display:inline-flex;align-items:center;min-height:32px;font-size:13px;font-weight:600;color:var(--link,var(--accent));text-decoration:none;white-space:nowrap}
+html.sw2 .tt-about:hover,html.sw2 .tt-about:focus-visible{text-decoration:underline}
+html.sw2 .hero.about-title{max-width:780px;padding:18px 16px 4px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+html.sw2 .hero.about-title h1{font-size:clamp(1.35rem,2.8vw,1.8rem);line-height:1.25;margin:0}
+html.sw2 .hero.about-title .tt-about{order:-1;font-weight:600}
+html.sw2 .ab-read{max-width:780px;padding:0 16px 32px}
+html.sw2 .ab-read :is(.wrap,.prose,section,.sponsor-slot){max-width:none;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+html.sw2 .ab-read>.prose{padding-top:0}
+html.sw2 .ab-read>p:first-child{margin-top:4px;color:var(--soft);font-size:1.02rem}
+@media (max-width:899px),(pointer:coarse){html.sw2 .tt-about{min-height:44px;font-size:14px}}
+/* C. the footer is one slim status strip (computers) or a short block of big buttons (phones); build.py shell(), footer .ft2 */
+.ft.ft2{margin-top:24px;padding:6px 0;font-size:13px}
+.ft.ft2>.wrap{max-width:none;padding-inline:20px}
+.ft2-in{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+.ft2-copy{order:-1;white-space:nowrap;color:var(--soft)}
+.ft2-copy .ft2-free{margin-inline-start:4px}
+.ft2-free{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.6;color:var(--accent-ink,#fff);background:var(--accent);border:1px solid var(--accent)}
+.ft2-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+html:not(#x) .ft.ft2 .ft2-links>a,html:not(#x) .ft.ft2 .ft2-links>button{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--soft);text-decoration:none;cursor:pointer}
+html:not(#x) .ft.ft2 .ft2-links>a:hover,html:not(#x) .ft.ft2 .ft2-links>button:hover,html:not(#x) .ft.ft2 .ft2-links>a:focus-visible,html:not(#x) .ft.ft2 .ft2-links>button:focus-visible{color:var(--ink);text-decoration:underline}
+html:not(#x) .ft.ft2 .ft2-links>.ft2-sup{color:var(--accent);font-weight:700}
+.ft2-credit{margin-inline-start:auto;color:var(--soft);font-size:13px}
+@media (max-width:899px),(pointer:coarse){
+  .ft.ft2{padding:14px 0 18px}
+  .ft2-in{flex-direction:column;align-items:stretch;gap:12px}
+  .ft2-copy{order:0;justify-content:center;font-size:14px}
+  .ft2-credit{margin:0;text-align:center;font-size:14px}
+  .ft2-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  html:not(#x) .ft.ft2 .ft2-links>a,html:not(#x) .ft.ft2 .ft2-links>button{justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px;text-align:center}
+  html:not(#x) .ft.ft2 .ft2-links>.ft2-sup{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+}
+@media print{.ft.ft2{display:none}}
+/* G. Problems on this device (problems.js, My data card hubprob.js): the once-a-day note and the grouped list; every site, the App too */
+.np-note{position:fixed;z-index:60;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;max-width:min(560px,calc(100vw - 24px));padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.np-note span{flex:1 1 220px}
+html:has(#tool .actions) .np-note{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.np-list{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+.np-g{border:1px solid var(--line);border-inline-start:4px solid var(--bad);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.np-g.np-fixed{border-inline-start-color:var(--ok)}.np-g.np-quiet{border-inline-start-color:var(--soft);opacity:.85}
+.np-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}.np-top b{font-size:13px;overflow-wrap:anywhere}
+.np-st{font-size:12px;font-weight:700;color:var(--bad)}.np-fixed .np-st{color:var(--ok)}.np-quiet .np-st{color:var(--soft)}
+.np-g p{margin:3px 0 0;font-size:12px;overflow-wrap:anywhere}
+.np-send textarea{width:100%;box-sizing:border-box;font:12px/1.45 ui-monospace,Consolas,monospace}
+@media print{.np-note{display:none}}
 /* Login screen (owner 12 Dec 2026: "worst login screen"): a centred card, never a full-width entry screen */
 dialog.ns-login{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px 16px;border:0;box-sizing:border-box;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:auto;color:var(--ink);

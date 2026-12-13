@@ -12416,3 +12416,15 @@ NS.addLang('ne', {
  "g2.sg.fixed": "तपाईंको बिल नम्बर {a} अब {b} भयो, GSTR-2B मा जस्तै।",
  "g2.sg.undone": "फिर्ता लिइयो।"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('ne', {
+ "ab.link": "यो टूलबारे",
+ "ab.page": "{t} बारे",
+ "ab.back": "{t} मा फर्कनुहोस्",
+ "f.report": "समस्या बताउनुहोस्",
+ "f.free": "सधैं निःशुल्क",
+ "hp.steps": "यो स्क्रिनका चरणहरू",
+ "hp.show": "मलाई देखाउनुहोस्",
+ "hp.morehelp": "थप सहायता"
+});

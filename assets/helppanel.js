@@ -160,6 +160,7 @@
     document.body.appendChild(dlg);
     body = $('.hp-body', dlg); inp = $('input', dlg);
     $('[data-hp-x]', dlg).addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { if (dlg.classList.contains('hp-push')) { dlg.classList.remove('hp-push'); document.documentElement.classList.remove('hp-open'); } });
     $('[data-hp-back]', dlg).addEventListener('click', function () { list(); inp.focus(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     inp.addEventListener('input', function () { list(); });
@@ -184,8 +185,11 @@
     if (!dlg) build();
     words2(); inp.value = q || ''; view = 'list';
     body.innerHTML = '<p class="soft">' + esc(T('loading')) + '</p>';
-    if (!dlg.open) dlg.showModal();
-    inp.focus();
+    if (!dlg.open) {
+      if (TOOL && WIDE.matches) { dlg.classList.add('hp-push'); document.documentElement.classList.add('hp-open'); dlg.show(); }
+      else { dlg.classList.remove('hp-push'); dlg.showModal(); }
+    }
+    if (!(TOOL && !q && !art)) inp.focus();
     load().then(function () { words2(); if (art) openArt(art); else list(); }, function () { body.innerHTML = '<p class="soft">' + esc(T('offline')) + '</p>'; });
   }
   function item(a) {
@@ -198,6 +202,7 @@
     view = 'list'; $('[data-hp-back]', dlg).hidden = true;
     if (!IDX) return;
     var q = inp.value.trim(), h = '';
+    if (TOOL) return stepsList(q);
     if (q) {
       var r = search(q);
       h = r.length ? '<h3>' + esc(T('found', { n: r.length })) + '</h3><ul class="hp-l">' + r.map(item).join('') + '</ul>' : '<p class="soft">' + esc(T('none')) + '</p>';
@@ -215,6 +220,7 @@
   function openArt(a) {
     if (!a) return;
     view = 'art'; $('[data-hp-back]', dlg).hidden = false;
+    var fb = $('.hp-find', dlg); if (fb && body.contains(fb)) dlg.insertBefore(fb, $('[data-hp-note]', dlg));
     var u = urlOf(a), full = new URL(u, base()).href;
     body.innerHTML = '<p class="soft">' + esc(T('loading')) + '</p>';
     (CACHE[full] ? Promise.resolve(CACHE[full]) : fetch(full).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })).then(function (html) {
@@ -246,6 +252,173 @@
       body.innerHTML = '<p class="soft">' + esc(T('offline')) + '</p><p><a href="' + esc(full) + '" target="_blank" rel="noopener">' + esc(T('page')) + ' ↗</a></p>';
     });
   }
+  /* ---------- software round 2, E (owner 12 Dec 2026, "Idea 1 is best"): help INSIDE the tool. On a tool screen of an independent site
+     (html.sw2, never inside the App) the panel opens on "Steps for this screen": the numbered steps of the screen's main how-to article
+     as cards; each has "Show me", which finds the matching control in the tool, scrolls to it, outlines it and shows the step as a tip.
+     On a computer the panel sits on the right and pushes the page narrower; on a phone it is the bottom sheet, and Show me closes it. */
+  var H = document.documentElement;
+  var TOOL = H.classList.contains('sw2') && !H.classList.contains('embed') && !IN_APP && !!(document.getElementById('tool') || document.querySelector('.tool-title'));
+  var WIDE = window.matchMedia('(min-width:900px) and (pointer:fine)');
+  /* steps the words alone cannot place: site -> step number -> selector (the first visible match wins) */
+  var MAN = {
+    billing: { 6: '.pv-col', 7: '#tool>.actions [data-do=save]' },
+    quotation: { 1: '.f:has(#d-kind)', 2: '.f:has(#d-no)', 7: '#tool>.actions [data-do=save]' },
+    receipt: { 1: '.f:has(#d-kind)', 6: '#tool>.actions [data-do=save]' },
+    'salary-slip': { 4: 'fieldset:has(#earn-desc-0)', 6: '#tool>.actions [data-do=save]' },
+    gstr1: { 1: '#g1-status', 2: '#g1 .g1-ctl', 3: '#g1-status', 4: '#g1-out', 6: '#g1-files' },
+    gstr3b: { 1: '#g3-status', 2: '#g3f', 3: '#g3 .g1-ctl', 4: '.f:has(#g3-src)', 5: '#g3-form', 6: '#g3-out' },
+    pos: { 2: ':is(div,fieldset,p):has(> #pos-q)', 3: '.f:has(#r-items-qty-0)', 4: 'fieldset:has(#k-payMode)' },
+    khata: { 1: '#app a.btn', 5: '.hub-nav a[href$="#dues"], .hub-nav a[href*="dues"]' }, 'cash-book': { 1: '#app a.btn' }, stock: { 5: '[data-filt=low], [data-min]' }
+  };
+  var STEPS = {}, steps = null, stepsFor = '', cur = -1, hl = null, tip = null;
+  function siteKey() { return ((window.NS_CFG && NS_CFG.host) || location.hostname).split('.')[0]; }
+  function vis(e) { if (!e || !e.getClientRects().length) return false; var c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && !e.closest('details:not([open])>:not(summary)'); }
+  function plain(n) { return (n.textContent || '').replace(/\s+/g, ' ').trim(); }
+  /* the first article for this screen that has numbered steps (ol.help-steps, or an ol whose items start with a bold title) */
+  /* this tool site's own articles (the khata and cash book sites are made with the App's screens, but their help is their own) */
+  function toolArts() {
+    var k = siteKey(), own = IDX ? IDX.all.filter(function (a) { return a.site === k; }) : [];
+    return (own.length ? own : forScreen().concat(mine())).filter(function (a, i, x) { return x.indexOf(a) === i; });
+  }
+  function loadSteps() {
+    var L = NS.lang ? NS.lang() : 'en';
+    if (STEPS[L]) return Promise.resolve(STEPS[L]);
+    var arts = toolArts().slice(0, 4);
+    var i = 0;
+    function next() {
+      var a = arts[i++]; if (!a) return Promise.resolve(STEPS[L] = { art: null, list: [] });
+      var full = new URL(urlOf(a), base()).href;
+      return (CACHE[full] ? Promise.resolve(CACHE[full]) : fetch(full).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })).then(function (html) {
+        CACHE[full] = html;
+        var doc = new DOMParser().parseFromString(html, 'text/html'), art = doc.querySelector('.help-art') || doc.querySelector('main');
+        var ol = art && (art.querySelector('ol.help-steps') || [].filter.call(art.querySelectorAll('ol'), function (o) { return o.querySelector('li>b:first-child,li>strong:first-child'); })[0]);
+        if (!ol) return next();
+        var list = [].map.call(ol.children, function (li) {
+          var b = li.querySelector(':scope>b:first-child,:scope>strong:first-child'), title = b ? plain(b).replace(/[.:]\s*$/, '') : '';
+          var terms = [].slice.call(li.querySelectorAll('b,strong'), b ? 1 : 0).map(plain);
+          var text = plain(li); if (b) text = text.slice(plain(b).length).trim();
+          return { title: title, text: text, terms: terms, html: li.innerHTML };
+        });
+        return (STEPS[L] = { art: a, list: list });
+      }, next);
+    }
+    return next();
+  }
+  var STOPW = ' the a an and or of to in on for your you it is are as at by be with from this that then there when after before each every one press tap pick type choose here its their them they if use add ';
+  function kw(s) { return words(s).filter(function (w) { return STOPW.indexOf(' ' + w + ' ') < 0; }); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  /* the control a step talks about: the manual table first, then the best match of the step's words with the tool's own labels */
+  function target(st, i) {
+    var root = document.getElementById('tool') || document.querySelector('main');
+    var man = (MAN[siteKey()] || {})[i + 1];
+    if (man) {
+      var m = [].filter.call(document.querySelectorAll(man), vis)[0];
+      if (m) return m;
+    }
+    var tw = kw(st.title), xw = kw(st.text), best = null, bs = 0;
+    [].forEach.call(root.querySelectorAll('label,legend,h2,h3,h4,summary,button,a.btn,[role=tab],th'), function (e) {
+      if (!vis(e) || e.closest('.sh,#sheet,.pv-sheet,.stsheet,[data-sponsor],.sponsor,.hp-tip,dialog')) return;
+      var own = e.matches('label') ? [].filter.call(e.childNodes, function (n) { return n.nodeType === 3 || !n.matches('select,input,textarea'); }).map(function (n) { return n.textContent; }).join(' ') : e.textContent;
+      var c = norm(own); if (!c || c.length > 80) return;
+      var cw = c.split(' '), sc = 0;
+      st.terms.forEach(function (t, k) { if (norm(t) === c) sc = Math.max(sc, 9 - Math.min(k, 5)); });
+      if (norm(st.title) === c) sc += 12;
+      if (tw.indexOf(c) >= 0) sc += 4;   /* a button named by one word of the step's title (Print, Share) */
+      var hit = tw.filter(function (w) { return cw.indexOf(w) >= 0; }).length;
+      if (hit) sc += hit * 3 + (hit === tw.length ? 3 : 0);
+      sc += Math.min(2, xw.filter(function (w) { return cw.indexOf(w) >= 0; }).length * 0.5);
+      if (e.matches('legend,h2,h3,h4')) sc += 0.5;
+      if (sc > bs) { bs = sc; best = e; }
+    });
+    if (!best || bs < 6) return null;
+    if (best.matches('legend')) return best.parentElement;
+    if (best.matches('label')) return best.closest('.f') || best.parentElement;
+    if (best.matches('h2,h3,h4')) { var box = best.closest('fieldset,.card,.gt-card,section'); return box && box !== root ? box : best; }
+    if (best.matches('summary')) return best.parentElement;
+    return best;
+  }
+  function unmark() {
+    if (hl) { hl.classList.remove('hp-hl'); hl = null; }
+    if (tip) { tip.remove(); tip = null; }
+  }
+  function mark(el, st) {
+    unmark();
+    hl = el; el.classList.add('hp-hl');
+    var tall = el.getBoundingClientRect().height > innerHeight * 0.55;   /* a big panel: its top comes into view and the tip sits inside it, at the top */
+    el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'smooth' });
+    tip = NS.el('div', { 'class': 'hp-tip', role: 'status' });
+    var one = (st.title ? st.title + ': ' : '') + st.text;
+    tip.textContent = one.length > 120 ? one.slice(0, 119).replace(/\s+\S*$/, '') + '…' : one;
+    document.body.appendChild(tip);
+    var place = function () {
+      if (!tip || !hl) return;
+      var r = hl.getBoundingClientRect(), w = Math.min(tip.offsetWidth, document.documentElement.clientWidth - 16);
+      tip.style.top = ((tall ? r.top + 10 : r.bottom + 8) + scrollY) + 'px';
+      tip.style.left = Math.max(8 + scrollX, Math.min(r.left + scrollX, scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+    };
+    place(); setTimeout(place, 450); setTimeout(place, 900);
+  }
+  document.addEventListener('pointerdown', function (e) { if (hl && !e.target.closest('.hp-tip,[data-hp-show],.hp-hl')) unmark(); }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (hl) { unmark(); e.preventDefault(); return; }
+    if (dlg && dlg.open && dlg.classList.contains('hp-push')) { dlg.close(); e.preventDefault(); }
+  });
+  window.addEventListener('resize', function () { if (hl && tip) mark(hl, steps.list[cur]); });
+  function stepsList(q) {
+    var fb = $('.hp-find', dlg), res = $('.hp-res', body);
+    if (!res) {
+      body.innerHTML = '<section class="hp-steps" aria-labelledby="hp-steps-h"><h3 id="hp-steps-h">' + esc(T('steps')) + '</h3><ol class="hp-sl"><li class="soft">' + esc(T('loading')) + '</li></ol></section><div class="hp-res"></div>';
+      res = $('.hp-res', body);
+      body.insertBefore(fb, res);
+      drawSteps();
+    }
+    var h = '';
+    if (q) {
+      var r = search(q);
+      h = r.length ? '<h3>' + esc(T('found', { n: r.length })) + '</h3><ul class="hp-l">' + r.map(item).join('') + '</ul>' : '<p class="soft">' + esc(T('none')) + '</p>';
+    } else {
+      var all = toolArts().filter(function (a) { return !(steps && steps.art === a); });
+      if (steps && steps.art) all.unshift(steps.art);
+      if (all.length) h = '<h3>' + esc(T('morehelp')) + '</h3><ul class="hp-l">' + all.slice(0, 12).map(item).join('') + '</ul>';
+    }
+    res.innerHTML = h;
+  }
+  function drawSteps() {
+    var ol = $('.hp-sl', body); if (!ol) return;
+    loadSteps().then(function (S) {
+      steps = S; ol = $('.hp-sl', body); if (!ol) return;
+      if (!S.list.length) { $('.hp-steps', body).hidden = true; stepsList(inp.value.trim()); return; }
+      ol.innerHTML = S.list.map(function (st, i) {
+        var t = target(st, i);
+        st._t = t;
+        return '<li class="hp-st' + (i === cur ? ' is-cur' : '') + '"' + (i === cur ? ' aria-current="step"' : '') + ' data-hp-st="' + i + '"><span class="hp-n" aria-hidden="true">' + (i + 1) + '</span><div class="hp-sb">' +
+          (st.title ? '<b>' + esc(st.title) + '</b>' : '') + '<p>' + esc(st.text) + '</p>' +
+          (t ? '<button type="button" class="btn sm hp-show" data-hp-show="' + i + '">' + esc(T('show')) + '</button>' : '') + '</div></li>';
+      }).join('');
+      stepsList(inp.value.trim());
+    }, function () { ol.innerHTML = '<li class="soft">' + esc(T('offline')) + '</li>'; });
+  }
+  function setCur(i) {
+    cur = i;
+    $$('.hp-st', body).forEach(function (li) { var on = +li.getAttribute('data-hp-st') === i; li.classList.toggle('is-cur', on); if (on) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  }
+  document.addEventListener('click', function (e) {
+    if (!dlg || !body || !body.contains(e.target)) return;
+    var sh = e.target.closest('[data-hp-show]');
+    if (sh) {
+      var i = +sh.getAttribute('data-hp-show'), st = steps && steps.list[i]; if (!st) return;
+      setCur(i);
+      var t = (st._t && st._t.isConnected && vis(st._t)) ? st._t : target(st, i);
+      if (!t) return;
+      if (!dlg.classList.contains('hp-push')) dlg.close();   /* a phone: the sheet steps aside so the control can be seen */
+      mark(t, st);
+      return;
+    }
+    var li = e.target.closest('[data-hp-st]'); if (li) setCur(+li.getAttribute('data-hp-st'));
+  });
+  NS.helpSteps = function () { return steps; };   /* for the checks (scripts/check_tools.py) */
+  NS.helpTarget = function (i) { return steps && steps.list[i] ? target(steps.list[i], i) : null; };
   NS.helpOpen = open;
 
   /* ---------- the button, F1 and the command box ---------- */

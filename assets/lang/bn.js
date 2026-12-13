@@ -12421,3 +12421,15 @@ NS.addLang('bn', {
  "ex.how": "কীভাবে কাজ করে",
  "ex.rel": "এর সঙ্গে কাজে লাগে এমন ফ্রি টুল"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('bn', {
+ "ab.link": "এই টুল সম্পর্কে",
+ "ab.page": "{t} সম্পর্কে",
+ "ab.back": "{t}-এ ফিরে যান",
+ "f.report": "সমস্যা জানান",
+ "f.free": "চিরকাল ফ্রি",
+ "hp.steps": "এই স্ক্রিনের ধাপ",
+ "hp.show": "আমাকে দেখান",
+ "hp.morehelp": "আরও সাহায্য"
+});

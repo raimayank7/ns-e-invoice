@@ -12416,3 +12416,15 @@ NS.addLang('kok', {
  "g2.sg.fixed": "तुमचो बिल नंबर {a} आतां {b}, GSTR-2B आंत आसा तसो.",
  "g2.sg.undone": "परत घेतलें."
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('kok', {
+ "ab.link": "ह्या टूला विशीं",
+ "ab.page": "{t} विशीं",
+ "ab.back": "{t} कडेन परत वचात",
+ "f.report": "समस्या कळयात",
+ "f.free": "सदांच फुकट",
+ "hp.steps": "ह्या स्क्रीनाचे टप्पे",
+ "hp.show": "म्हाका दाखयात",
+ "hp.morehelp": "आनीक मजत"
+});

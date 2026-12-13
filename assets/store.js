@@ -125,7 +125,7 @@
     });
   }
   /* a change of saved data: the auto save (core.js) writes the backup file a moment later. Its own marks (lastBackup, autosave) are not changes. */
-  var CHG = { put: 1, del: 1, clear: 1, importAll: 1 }, CHG_SKIP = { lastBackup: 1, autosave: 1 };
+  var CHG = { put: 1, del: 1, clear: 1, importAll: 1 }, CHG_SKIP = { lastBackup: 1, autosave: 1, problems: 1 };   /* problems: the list of problems on this device (problems.js) */
   function changedOp(op, args) {
     if (!CHG[op]) return false;
     if (args && args.store === 'meta') { var v = [].concat(args.value || { id: args.id }); if (v.every(function (x) { return x && CHG_SKIP[x.id]; })) return false; }
@@ -141,6 +141,11 @@
     return ready().then(function () { return mode === 'local' ? LOCAL[op](args || {}) : send(op, args); }).then(function (r) {
       if (changedOp(op, args)) document.dispatchEvent(new CustomEvent('ns-saved'));
       return r;
+    }, function (e) {
+      /* Problems on this device (problems.js): a command that failed is kept, except the login's expected answers and the problem list itself */
+      var m = String(e && e.message || e || ''), own = args && args.store === 'meta' && [].concat(args.value || { id: args.id }).some(function (x) { return x && x.id === 'problems'; });
+      if (!own && !/^NSAUTH: (login|this browser|no right)/.test(m)) document.dispatchEvent(new CustomEvent('ns-store-fail', { detail: { op: op + (args && args.store ? ' ' + args.store : ''), msg: m } }));
+      throw e;
     });
   }
   window.addEventListener('message', function (e) {

@@ -12420,3 +12420,15 @@ NS.addLang('mr', {
  "ex.how": "हे कसे काम करते",
  "ex.rel": "यासोबत उपयोगी मोफत टूल्स"
 });
+
+/* software round 2: About page link, footer strip, Help panel steps */
+NS.addLang('mr', {
+ "ab.link": "या टूलबद्दल",
+ "ab.page": "{t} बद्दल",
+ "ab.back": "{t} वर परत जा",
+ "f.report": "समस्या कळवा",
+ "f.free": "कायम मोफत",
+ "hp.steps": "या स्क्रीनच्या स्टेप्स",
+ "hp.show": "मला दाखवा",
+ "hp.morehelp": "आणखी मदत"
+});
