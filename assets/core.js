@@ -3324,3 +3324,27 @@
     window.open(u.href, '_blank', 'noopener');
   }, true);
 })();
+
+/* All tools list (owner 13 Dec 2026): subject tabs and the Find box filter the rows (build.py tools_block, .tl2) */
+(function () {
+  function apply(sec) {
+    var tab = (sec.querySelector('.tl-tabs [aria-pressed=true]') || {}).getAttribute ? sec.querySelector('.tl-tabs [aria-pressed=true]').getAttribute('data-tl') : '*';
+    var q = ((sec.querySelector('.tl-find') || {}).value || '').trim().toLowerCase().split(/\s+/).filter(Boolean), any = false;
+    [].forEach.call(sec.querySelectorAll('.tl-grp'), function (g) {
+      var inTab = tab === '*' || g.getAttribute('data-tl-grp') === tab, n = 0;
+      [].forEach.call(g.querySelectorAll('.tl-row'), function (r) {
+        var t = r.textContent.toLowerCase(), ok = inTab && q.every(function (w) { return t.indexOf(w) >= 0; });
+        r.hidden = !ok; if (ok) n++;
+      });
+      g.hidden = !n; if (n) any = true;
+    });
+    var none = sec.querySelector('.tl-none'); if (none) none.hidden = any;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.tl2 .tl-tabs button'); if (!b) return;
+    var sec = b.closest('.tl2');
+    [].forEach.call(sec.querySelectorAll('.tl-tabs button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    apply(sec);
+  });
+  document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('tl-find')) apply(e.target.closest('.tl2')); });
+})();
