@@ -444,7 +444,10 @@
      Preview in its bottom bar: the sheet full screen, Edit (or Esc) back to the form. */
   function appDoc() {
     var H = document.documentElement; if (!H.classList.contains('embed') || H.classList.contains('appdoc')) return;
-    var tool = document.querySelector('#tool.tool') || document.querySelector('section.tool') || document.querySelector('.tool');
+    /* the first tool the App shows: a bring-your-own-file panel that html.in-app hides (Excel to Tally on tally.) must not be
+       the one kept, or the whole screen is empty (owner 17 Dec 2026) */
+    var shown = function (sel) { return [].filter.call(document.querySelectorAll(sel), function (x) { return getComputedStyle(x).display !== 'none'; })[0] || null; };
+    var tool = shown('#tool.tool') || shown('section.tool') || shown('.tool');
     /* the part of the page that is the tool (makers' .tool, GST-style tools' .gt card, kits' .hub, a #...-tool box): kept; the
        website parts around it are hidden. A page where none is found keeps everything except its heading and guides. */
     var root = tool || document.querySelector('.gt') || document.querySelector('[id$="-tool"]') || document.querySelector('.hub'), main = document.querySelector('main');
@@ -452,7 +455,7 @@
     H.classList.add('appdoc');
     /* a reading page (What's new, help articles, legal pages) has no tool: its text is the screen, so the "hide the website
        parts" rule must not hide it (owner 21 Nov: What's new opened blank) */
-    if (!root && main && !main.querySelector('.hero') && main.querySelector(':scope>article.prose, :scope>.prose')) { H.classList.add('appdoc-page'); return; }
+    if (!root && main && !main.querySelector('.hero') && main.querySelector(':scope>article.prose, :scope>.prose, :scope>.rd-shell .prose, :scope>.ab-shell .prose')) { H.classList.add('appdoc-page'); return; }
     /* a tool that draws its printed sheet into one box (the price list): Preview shows only that box */
     if (!tool) {
       if (!root) return;

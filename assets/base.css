@@ -287,7 +287,7 @@ html.embed #main>#tool,html.embed #main>#my-app{margin-top:12px}
 .hd nav{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;min-width:0;row-gap:6px}
 /* guide pages: long numbers, links and words wrap; code samples scroll inside their own box */
 .prose{overflow-wrap:break-word}
-.prose :is(p,li,td,th,summary,figcaption){overflow-wrap:anywhere}
+.prose :is(p,li,summary,figcaption){overflow-wrap:anywhere}.prose :is(td,th){overflow-wrap:break-word}
 .prose pre{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 /* Batch 1 (extras.js): PIN lock screen, edit history, sample-data strip, charges and repeat on bills */
 html.pin-wait #my-app,html.pin-wait #app,html.pin-wait .hero{visibility:hidden}
@@ -557,6 +557,8 @@ dialog.xl-guide form{padding:20px 22px}dialog.xl-guide h3{margin:0 0 10px}dialog
 html.appdoc-cut main>:not(.appdoc-keep):not(dialog):not(.remind){display:none!important}
 html.appdoc .hero,html.appdoc .prose,html.appdoc:not(.appdoc-page) .faq,html.appdoc:not(.appdoc-page) .cards,html.appdoc .hub-link,html.appdoc .tool-top{display:none!important}
 html.appdoc-page .prose,html.appdoc-page article.prose{display:block!important;max-width:880px;margin-inline:auto}
+/* a help or about page inside the App: just the article (its website side columns, contents and "open the tool" links, are left out) */
+html.appdoc-page :is(.rd-shell,.ab-shell){display:block!important}html.appdoc-page .ab-side{display:none!important}
 html.appdoc .tool,html.appdoc .tool.wrap{max-width:none;padding-inline:16px}
 html.appdoc-pv .grid2,html.appdoc-pv .dc-grid{display:block!important}
 html.appdoc-pv .tabs{display:none!important}

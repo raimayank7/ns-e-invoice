@@ -29,6 +29,8 @@
 .hp-art .cards a{display:grid;padding:8px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
 .hp-art .cards a span{color:var(--soft);font-size:.85rem}
 .hp-art pre,.hp-art table{max-width:100%;overflow-x:auto;display:block}
+/* table cells break only between words, so a column is never squeezed into "Accounti ng" (owner 17 Dec 2026) */
+.hp-art :is(td,th){overflow-wrap:break-word;word-break:normal}
 .hp-full,.hp-ft{margin:10px 0 0}
 .hp-ft{padding:8px 12px;border-top:1px solid var(--line);font-size:.9rem}
 @media (max-width:640px){

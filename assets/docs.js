@@ -90,7 +90,7 @@
   }
   function tcsNature(sec) { return TCS_NATURE.filter(function (n) { return n[0] === String(sec || '').trim(); })[0]; }
   function pk(v, kind) { return v && typeof v === 'object' ? v[kind] : v; }
-  var BILLING = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8861/' : 'https://billing.niveshsahayak.in/';
+  var BILLING = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/^4710\d$/.test(location.port)) ? 'http://localhost:8861/' : 'https://billing.niveshsahayak.in/';
   /* to another maker: inside NSBiz (inapp.js) the App opens it on its own screen */
   function goTo(url) { if (!(NS.appGo && NS.appGo(url))) location.href = url; }
 
@@ -1141,7 +1141,7 @@
   /* the address of a sibling document site (a split type's other kind) */
   function kindSite(site) {
     var x = ((window.NS_CFG && NS_CFG.tools) || []).filter(function (x) { return x[0] === site; })[0];
-    return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && x ? 'http://localhost:' + x[4] + '/' : 'https://' + site + '.niveshsahayak.in/';
+    return (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/^4710\d$/.test(location.port)) && x ? 'http://localhost:' + x[4] + '/' : 'https://' + site + '.niveshsahayak.in/';
   }
   var renumMsg = '';   /* the note that a taken number moved on: shown instead of the plain 'saved' toast */
   function syncSaved() {

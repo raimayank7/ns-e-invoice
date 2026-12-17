@@ -12,7 +12,7 @@
   var $ = NS.$, $$ = NS.$$, esc = NS.esc, root = document.documentElement;
   function T(k, v) { return NS.t('desk.' + k, v); }
   function A() { return window.NSApp; }
-  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var LOCAL = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/^4710\d$/.test(location.port));   /* not NSBiz for Windows (47101/47102): its tool sites are the real ones */
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var SEARCH = 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4';
   function ic(d) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; }
