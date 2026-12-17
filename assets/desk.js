@@ -740,6 +740,7 @@
       var b = r[0].filter(function (x) { return x.id === want; })[0] || r[0][0]; return b ? b.name : '';
     }).catch(function () { return ''; });
   }
+  NS.deskStatus = function () { status(); };   /* the backup step (core.js) redraws the status bar after a folder is chosen */
   function status() {
     if (!sbar) return;
     var pp = A() && A().biz && NS.period && NS.period();

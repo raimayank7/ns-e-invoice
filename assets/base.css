@@ -990,11 +990,15 @@ html.sw2 .ab-side{display:none}
   html.sw2 .ab-k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:0 0 6px}
   html.sw2 .ab-box>a:not(.btn){display:block;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
   html.sw2 .ab-box>a:not(.btn):hover,html.sw2 .ab-box>a:not(.btn):focus-visible{background:color-mix(in srgb,var(--line) 55%,transparent)}
-  html.sw2 .ab-go b{display:block;font-size:15px}html.sw2 .ab-go span{display:block;font-size:13px;color:var(--soft);margin:4px 0 10px}
+  html.sw2 .ab-go>b{display:block;font-size:15px}html.sw2 .ab-go>span{display:block;font-size:13px;color:var(--soft);margin:4px 0 10px}
   html.sw2 .ab-go .btn{display:flex;justify-content:center;width:100%;box-sizing:border-box}
 }
 @media (min-width:1100px) and (max-width:1399px) and (pointer:fine){html.sw2 .ab-shell{grid-template-columns:240px minmax(0,1fr)}html.sw2 .ab-right{display:none}}
 html.sw2 .hero.about-title .tt-about{white-space:normal;overflow-wrap:anywhere}
+/* help articles and guides use the same three columns (owner 17 Dec 2026); the text keeps a comfortable reading width in the middle,
+   and the list of the tool's other articles is not shown twice when the right column already has it */
+@media (min-width:1100px) and (pointer:fine){html.sw2 .rd-shell .ab-read>*{margin-left:0;margin-right:auto;padding-left:0;padding-right:0}html.sw2 .rd-shell .ab-read .prose{max-width:880px}}
+@media (min-width:1400px) and (pointer:fine){html.sw2 .rd-shell .rmore .cards{display:none}}
 /* All tools as a software list (owner 13 Dec 2026, style C): subject tabs, Find box, rows of icon, name, line and Open */
 .tl2 .tl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 16px}
 .tl2 .tl-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}

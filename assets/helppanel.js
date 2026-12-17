@@ -131,7 +131,7 @@
         if (inp.value.trim() !== q) return;
         var ws = keyWords(q), arts = artHits(ws), qs = qaHits(ws), h = '';
         if (qs.length) h += '<h3 class="hf-h">' + esc(T('fq')) + '</h3>' + qs.map(function (x) {
-          return '<details class="faq"><summary>' + esc(x.f[0]) + ' <small class="hf-src">' + esc(x.a.card || x.a.title) + '</small></summary><p>' + esc(x.f[1]) + '</p><p class="hf-more"><a href="' + esc(urlOf(x.a)) + '">' + esc(x.a.card || x.a.title) + ' ›</a></p></details>'; }).join('');
+          return '<details class="faq"><summary><span class="hf-q">' + esc(x.f[0]) + '</span> <small class="hf-src">' + esc(x.a.card || x.a.title) + '</small></summary><p>' + esc(x.f[1]) + '</p><p class="hf-more"><a href="' + esc(urlOf(x.a)) + '">' + esc(x.a.card || x.a.title) + ' ›</a></p></details>'; }).join('');
         if (arts.length) h += '<h3 class="hf-h">' + esc(T('fa')) + '</h3><ul class="hf-list">' + arts.map(function (a) {
           return '<li><a href="' + esc(urlOf(a)) + '"><b>' + esc(a.card || a.title) + '</b><span>' + esc(cut(a.summary, 120)) + '</span>' + (a.site && a.site !== IDX.site ? '<small>' + esc(a.siteName || a.site) + '</small>' : '') + '</a></li>'; }).join('') + '</ul>';
         h += '<p class="hf-none">' + esc(arts.length || qs.length ? T('fnot') : T('fnone')) + ' <button type="button" class="btn sm" data-hf-ask>' + esc(T('fask')) + '</button></p>';

@@ -3383,6 +3383,15 @@
     'wk.note': "On an iPhone, iPad or Mac Safari, each Nivesh Sahayak website keeps its own records. To keep all your bills, customers and accounts together, use this tool inside NSBiz.",
     'wk.open': "Open it in the App",
     'wk.ok': "Got it",
+    /* backup first (core.js bsCheck, App only, English) */
+    'bs.step': "Before your first entry, 30 seconds: choose a folder where NSBiz saves your books every day. Then clearing the browser or losing this device does not lose them.",
+    'bs.stepdl': "Before your first entry: this browser cannot save into a folder by itself, so NSBiz can download a backup file now and once a day while the App is open. Keep those files safe (copy them to a pen drive or cloud drive now and then). This only partly protects your books: for daily auto-save, use Chrome or Edge on a computer.",
+    'bs.pick': "Choose folder",
+    'bs.dl': "Save backup file",
+    'bs.later': "I'll do it later",
+    'bs.nudge': "Your books are only in this browser. Choose a folder and NSBiz saves them there every day.",
+    'bs.nudgedl': "Your books are only in this browser. Save a backup file (.nsbiz) and keep it somewhere safe.",
+    'bs.dlon': "Backup file saved. NSBiz will download a fresh one each day while the App is open.",
     /* T format final accounts (tfcore.js, tfview.js, tformat.js, hubtf.js, plreport.js): Trading and P&L account, balance sheet, direct / indirect expenses */
     "tf.osk": "To Opening stock",
     "tf.pur": "To Purchases",

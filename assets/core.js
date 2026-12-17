@@ -1429,6 +1429,77 @@
   }
   if (document.readyState === 'complete') setTimeout(splitNote, 1200); else window.addEventListener('load', function () { setTimeout(splitNote, 1200); });
 
+  /* ---------- backup first (owner 17 Dec 2026): books must survive "clear browsing data" or a lost phone.
+     Two moments, both on the App's own page only and never blocking anything:
+     1) once, as soon as a business exists and before its first entry: choose a folder for the daily auto save;
+     2) after real entries are saved while nothing protects them: a reminder bar at most once a day
+        (once a week in browsers that cannot keep a folder, where it offers a backup file instead).
+     Nothing is asked with sample data, when a folder or the add-on already saves, or when a backup was made in the last 7 days
+     (a restored backup counts). Uses the same folder setting and backup as My data › Backup; only remembers when it asked. ---------- */
+  var BS_APP = !!(window.NS_CFG && NS_CFG.inapp) && window.top === window, bsBusy = false, bsT = 0;
+  function bsDay() { return NS.today(); }
+  function bsCheck() {
+    if (!BS_APP || bsBusy || !window.NSStore || document.hidden) return;
+    if (document.querySelector('dialog[open]') || NS.$('#ns-bsbar')) return;   /* never over a box or form that is open */
+    bsBusy = true;
+    var done = function () { bsBusy = false; };
+    NSStore.ready().then(function () {
+      return Promise.all([NSStore.list('biz'), NSStore.meta('bkNudge'), NSStore.meta('lastBackup'), NS.folderStatus()]);
+    }).then(function (r) {
+      var biz = r[0] || [], nd = r[1] || {}, last = r[2] || 0, f = r[3] || {};
+      if (!biz.length) return;
+      if (biz.some(function (b) { return b.sample || / \(sample\)$/.test(String(b.name || '')); })) return;
+      if (f.on || f.addon || (f.supported === false && f.autodl)) return;
+      if (last && Date.now() - last < 7 * 864e5) return;
+      var cnt = NSStore.docStat ? NSStore.docStat().then(function (st) { return st ? st.n : null; }) : Promise.resolve(null);
+      return cnt.then(function (n) {
+        if (n == null) return NSStore.list('doc').then(function (l) { return l.length; });
+        return n;
+      }).then(function (n) {
+        var can = f.supported !== false;
+        if (!nd.first) return bsStep(can, nd);                 /* moment 1: once, the business is there */
+        if (!n) return;
+        var gap = can ? 0 : 6;                                  /* folder browsers: once a day; others: once a week */
+        if (nd.day && (Date.parse(bsDay()) - Date.parse(nd.day)) / 864e5 <= gap) return;
+        return bsBar(can, nd);                                  /* moment 2 */
+      });
+    }).then(done, done);
+  }
+  function bsSave(nd, k) { nd[k] = k === 'first' ? Date.now() : bsDay(); return NSStore.meta('bkNudge', nd).catch(function () {}); }
+  function bsAct(can) {
+    var re = function () { if (NS.deskStatus) NS.deskStatus(); };
+    if (can) return NS.folderPick().then(re, function () {});   /* shows "Auto-save is on" and saves the first copy at once */
+    return NS.downloadBackup().then(function () { return NSStore.meta('autodl', true); }).then(function () { NS.toast(NS.t('bs.dlon')); re(); }, function () {});
+  }
+  function bsStep(can, nd) {
+    return bsSave(nd, 'first').then(function () {
+      if (!NS.ask) return bsBar(can, nd);
+      return NS.ask(NS.t(can ? 'bs.step' : 'bs.stepdl'), { ok: NS.t(can ? 'bs.pick' : 'bs.dl'), no: NS.t('bs.later') }).then(function (yes) {
+        if (yes) return bsAct(can);
+        return bsSave(nd, 'day');                              /* "later" also means: no reminder bar today */
+      });
+    });
+  }
+  function bsBar(can, nd) {
+    return bsSave(nd, 'day').then(function () {
+      var bar = NS.el('div', { id: 'ns-bsbar', class: 'remind', role: 'note' });
+      bar.innerHTML = '<div class="wrap"><span></span><button type="button" class="btn primary" data-bs-go></button><button type="button" class="btn" data-bs-no></button></div>';
+      NS.$('span', bar).textContent = NS.t(can ? 'bs.nudge' : 'bs.nudgedl');
+      var go = NS.$('[data-bs-go]', bar), no = NS.$('[data-bs-no]', bar);
+      go.textContent = NS.t(can ? 'bs.pick' : 'bs.dl'); no.textContent = NS.t('bs.later');
+      go.onclick = function () { bar.remove(); bsAct(can); };
+      no.onclick = function () { bar.remove(); };
+      var at = NS.$('#main') || document.body; at.insertBefore(bar, at.firstChild);
+    });
+  }
+  function bsSoon(ms) { clearTimeout(bsT); bsT = setTimeout(bsCheck, ms == null ? 2500 : ms); }
+  if (BS_APP) {
+    document.addEventListener('ns-saved', function () { bsSoon(); });
+    document.addEventListener('ns-data', function () { bsSoon(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) bsSoon(); });
+    if (document.readyState === 'complete') bsSoon(5000); else window.addEventListener('load', function () { bsSoon(5000); });
+  }
+
   /* ---------- tool settings live in the data home too ----------
      Tools keep a few settings in this site's localStorage (turnover band, Tally ledger names, price list and barcode label layouts,
      GST calendar, profit and loss drafts, HSN band, stock report choices, recent GSTIN look-ups, last return period picked).
@@ -1994,7 +2065,7 @@
     NS._ap = true;
     var main = NS.$('#main'); if (!main) return;
     var box = main.querySelector('.prose') || main;
-    var heads = Array.prototype.filter.call(box.querySelectorAll('h2'), function (h) { return !h.closest('.faq, details, form, .tool, #tool'); });
+    var heads = Array.prototype.filter.call(box.querySelectorAll('h2'), function (h) { return !h.closest('.faq, details, form, .tool, #tool, .lx-quiz'); });
     var busy = function (el) { return !!el && (/^(FORM|TABLE|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || !!el.querySelector && !!el.querySelector('form,table,button,input,select,textarea')); };
     var places = [];
     var before = function (h, kind) { if (!h || busy(h.previousElementSibling)) return; var d = make(kind); h.parentNode.insertBefore(d, h); places.push(d); };
@@ -2645,7 +2716,12 @@
         if (p) f.appendChild(document.createTextNode(p));
         if (i < parts.length - 1) { var b = document.createElement('b'); b.className = 'nsb nsb-in'; b.setAttribute('aria-label', 'NSBiz'); b.innerHTML = '<span class="nsb-n" aria-hidden="true">NS</span><span class="nsb-b" aria-hidden="true">Biz</span>'; f.appendChild(b); }
       });
-      t.parentNode.replaceChild(f, t);
+      /* a flex or grid parent makes every loose text piece its own box: "Does NSBiz file my return?" broke into
+         columns (owner phone screenshot 17 Dec). Keep the sentence together in one span there. */
+      var par = t.parentNode, d = '';
+      try { d = getComputedStyle(par).display; } catch (e) {}
+      if (/flex|grid/.test(d)) { var sp = document.createElement('span'); sp.className = 'nsb-line'; sp.appendChild(f); f = sp; }
+      par.replaceChild(f, t);
     });
   }
   NS.nsbMarks = function () {
