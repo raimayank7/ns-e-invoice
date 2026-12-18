@@ -118,14 +118,17 @@
     var o = { name: nm, parent: val(n, 'PARENT'), duty: (val(n, 'GSTDUTYHEAD') || val(n, 'TAXTYPE')).toLowerCase(), gstin: (val(n, 'PARTYGSTIN') || '').toUpperCase(), addr: [], pin: '', st: '',
       phone: val(n, 'LEDGERPHONE') || val(n, 'LEDGERMOBILE'), email: val(n, 'EMAIL'), cdays: num(val(n, 'BILLCREDITPERIOD')) || '', opening: val(n, 'OPENINGBALANCE'), closing: val(n, 'CLOSINGBALANCE'),   /* closing: byof2-final (28 Nov 2026), trial balance from masters */
       gst: gstOfItem(n),
-      pan: (val(n, 'INCOMETAXNUMBER') || '').toUpperCase(), tdsType: val(n, 'TDSDEDUCTEETYPE') || val(n, 'DEDUCTEETYPE') };   /* byof-tds (28 Nov 2026): PAN and deductee type of a party, for the TDS site */
+      pan: (val(n, 'INCOMETAXNUMBER') || '').toUpperCase(), tdsType: val(n, 'TDSDEDUCTEETYPE') || val(n, 'DEDUCTEETYPE'),
+      regType: val(n, 'GSTREGISTRATIONTYPE'), taxab: taxabOf(n) };   /* clause 52 (18 Dec 2026): a party's GST registration type and a ledger's taxability */   /* byof-tds (28 Nov 2026): PAN and deductee type of a party, for the TDS site */
     walk(n, function (x) { if (!o.gstin && x.n === 'GSTIN') o.gstin = t(x.x).toUpperCase(); if (x.n === 'ADDRESS') o.addr.push(t(x.x)); if (!o.pin && x.n === 'PINCODE') o.pin = t(x.x); if (!o.st && (x.n === 'LEDSTATENAME' || x.n === 'STATE' || x.n === 'STATENAME')) o.st = t(x.x); });
     o.addr = o.addr.filter(Boolean).join(', ');
     /* MSME details of a party ledger (TallyPrime's MSME registration part; tags matched by name, not tried on a real export): byof3-msme43bh (28 Nov 2026) */
     walk(n, function (x) { if (!/MSME|UDYAM/.test(x.n || '')) return; var v = t(x.x); if (!v) return; if (!o.udyam && /^UDYAM/i.test(v.replace(/[^A-Za-z0-9]/g, ''))) o.udyam = v.toUpperCase(); else if (!o.msme && /^(micro|small|medium)$/i.test(v)) o.msme = v.toLowerCase(); else if (!o.activity && /ACTIVITY/.test(x.n) && /manufactur|service|trad/i.test(v)) o.activity = v; });
     return o;
   }
-  function itemOf(n, nm) { return Object.assign({ name: nm, unit: val(n, 'BASEUNITS'), hsn: hsnOf(n), gst: gstOfItem(n), ob: val(n, 'OPENINGBALANCE'), ov: val(n, 'OPENINGVALUE'), orate: val(n, 'OPENINGRATE') }, itemMore(n, nm)); }
+  /* GST taxability as Tally keeps it on a ledger or stock item (Taxable, Exempt, Nil Rated, Non-GST): the newest one written */
+  function taxabOf(n) { var o = ''; if (n) walk(n, function (x) { if (/^(TAXABILITY|GSTTAXABILITY)$/.test(x.n || '') && t(x.x)) o = t(x.x); }); return o; }
+  function itemOf(n, nm) { return Object.assign({ name: nm, unit: val(n, 'BASEUNITS'), hsn: hsnOf(n), gst: gstOfItem(n), taxab: taxabOf(n), ob: val(n, 'OPENINGBALANCE'), ov: val(n, 'OPENINGVALUE'), orate: val(n, 'OPENINGRATE') }, itemMore(n, nm)); }
   /* byof-pricelist (28 Nov 2026): what a price list needs from a STOCKITEM (extra fields only; the import above does not use them):
      group = PARENT (stock group), cat = CATEGORY, alias = other names in NAME.LIST, mrp = newest MRPRATE, sp = newest STANDARDPRICELIST
      RATE (selling price), cost = newest STANDARDCOSTLIST RATE, levels = { price level: rate } from FULLPRICELIST.LIST, cb = CLOSINGBALANCE */
@@ -549,6 +552,56 @@
     return out;
   }
 
-  var API = { decode: decode, parse: parse, collect: collect, collector: collector, plan: plan, check: check, stateCode: stateCode, purchases: purchases, supplierPayments: supplierPayments, purchaseRefs: purchaseRefs };
+  /* ---------- clause 52 of the tax audit report (Form No. 26, Schedule - GST), 18 Dec 2026 ----------
+     The year's expenditure from a Tally day book, in the shape NSC52.split gives for NSBiz books (c52core.js): rows per supplier and
+     group (reg / unreg / exempt), costs kept apart (sal / jv / nosup) and a list to check. Expenditure = debits to Purchase Accounts,
+     Direct and Indirect Expenses, Misc. Expenses (Asset) and Fixed Assets ledgers, less credits to them (returns, debit notes);
+     credits to Fixed Assets (depreciation, sales) do not count.
+     The supplier is the voucher's party ledger (Sundry Creditors or Debtors): registered when its GST registration type in Tally is
+     Regular or Composition or it has a GSTIN; Unregistered or Consumer, or no GSTIN, = not registered. Exempt: a stock item or an
+     expense ledger whose taxability in Tally is Exempt or Nil Rated (a rate of 0 alone is not taken as exempt: Tally leaves it 0 when
+     no rate is set). Salary and wage ledgers, depreciation and entries with no party are kept apart for the auditor. */
+  function expenditure(texts, from, to) {
+    var M = collect(texts), L = ledgerMap(M), by = {}, apart = { sal: [], jv: [], nosup: [] }, check = [], read = 0, left = 0;
+    var SKIP = /^(purchase order|sales order|delivery note|receipt note|memorandum|stock journal|physical stock|rejections in|rejections out|reversing journal)$/;
+    function isExp(m) { return m && /^(purchases|exp:|fa:)/.test(m.k || ''); }
+    function exempt(nm, kind) { var src = kind === 'item' ? M.items[key(nm)] : M.ledgers[key(nm)]; return !!(src && /exempt|nil/i.test(src.taxab || '')); }
+    function add(group, party, gstin, amt, v, why) {
+      amt = r2(amt); if (!amt) return;
+      var k = group + '|' + key(party) + '|' + gstin, e = by[k] = by[k] || { group: group, party: party || '(no name)', gstin: gstin, amount: 0, docs: [] };
+      e.amount = r2(e.amount + amt); e.docs.push({ id: fv(v, 'GUID') || '', type: fv(v, 'VOUCHERTYPENAME') || v.a.VCHTYPE || '', no: fv(v, 'VOUCHERNUMBER'), date: ymd(fv(v, 'DATE')), amount: amt, why: why || '' });
+    }
+    function aside(k, label, amt, v) { amt = r2(amt); if (amt) apart[k].push({ id: fv(v, 'GUID') || '', type: fv(v, 'VOUCHERTYPENAME') || '', no: fv(v, 'VOUCHERNUMBER'), date: ymd(fv(v, 'DATE')), label: label, amount: amt }); }
+    M.vouchers.forEach(function (v) {
+      var d = ymd(fv(v, 'DATE')), base = baseType(M, v);
+      if (!d || from && d < from || to && d > to || SKIP.test(base)) return;
+      /* a credit to a fixed asset is depreciation or a sale, not less spending: only debits to fixed assets count */
+      var exp = v.lines.filter(function (l) { var m = L[key(l.name)]; return isExp(m) && !(/^fa:/.test(m.k) && l.amt < 0); }); if (!exp.length) return;
+      read++; if (gone(v)) { left++; return; }
+      var pn = fv(v, 'PARTYLEDGERNAME'), pm = L[key(pn)];
+      if (!pm || !pm.party) { var pl = v.lines.filter(function (l) { var m = L[key(l.name)]; return m && m.party; })[0]; pn = pl ? pl.name : ''; pm = pl ? L[key(pl.name)] : null; }
+      var led = pn ? M.ledgers[key(pn)] || {} : {}, gstin = (fv(v, 'PARTYGSTIN') || led.gstin || '').toUpperCase(), rt = String(led.regType || '').toLowerCase();
+      var reg = /regular|composition/.test(rt) || !/unregistered|consumer/.test(rt) && /^\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/.test(gstin);
+      /* the part of the voucher's goods that are exempt or nil rated (stock items' taxability), as a share of its item value */
+      var invAll = 0, invEx = 0; (v.inv || []).forEach(function (it) { var a = Math.abs(num(it.amt)); invAll += a; if (exempt(it.name, 'item')) invEx += a; });
+      exp.forEach(function (l) {
+        var m = L[key(l.name)], a = l.amt, lower = l.name.toLowerCase();
+        if (/salar|wage|bonus|stipend|staff welfare/.test(lower) && !pn) { aside('sal', l.name, a, v); return; }
+        if (/depreciation|provision/.test(lower)) { aside('jv', l.name, a, v); return; }
+        if (!pn) { aside(base === 'journal' ? 'jv' : 'nosup', l.name + (fv(v, 'NARRATION') ? ': ' + fv(v, 'NARRATION') : ''), a, v); return; }
+        if (!reg) { add('unreg', pn, gstin, a, v, /^purchases/.test(m.k) ? '' : l.name); return; }
+        var exShare = l.alloc && invAll ? r2(a * invEx / invAll) : exempt(l.name, 'ledger') ? a : 0;
+        add('exempt', pn, gstin, exShare, v, 'exempt or nil rated in Tally');
+        add('reg', pn, gstin, a - exShare, v, /composition/.test(rt) ? 'composition dealer' : '');
+      });
+      if (pn && reg && !gstin) check.push({ id: fv(v, 'GUID') || '', date: d, party: pn, amount: r2(exp.reduce(function (s, l) { return s + l.amt; }, 0)), why: 'Registered in Tally (' + (led.regType || '') + ') but no GSTIN saved on the ledger.' });
+    });
+    var rows = Object.keys(by).map(function (k) { return by[k]; }).filter(function (r) { return r.amount; }).sort(function (a, b) { return a.group.localeCompare(b.group) || b.amount - a.amount; });
+    var tot = { reg: 0, unreg: 0, exempt: 0 }; rows.forEach(function (r) { tot[r.group] = r2(tot[r.group] + r.amount); });
+    var at = {}; Object.keys(apart).forEach(function (k) { at[k] = r2(apart[k].reduce(function (s, x) { return s + x.amount; }, 0)); });
+    return { company: M.company, rows: rows, tot: tot, total: r2(tot.reg + tot.unreg + tot.exempt), apart: apart, apartTot: at, check: check, read: read, left: left };
+  }
+
+  var API = { decode: decode, parse: parse, collect: collect, collector: collector, plan: plan, check: check, stateCode: stateCode, purchases: purchases, expenditure: expenditure, supplierPayments: supplierPayments, purchaseRefs: purchaseRefs };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.NSTallyIn = API;
 })(typeof window !== 'undefined' ? window : this);
