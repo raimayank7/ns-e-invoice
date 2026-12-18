@@ -558,7 +558,12 @@ html.appdoc-cut main>:not(.appdoc-keep):not(dialog):not(.remind){display:none!im
 html.appdoc .hero,html.appdoc .prose,html.appdoc:not(.appdoc-page) .faq,html.appdoc:not(.appdoc-page) .cards,html.appdoc .hub-link,html.appdoc .tool-top{display:none!important}
 html.appdoc-page .prose,html.appdoc-page article.prose{display:block!important;max-width:880px;margin-inline:auto}
 /* a help or about page inside the App: just the article (its website side columns, contents and "open the tool" links, are left out) */
-html.appdoc-page :is(.rd-shell,.ab-shell){display:block!important}html.appdoc-page .ab-side{display:none!important}
+/* help, guides and About pages inside the App or the Windows program (owner 18 Dec 2026: the article sat on the left with the rest empty):
+   the same columns as on the websites when the window is wide enough; only the "Open the tool" card goes (you are in the App already),
+   and the side boxes stick near the top (the site header is hidden there) */
+html.appdoc-page .ab-go{display:none!important}
+html.appdoc-page .ab-side{top:12px!important;max-height:calc(100vh - 24px)!important}
+@media (min-width:1100px) and (pointer:fine){html.appdoc-page :is(.rd-shell,.ab-shell):not(:has(.ab-left nav)){grid-template-columns:minmax(0,1fr) 260px}html.appdoc-page :is(.rd-shell,.ab-shell):not(:has(.ab-left nav)) .ab-left{display:none!important}}
 html.appdoc .tool,html.appdoc .tool.wrap{max-width:none;padding-inline:16px}
 html.appdoc-pv .grid2,html.appdoc-pv .dc-grid{display:block!important}
 html.appdoc-pv .tabs{display:none!important}
