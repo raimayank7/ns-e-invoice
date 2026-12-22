@@ -1032,3 +1032,12 @@ html.sw2 .hero.about-title .tt-about{white-space:normal;overflow-wrap:anywhere}
   .tl2 .tl-ic{grid-row:1/3;width:36px;height:36px}.tl2 .tl-ic::before{inset:8px}
   .tl2 .tl-row b{font-size:15px}.tl2 .tl-row span{white-space:normal;font-size:13px}.tl2 .tl-row em{display:none}
 }
+
+/* owner 22 Dec 2026: a tool's own "inputs fill the box" rule (e.g. .hr-ctl input{width:100%}) stretched round buttons and ticks across the row */
+input[type=radio]{width:20px!important;height:20px!important;padding:0!important;flex:none!important}
+input[type=checkbox]:not(.nsf-sw input){width:20px!important;height:20px!important;padding:0!important;flex:none!important}
+.hd nav a.hd-g{max-width:15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* owner 22 Dec 2026: on a short page the footer floated half way up with empty space under it: the page fills the window, footer at the bottom */
+html:has(body>.ft2) body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+html:has(body>.ft2) body>*{flex-shrink:0}
+html:has(body>.ft2) body>main{flex:1 0 auto}
