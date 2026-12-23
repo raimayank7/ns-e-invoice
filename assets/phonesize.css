@@ -79,3 +79,13 @@
 @media not ((min-width:900px) and (pointer:fine)){
   :is(.sponsor small,.sp-promo,.sp-promo a,.rkick,.rkick span,.rstats,.rstats b,.pr-badge,.pr-disc,.pr-disc b,.sp-badge){font-size:12.5px!important}
 }
+/* Help and Guides on phones (owner 23 Dec 2026: "check the Help and Guides pages on phone too"): picture captions,
+   the contact privacy line, source lines and subject numbers at least 12.5 px; breadcrumb and Back/Next links easy to tap */
+@media not ((min-width:900px) and (pointer:fine)){
+  :is(figcaption,figcaption *,.ct-priv,.hf-src,.ri-n,.ri-c,.crumbs,.crumbs a,.rcrumb,.rcrumb a){font-size:12.5px!important}
+  :is(.rcrumb,.crumbs) a{display:inline-block;padding:8px 0}
+  .nsb-pager a{display:inline-flex;align-items:center;min-height:44px}
+  :is(.dm-open,.dm-open *,.dm-n,.rcat-c){font-size:12.5px!important}
+  .doc .toc a{display:block;padding:9px 0}
+  .dm-more summary{font-size:12.5px!important;min-height:40px;display:flex;align-items:center}.dm-list a{min-height:40px}.dm-h h3 a{display:inline-block;padding:9px 0}
+}
