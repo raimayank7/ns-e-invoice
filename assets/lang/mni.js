@@ -12317,3 +12317,5 @@ NS.addLang('mni', {
  "hp.show": "Show me",
  "hp.morehelp": "More help"
 });
+/* Explainer headings */
+NS.addLang("mni", {"ex.what": "ꯑꯍꯥꯟꯕ ꯋꯥꯐꯝꯁꯤꯡ ꯈꯪꯕꯤꯌꯨ", "ex.how": "ꯃꯁꯤ ꯀꯔꯝꯅꯥ ꯊꯕꯛ ꯇꯧꯕꯒꯦ", "ex.rel": "ꯃꯁꯤꯒꯥ ꯂꯣꯏꯅꯅꯥ ꯐꯪꯒꯗꯕꯥ ꯂꯦꯃꯍꯧꯕꯥ ꯇꯨꯜꯁꯤꯡ"});

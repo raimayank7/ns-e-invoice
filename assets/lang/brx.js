@@ -12415,3 +12415,5 @@ NS.addLang('brx', {
  "hp.show": "Show me",
  "hp.morehelp": "More help"
 });
+/* Explainer headings */
+NS.addLang("brx", {"ex.what": "गुदि बाथ्राफोरखौ मिथि", "ex.how": "बेयो माबोरै हा मावो", "ex.rel": "बेनि लोगोआव मोननाय थोरफोरा"});

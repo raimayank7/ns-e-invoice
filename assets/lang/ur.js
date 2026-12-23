@@ -11896,3 +11896,5 @@ NS.addLang('ur', {
  "hp.show": "مجھے دکھائیں",
  "hp.morehelp": "مزید مدد"
 });
+/* Explainer headings */
+NS.addLang("ur", {"ex.what": "بنیادی باتیں جانیں", "ex.how": "یہ کیسے کام کرتا ہے", "ex.rel": "اس کے ساتھ ملنے والے مفت ٹولز"});

@@ -12429,3 +12429,5 @@ NS.addLang('doi', {
  "hp.show": "मिगी दस्सो",
  "hp.morehelp": "होर मदद"
 });
+/* Explainer headings */
+NS.addLang("doi", {"ex.what": "मुक्ख गल्लां जानो", "ex.how": "एह् कि’यां कम्म करदा ऐ", "ex.rel": "एह्दे कन्नै औने आह्ले मुफ़्त टूल"});
