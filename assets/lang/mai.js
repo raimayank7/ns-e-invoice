@@ -12429,5 +12429,3 @@ NS.addLang('mai', {
  "hp.show": "हमरा देखाउ",
  "hp.morehelp": "आर मदति"
 });
-/* Explainer headings */
-NS.addLang("mai", {"ex.what": "मूल बात जानू", "ex.how": "ई कोना काज करैत अछि", "ex.rel": "एकरा संगे भेटैत फ्री टूल्स"});

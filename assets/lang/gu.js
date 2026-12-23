@@ -12426,5 +12426,3 @@ NS.addLang('gu', {
  "hp.show": "મને બતાવો",
  "hp.morehelp": "વધુ મદદ"
 });
-/* Explainer headings */
-NS.addLang("gu", {"ex.what": "મૂળભૂત વાતો જાણો", "ex.how": "આ કેવી રીતે કામ કરે છે", "ex.rel": "આની સાથે મળતા ફ્રી ટૂલ્સ"});

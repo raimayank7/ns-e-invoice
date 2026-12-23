@@ -12428,5 +12428,3 @@ NS.addLang('ne', {
  "hp.show": "मलाई देखाउनुहोस्",
  "hp.morehelp": "थप सहायता"
 });
-/* Explainer headings */
-NS.addLang("ne", {"ex.what": "आधारभूत कुरा जान्नुहोस्", "ex.how": "यसले कसरी काम गर्छ", "ex.rel": "यससँगै आउने फ्री टूल्स"});

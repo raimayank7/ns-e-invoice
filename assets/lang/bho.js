@@ -12429,5 +12429,3 @@ NS.addLang('bho', {
  "hp.show": "हमके देखाईं",
  "hp.morehelp": "अउरी मदद"
 });
-/* Explainer headings */
-NS.addLang("bho", {"ex.what": "शुरुआती बात जानीं", "ex.how": "ई कइसे काम करेला", "ex.rel": "एकरा संगे मिले वाला फ्री टूल्स"});

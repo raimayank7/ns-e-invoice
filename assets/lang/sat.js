@@ -12472,5 +12472,3 @@ NS.addLang('sat', {
  "hp.show": "Show me",
  "hp.morehelp": "More help"
 });
-/* Explainer headings */
-NS.addLang("sat", {"ex.what": "ᱮᱛᱚᱦᱚᱵ ᱠᱟᱛᱷᱟ ᱵᱟᱰᱟᱭ ᱢᱮ", "ex.how": "ᱱᱚᱣᱟ ᱪᱮᱫ ᱞᱮᱠᱟ ᱠᱟᱹᱢᱤᱭᱟ", "ex.rel": "ᱱᱚᱣᱟ ᱥᱟᱶ ᱧᱟᱢᱚᱜ ᱵᱤᱱᱟᱹ ᱜᱚᱱᱚᱝ ᱴᱩᱞᱥ"});
