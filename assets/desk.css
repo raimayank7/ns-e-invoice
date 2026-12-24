@@ -529,6 +529,10 @@ html.side-mini .side .side-v::after{display:none}
 }
 @media (min-width:1100px) and (pointer:fine){html.mb-on.sc-on .dash-logo{width:100%;box-sizing:border-box}html.mb-on.sc-on [data-pane]{display:block}html.mb-on.sc-on .sponsor-slot,html.mb-on.sc-on .tell,html.mb-on.sc-on #ns-tell,html.mb-on.sc-on .ft{display:none!important}}
 @media (min-width:1100px) and (pointer:fine){.dash-logo .brand{flex:none!important;margin:0 auto!important;width:auto!important;min-width:0!important}html.mb-on.sc-on .dash-logo{justify-content:center!important}}
+/* owner 24 Dec 2026 (NSBiz for Windows pictures): the blank Dashboard showed a page scroll bar because the logo box's min-height
+   did not match the real header, menu bar and status bar heights (about 46 px too tall). The logo now sits in a fixed box between
+   the header and the status bar, beside the side menu and the Shortcuts panel: it takes no room in the page, so nothing scrolls. */
+@media (min-width:1100px) and (pointer:fine){html.mb-on.sc-on:not(.app-frame-on) .dash-logo{position:fixed;top:var(--hd-h,64px);bottom:var(--sbh,30px);inset-inline-start:var(--sw,0px);inset-inline-end:230px;width:auto!important;min-height:0;z-index:0;pointer-events:none}}
 .dash-logo .nsb-b{margin-inline-start:0!important}
 /* sub-headings inside a menu group, like Tally's Gateway (19 Nov 2026) */
 .side .sg-sub{font:600 .68rem/1 var(--font);color:var(--soft);opacity:.85;padding:10px 12px 4px 14px;letter-spacing:.02em}
