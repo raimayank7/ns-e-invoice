@@ -12428,3 +12428,5 @@ NS.addLang('ks', {
  "hp.show": "Show me",
  "hp.morehelp": "More help"
 });
+/* Explainer headings */
+NS.addLang("ks", {"ex.what": "بُنیٲدی بٲتھ زٲنِو", "ex.how": "یہِ کِتھ کٲم کران چھُ", "ex.rel": "اَتھ سۭتھ مِلن وٲلؠ مُفت ٹوٗل"});

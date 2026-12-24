@@ -134,7 +134,7 @@ details.faq summary{font-weight:700;cursor:pointer;font-family:var(--font-head)}
 /* sponsor card (one, small) */
 .sponsor-slot{max-width:780px;margin:20px auto;padding:0 16px}
 .sponsor{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px;text-decoration:none;color:var(--ink)}
-.sponsor img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none}
+.sponsor img{width:auto;max-width:144px;height:72px;object-fit:contain;border-radius:8px;flex:none}   /* owner 24 Dec 2026 (NSBiz for Windows 0.3.6 pictures): the whole sponsor picture, never cropped (a square crop cut the words off a wide Airtel picture) */
 .sponsor small{display:block;color:var(--soft);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
 .sponsor b{display:block}
 .sponsor span span{display:block;color:var(--soft);font-size:.9rem}

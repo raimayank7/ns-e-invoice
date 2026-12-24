@@ -12296,3 +12296,5 @@ NS.addLang('or', {
  "hp.show": "ମୋତେ ଦେଖାନ୍ତୁ",
  "hp.morehelp": "ଅଧିକ ସାହାଯ୍ୟ"
 });
+/* Explainer headings */
+NS.addLang("or", {"ex.what": "ମୌଳିକ କଥା ଜାଣନ୍ତୁ", "ex.how": "ଏହା କିପରି କାମ କରେ", "ex.rel": "ଏହା ସହିତ ମିଳୁଥିବା ଫ୍ରି ଟୁଲ୍ସ"});

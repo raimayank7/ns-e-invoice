@@ -12429,3 +12429,5 @@ NS.addLang('as', {
  "hp.show": "মোক দেখুৱাওক",
  "hp.morehelp": "অধিক সহায়"
 });
+/* Explainer headings */
+NS.addLang("as", {"ex.what": "মৌলিক কথাবোৰ জানক", "ex.how": "ই কেনেকৈ কাম কৰে", "ex.rel": "ইয়াৰ লগত থকা ফ্ৰী টুল্‌ছ"});

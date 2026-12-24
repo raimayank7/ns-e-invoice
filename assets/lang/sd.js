@@ -12428,3 +12428,5 @@ NS.addLang('sd', {
  "hp.show": "مونکي ڏيکاريو",
  "hp.morehelp": "وڌيڪ مدد"
 });
+/* Explainer headings */
+NS.addLang("sd", {"ex.what": "بنيادي ڳالهيون ڄاڻو", "ex.how": "هي ڪيئن ڪم ڪري ٿو", "ex.rel": "هن سان گڏ ملندڙ مفت ٽولز"});

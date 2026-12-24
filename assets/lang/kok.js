@@ -12428,3 +12428,5 @@ NS.addLang('kok', {
  "hp.show": "म्हाका दाखयात",
  "hp.morehelp": "आनीक मजत"
 });
+/* Explainer headings */
+NS.addLang("kok", {"ex.what": "मुळाव्यो गजाली जाणून घ्या", "ex.how": "हें कशें काम करता", "ex.rel": "हाचे वांगडा मेळपी फुकट टूल्स"});
