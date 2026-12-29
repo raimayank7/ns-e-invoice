@@ -1979,6 +1979,8 @@
 
   /* ---------- one sponsor card (only where the page has a slot) ---------- */
   var RIVAL = /invoice|billing|bill\s?book|accounting|gst\s?software|vyapar|khatabook|zoho|tally|busy|marg|quickbooks|refrens|swipe/i;
+  /* which company a sponsor card is for: cards open an offer page on promo.niveshsahayak.in/offers/<company-offer>/ (28 Dec 2026), so the company is the first word of that page name */
+  NS.sponsorKey = function (u) { try { var x = new URL(u), m = /^promo\.niveshsahayak\.in$/.test(x.hostname) && x.pathname.match(/^\/offers\/([a-z0-9]+)/); return m ? 'offer:' + m[1] : x.hostname.replace(/^www[.]/, ''); } catch (e) { return u; } };
   /* one sponsor card into a box (owner 8 Dec 2026: inside the App, help shows sponsor cards only, never Google ads):
      used by the Help panel; n = which card of the shuffled list (two boxes on one screen show different cards) */
   var spList = null;
@@ -1989,7 +1991,7 @@
       var l = (j.promos || []).filter(function (p) { return p && p.href && !((p.own || p.family) && p.family !== 'designs') && !(p.india && !india) && !RIVAL.test([p.title, p.line, p.href].join(' ')); });
       for (var k = l.length - 1; k > 0; k--) { var r = Math.floor(Math.random() * (k + 1)), x = l[k]; l[k] = l[r]; l[r] = x; }
       var hosts = {};   /* one card per advertiser, so cards next to each other are never the same company */
-      return l.filter(function (p) { var h; try { h = new URL(p.href).hostname.replace(/^www[.]/, ''); } catch (e) { h = p.href; } if (hosts[h]) return false; hosts[h] = 1; return true; });
+      return l.filter(function (p) { var h = NS.sponsorKey(p.href); if (hosts[h]) return false; hosts[h] = 1; return true; });
     }).catch(function () { return []; }))).then(function (l) {
       var p = l[(n || 0) % Math.max(1, l.length)];
       if (!p || !box.isConnected) { box.remove(); return; }
@@ -2021,7 +2023,7 @@
     };
     var show = function (list) {
       if (slots.length > 1) {   /* several places: one card per advertiser (two Airtel offers in a row look like spam) */
-        var hosts = {}, hostOf = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+        var hosts = {}, hostOf = NS.sponsorKey;
         list = list.filter(function (p) { var h = hostOf(p.href); if (hosts[h]) return false; hosts[h] = 1; return true; });
       }
       slots.slice(1).forEach(function (sl, n) {
