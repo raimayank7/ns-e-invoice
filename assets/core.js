@@ -1980,6 +1980,8 @@
   /* ---------- one sponsor card (only where the page has a slot) ---------- */
   var RIVAL = /invoice|billing|bill\s?book|accounting|gst\s?software|vyapar|khatabook|zoho|tally|busy|marg|quickbooks|refrens|swipe/i;
   /* which company a sponsor card is for: cards open an offer page on promo.niveshsahayak.in/offers/<company-offer>/ (28 Dec 2026), so the company is the first word of that page name */
+  /* sw.js sends a page it could not fetch back to the browser as ?nosw=1 (29 Dec 2026): take the mark off the address */
+  try { if (/[?&]nosw=1/.test(location.search) && history.replaceState) history.replaceState(history.state, '', location.pathname + location.search.replace(/[?&]nosw=1/, '').replace(/^&/, '?') + location.hash); } catch (e) {}
   NS.sponsorKey = function (u) { try { var x = new URL(u), m = /^promo\.niveshsahayak\.in$/.test(x.hostname) && x.pathname.match(/^\/offers\/([a-z0-9]+)/); return m ? 'offer:' + m[1] : x.hostname.replace(/^www[.]/, ''); } catch (e) { return u; } };
   /* one sponsor card into a box (owner 8 Dec 2026: inside the App, help shows sponsor cards only, never Google ads):
      used by the Help panel; n = which card of the shuffled list (two boxes on one screen show different cards) */
