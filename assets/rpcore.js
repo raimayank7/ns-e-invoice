@@ -95,8 +95,9 @@
       if (s.big) e.size(1, 2); if (s.bold) e.bold(true);
       if (s.t === 'text') e.align(s.align || 'left').line(ascii(s.s)).align('left');
       else if (s.t === 'pair') {
-        var r = clip(ascii(s.r), Math.floor(n / 2)), rw = Math.max(r.length, 1);
-        e.table([{ width: n - rw - 1, align: 'left' }, { width: rw + 1, align: 'right' }], [[ascii(s.l), r]]);   /* the encoder puts no space between columns: the right one is a letter wider */
+        var r = clip(ascii(s.r), Infinity), rw = Math.max(r.length, 1);
+        if (rw > Math.floor(n / 2)) { e.line(ascii(s.l)); e.align('right').line(r).align('left'); }   /* too long to sit beside its label: its own line, nothing cut */
+        else e.table([{ width: n - rw - 1, align: 'left' }, { width: rw + 1, align: 'right' }], [[ascii(s.l), r]]);   /* the encoder puts no space between columns: the right one is a letter wider */
       } else if (s.t === 'cols') {
         var c = s.c.map(ascii), k = c.length;
         if (k === 1) e.line(c[0]);

@@ -125,7 +125,7 @@
     });
   }
   /* a change of saved data: the auto save (core.js) writes the backup file a moment later. Its own marks (lastBackup, autosave) are not changes. */
-  var CHG = { put: 1, del: 1, clear: 1, importAll: 1 }, CHG_SKIP = { lastBackup: 1, autosave: 1, problems: 1 };   /* problems: the list of problems on this device (problems.js) */
+  var CHG = { put: 1, del: 1, clear: 1, importAll: 1 }, CHG_SKIP = { remindLater: 1, lastBackup: 1, autosave: 1, problems: 1 };   /* problems: the list of problems on this device (problems.js) */
   function changedOp(op, args) {
     if (!CHG[op]) return false;
     if (args && args.store === 'meta') { var v = [].concat(args.value || { id: args.id }); if (v.every(function (x) { return x && CHG_SKIP[x.id]; })) return false; }

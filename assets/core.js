@@ -72,7 +72,7 @@
   NS.num = function (v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
   NS.r2 = function (n) { if (typeof n !== 'number') n = NS.num(n); return Math.round((+n + Number.EPSILON) * 100) / 100; };   /* audit 3 Dec: a rate saved as text ('4999.75') was glued to EPSILON as text and showed NaN / 0.00 */
   NS.money = function (n, sym) { var v = NS.r2(n); return (v < 0 ? '-' : '') + (sym === false ? '' : '₹') + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };   /* -₹1,500.00, never ₹-1,500.00 (round C) */
-  NS.qty = function (n) { return NS.r2(n).toLocaleString('en-IN', { maximumFractionDigits: 3 }); };
+  NS.qty = function (n) { return (Math.round((NS.num(n) + Number.EPSILON) * 1000) / 1000).toLocaleString('en-IN', { maximumFractionDigits: 3 }); };
 
   var ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
   var TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
@@ -129,7 +129,7 @@
   NS.periodSet = function (from, to, pre) {
     var o = NS.period(); from = from || o.from; to = to || o.to;
     if (from > to) { var x = from; from = to; to = x; }
-    if (pre === undefined) { var P = NS.periodPresets(); pre = Object.keys(P).filter(function (k) { return P[k][0] === from && P[k][1] === to; })[0] || 'custom'; }
+    if (pre === undefined) { var P = NS.periodPresets(); pre = ['fy', 'quarter', 'month', 'today', 'lfy', 'lquarter', 'lmonth'].filter(function (k) { return P[k][0] === from && P[k][1] === to; })[0] || 'custom'; }
     try { localStorage.setItem('ns-period', JSON.stringify({ from: from, to: to, pre: pre })); } catch (e) {}
     try { window.dispatchEvent(new CustomEvent('ns-period', { detail: { from: from, to: to } })); } catch (e) {}
     return [from, to];
@@ -546,9 +546,9 @@
   function hideReminder() { var r = NS.$('#ns-remind'); if (r) r.hidden = true; }
   NS.checkReminder = function () {
     var stat = NSStore.docStat ? NSStore.docStat() : NSStore.list('doc').then(function (l) { return { n: l.length, oldest: l.length ? Math.min.apply(null, l.map(function (d) { return d.created || Date.now(); })) : 0 }; });   /* SQLite Stage 3: counted, not read */
-    return Promise.all([NSStore.meta('lastBackup'), stat, NSStore.meta('settings')]).then(function (r) {
+    return Promise.all([NSStore.meta('lastBackup'), stat, NSStore.meta('settings'), NSStore.meta('remindLater')]).then(function (r) {
       var last = r[0] || 0, docs = r[1].n, every = r[2] && r[2].remindDays != null ? +r[2].remindDays : 7;
-      if (!docs || !every) return;
+      if (!docs || !every || Date.now() < (r[3] || 0)) return;
       /* no backup yet: wait until there is something worth losing (3 documents, or work older than a day) */
       var oldest = r[1].oldest || Date.now();
       if (!last && docs < 3 && Date.now() - oldest < 864e5) return;
@@ -658,7 +658,7 @@
      parties, settings and bank accounts never go with it. Meta rows are cut down to: settings (shared values + this business), the
      party and item groups its records use, its bank accounts, the transporters and vehicles on its bills, and the own expense heads. */
   function kk(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
-  function docBiz(d, byId, byName) { return byId[d.biz] || byName[kk(d.seller && d.seller.name)] || null; }
+  function docBiz(d, byId, byName) { return byId[d.bizId] || byId[d.biz] || byName[kk(d.seller && d.seller.name)] || null; }
   NS.bizSet = function (data, bizId, years) {
     var biz = data.biz || [], b = biz.filter(function (x) { return x.id === bizId; })[0]; if (!b) return null;
     var byId = {}, byName = {}; biz.forEach(function (x) { byId[x.id] = x; byName[kk(x.name)] = x; });
@@ -723,7 +723,7 @@
             else if (m.id === 'banks') { out = out || {}; Object.keys(v).forEach(function (k) { var L = out[k] = Array.isArray(out[k]) ? out[k] : []; (v[k] || []).forEach(function (x) { if (!L.some(function (y) { return kk(y.name) === kk(x.name); })) L.push(x); }); }); }
             else if (m.id === 'groups') { out = out || {}; ['party', 'item'].forEach(function (s) { var L = out[s] = Array.isArray(out[s]) ? out[s] : []; (v[s] || []).forEach(function (g) { if (!L.some(function (y) { return y.id === g.id; })) L.push(g); }); }); }
             else if (m.id === 'dispatch') { out = out || { tr: [], veh: [] }; out.tr = out.tr || []; out.veh = out.veh || []; (v.tr || []).forEach(function (x) { if (!out.tr.some(function (y) { return kk(y.name) === kk(x.name); })) out.tr.push(x); }); (v.veh || []).forEach(function (x) { if (!out.veh.some(function (y) { return String(y.no) === String(x.no); })) out.veh.push(x); }); }
-            else if (m.id === 'heads') { if (out) return; out = v; }
+            else if (m.id === 'heads') { out = out || {}; var H = out.custom = Array.isArray(out.custom) ? out.custom : []; (v.custom || []).forEach(function (x) { if (!H.some(function (y) { return kk(y.name) === kk(x.name); })) H.push(x); }); }
             else return;
             return NSStore.meta(m.id, out);
           });
@@ -735,7 +735,7 @@
     var biz = data.biz || [], byId = {}, byName = {}, P = {}, key = function (s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
     biz.forEach(function (b) { byId[b.id] = b; byName[key(b.name)] = b; });
     (data.doc || []).forEach(function (d) {
-      var b = byId[d.biz] || byName[key(d.seller && d.seller.name)], sh = b ? NS.bizShort(b, biz) : 'Other', fy = /^\d{4}-\d{2}-\d{2}/.test(d.date || '') ? NS.fy(d.date.slice(0, 10)) : 'No date';
+      var b = byId[d.bizId] || byId[d.biz] || byName[key(d.seller && d.seller.name)], sh = b ? NS.bizShort(b, biz) : 'Other', fy = /^\d{4}-\d{2}-\d{2}/.test(d.date || '') ? NS.fy(d.date.slice(0, 10)) : 'No date';
       var k = sh + '|' + fy, x = P[k] || (P[k] = { dir: [sh], name: sh + ' ' + fy + '.nsbiz', biz: b ? { id: b.id, name: b.name, short: sh } : null, fy: fy, data: { doc: [] } });
       x.data.doc.push(d);
     });
@@ -1280,7 +1280,8 @@
     if (!NS.folderHere()) { NS.folderHome(); return Promise.reject(new Error('elsewhere')); }
     return window.showDirectoryPicker({ id: 'ns-backup', mode: 'readwrite', startIn: 'documents' }).then(function (h) {
       /* the picker gave read and write: the file is written at once, so the person sees it is working */
-      return folderSet(h).then(afWrite).then(function (st) {
+      /* what was written into the last folder says nothing about this one */
+      return fdbSet('parts', null).then(function () { return fdbSet('partsDay', null); }).then(function () { return folderSet(h); }).then(afWrite).then(function (st) {
         if (st === 'ok') { folderOn(nsPlace(h) + ' › Data'); return h.name; }
         NS.toast(NS.t('oa.fail'), 'bad'); throw new Error(st);
       });
@@ -1679,7 +1680,7 @@
     else if (a === 'addon-now') { t.disabled = true; NS.addon.now().then(function (st) { NS.toast(NS.t(st === 'ok' ? 'ax.saved' : 'ax.fail'), st === 'ok' ? '' : 'bad'); mdAgain(); }); }
     else if (a === 'addon-restore') NS.addonRestore().then(mdAgain, function () {});
     else if (a === 'my-data') { NS._mdTab = t.getAttribute('data-tab') || 'ov'; NS.openMyData(); }
-    else if (a === 'remind-later') { var r = NS.$('#ns-remind'); if (r) r.hidden = true; NSStore.meta('lastBackup', Date.now() - 4 * 864e5); }
+    else if (a === 'remind-later') { var r = NS.$('#ns-remind'); if (r) r.hidden = true; NSStore.meta('remindLater', Date.now() + 3 * 864e5); }
   });
   function mdAgain() { if (NS.$('#ns-mydata[open]')) NS.openMyData(); }
   document.addEventListener('change', function (e) {

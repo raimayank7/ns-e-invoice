@@ -759,7 +759,7 @@
       '<div class="parties">' + party(d.buyer, P[pty], o, 1) + (d.ship ? party(d.ship, P[T.shipLbl || 'shipto'], o) : '') + '</div>' +
       '<table class="lines"><thead><tr><th>#</th><th class="l">' + P.item + '</th><th>' + P.hsn + '</th><th class="n">' + P.qty + '</th><th class="n">' + P.rate + '</th>' + (dc ? '<th class="n">' + P.disc + '</th>' : '') + '<th class="n">' + colLbl(tax, d) + '</th>' + (tax ? '<th class="n">' + P.gst + '</th><th class="n">' + P.amount + '</th>' : '') + '</tr></thead><tbody>' +
       (tt.rows.length ? tt.rows.map(function (r, i) {
-        return '<tr><td>' + (i + 1) + '</td><td class="l">' + esc(r.it.desc) + (r.it.descr && o.descr ? '<br><small class="descr">' + esc(r.it.descr).replace(/\n/g, '<br>') + '</small>' : '') + ext('lineNote', r.it).join('') + '</td><td class="mono">' + esc(r.it.hsn) + '</td><td class="n">' + NS.qty(num(r.it.qty)) + ' ' + esc(r.it.unit) + '</td><td class="n">' + (num(r.it.rate) ? NS.money(num(r.it.rate), false) : '') + '</td><td class="n">' + (num(r.it.disc) ? num(r.it.disc) + '%' : '') + '</td><td class="n">' + (r.taxable ? NS.money(r.taxable, false) : '') + '</td>' +
+        return '<tr><td>' + (i + 1) + '</td><td class="l">' + esc(r.it.desc) + (r.it.descr && o.descr ? '<br><small class="descr">' + esc(r.it.descr).replace(/\n/g, '<br>') + '</small>' : '') + ext('lineNote', r.it).join('') + '</td><td class="mono">' + esc(r.it.hsn) + '</td><td class="n">' + NS.qty(num(r.it.qty)) + ' ' + esc(r.it.unit) + '</td><td class="n">' + (num(r.it.rate) ? NS.money(num(r.it.rate), false) : '') + '</td>' + (dc ? '<td class="n">' + (num(r.it.disc) ? num(r.it.disc) + '%' : '') + '</td>' : '') + '<td class="n">' + (r.taxable ? NS.money(r.taxable, false) : '') + '</td>' +
           (tax ? '<td class="n">' + r.g + '%</td><td class="n">' + NS.money(r.amount, false) + '</td>' : '') + '</tr>';
       }).join('') : '<tr><td colspan="' + cols + '" class="ph">Items you add appear here</td></tr>') +
       tt.charges.map(function (c) {
@@ -802,7 +802,8 @@
       String(s.addr || '').split(/\n/).forEach(function (l) { if (l.trim()) e.line(l.trim()); });
       if ([s.city, s.pin].filter(Boolean).length) e.line([s.city, s.pin].filter(Boolean).join(' - '));
       if (s.gstin && !noGstin(d)) e.line('GSTIN: ' + s.gstin); if (s.phone && o2.sph) e.line('Phone: ' + s.phone);
-      e.rule().bold(true).line(plain(title(d))).bold(false).align('left');
+      if (d.cancelled) e.bold(true).line('*** CANCELLED ***').bold(false);
+      e.rule().bold(true).line(plain(title(d))).bold(false); if (T.copy && d.copyLabel) e.line(P[d.copyLabel]); e.align('left');
       metaPairs(d, tax).forEach(function (p) { var v = plain(p[1]); if (v) e.line(plain(p[0]) + ': ' + v); });
       if (b.name) e.line('Bill to: ' + b.name); if (b.gstin) e.line('GSTIN: ' + b.gstin);
       e.rule();
@@ -822,6 +823,7 @@
       if (o2.words) e.line(NS.inWords(tt.grand));
       balRows(d, tt).forEach(function (x) { e.line(plain(x[0]) + ': ' + plain(x[1])); });
       if (tcsDeclRow(d)) e.line(tcsDeclRow(d));
+      if (T.pay && d.status === 'paid') e.line(P.paid); if (compOn(d)) e.line(P.supplynote);
       if (T.qr && o2.qr && s.upi && tt.grand > 0 && d.status !== 'paid') { e.align('center').line('Scan to pay by UPI'); NSRp.qr(e, 'upi://pay?pa=' + encodeURIComponent(s.upi) + '&pn=' + encodeURIComponent(s.name || '') + '&am=' + tt.grand.toFixed(2) + '&cu=INR' + (d.no ? '&tn=' + encodeURIComponent(String(d.no).slice(0, 40)) : ''), o); e.line(s.upi); }
       e.align('center').newline().line(d.notes && o2.notes ? plain(d.notes).slice(0, n * 2) : 'Thank you, visit again'); NSRp.credit(e, o);   /* paper feed, cut and cash drawer: NSRp.finish */
     };
@@ -1081,7 +1083,9 @@
         /* a vendor on a purchase order is saved as a supplier; someone already saved as the other side becomes both */
         var hit = all.filter(function (x) { return key(x.name) === key(b.name); })[0], want = buying() ? 'supplier' : 'customer';
         var role = !hit || !hit.role ? want : hit.role === want || hit.role === 'both' ? hit.role : 'both';
-        return NSStore.put('party', Object.assign(hit || {}, { name: b.name.trim(), addr: b.addr, city: b.city, pin: b.pin, state: b.state, gstin: b.gstin, phone: b.phone, role: role }));
+        var o = { name: b.name.trim(), role: role };
+        ['addr', 'city', 'pin', 'state', 'gstin', 'phone'].forEach(function (k) { if (!hit || String(b[k] || '').trim()) o[k] = b[k]; });   /* an empty box never wipes a saved detail */
+        return NSStore.put('party', Object.assign(hit || {}, o));
       }));
       doc.items.forEach(function (it) {
         if (!String(it.desc).trim()) return;
@@ -1089,11 +1093,17 @@
         jobs.push(NSStore.list('item').then(function (all) {
           /* ERP I-3: a saved item keeps its own unit (a line in Box of an item kept in Nos must not turn the item into Box) */
           var hit = all.filter(function (x) { return key(x.desc) === key(it.desc); })[0], o = { desc: String(it.desc).trim(), hsn: it.hsn, unit: hit && String(hit.unit || '').trim() ? hit.unit : it.unit };
-          if (!badGst(it.gst)) o.gst = it.gst;
+          /* an empty box on a line never wipes what is saved; a line with no HSN and no rate was never filled, so its default GST % is not the item's */
+          if (hit && !String(it.hsn || '').trim()) delete o.hsn;
+          if (!badGst(it.gst) && (!hit || hit.gst == null || hit.gst === '' || String(it.hsn || '').trim() || num(it.rate))) o.gst = it.gst;
+          /* an item saved with GST-inclusive rates: the line holds the rate before tax, so compare and save it with tax; a party's own price is never the item's price */
+          var inc = hit && hit.incl && num(it.gst) > 0 ? 100 + num(it.gst) : 0, nr = inc ? String(r2(num(it.rate) * inc / 100)) : it.rate;
+          var same = function (v) { return num(it.rate) === (inc ? r2(num(v) * 100 / inc) : num(v)); };
+          var own = !!(hit && window.NSReuse && NSReuse.partyRate(buyerParty, it.desc) === num(it.rate));
           /* a credit or debit note's rate is a difference or a return price, never the item's price (F4-5) */
           if (type === 'note') { if (!hit) { o.rate = ''; } }
-          else if (buying()) { o.prate = it.rate; if (!hit) o.rate = ''; }
-          else if (!hit || (num(it.rate) !== num(hit.wrate) && num(it.rate) !== num(hit.prate))) o.rate = it.rate;
+          else if (buying()) { if (!hit) { o.prate = nr; o.rate = ''; } else if (String(it.rate).trim() !== '' && !own && !same(hit.prate)) o.prate = nr; }
+          else if (!hit || (String(it.rate).trim() !== '' && !own && !(inc && same(hit.rate)) && !same(hit.wrate) && !same(hit.prate))) o.rate = nr;
           return NSStore.put('item', Object.assign(hit || {}, o));
         }));
       });
@@ -1180,7 +1190,7 @@
     if (doc.type === 'exp') doc.type = 'expinv';
     delete doc.id; delete doc.created; delete doc.updated; delete doc.total;
     editingId = asCopy ? null : rec.id;
-    if (asCopy) { doc.date = NS.today(); doc.due = ''; doc.valid = ''; doc.status = blank().status; doc.irn = null; doc.rec = null; delete doc.fromId; delete doc.invNo; delete doc.recOf; delete doc.recFor; delete doc.sample; delete doc.dnRef; delete doc.closed; (doc.items || []).forEach(function (it) { delete it.src; delete it.lid; }); }   /* ERP round 2: a copy is not made from the order again */
+    if (asCopy) { doc.date = NS.today(); doc.due = ''; doc.valid = ''; doc.status = blank().status; doc.irn = null; doc.rec = null; delete doc.fromId; delete doc.invNo; delete doc.recOf; delete doc.recFor; delete doc.sample; delete doc.dnRef; delete doc.closed; delete doc.cancelled; delete doc.paidBy; delete doc.retOn; if (doc.disp) ['ewb', 'ewbdate', 'lr', 'lrdate'].forEach(function (k) { delete doc.disp[k]; }); (doc.items || []).forEach(function (it) { delete it.src; delete it.lid; }); }   /* ERP round 2: a copy is not made from the order again */
     fillForm(); if (asCopy) suggestNumber(true); draw(); saveDraft(); setStatus(); showTab('edit');
     window.scrollTo({ top: root.offsetTop - 10, behavior: 'smooth' });
   }
@@ -1249,7 +1259,11 @@
           if (!rec) return;
           if (act === 'open' || act === 'copy') { dlg.close(); openDoc(rec, act === 'copy'); }
           else if (act === 'inv') { NSStore.get('doc', id).then(againOk).then(function (ok) { if (ok) goTo(BILLING + '?from=' + encodeURIComponent(id)); }); }
-          else if (act === 'paid') { rec.status = rec.status === 'paid' ? 'unpaid' : 'paid'; return NSStore.put('doc', rec).then(function () { if (editingId === id) { doc.status = rec.status; fillForm(); draw(); } renderHistory(); }); }
+          else if (act === 'paid') { return NSStore.list('doc').then(function (all) {
+            var lb = window.NSBooks && rec.status !== 'paid' && NSBooks.bills(all, rec.seller && rec.seller.name || '').bills.filter(function (x) { return x.id === id; })[0];
+            if (lb && lb.left < lb.total - 0.004 && lb.by.some(function (x) { return !x.adv; })) { NS.toast(NS.t('app.left', { a: NS.money(lb.left) }), 'bad'); return; }   /* part-paid: record the rest as money received, or the full bill is booked again */
+            rec.status = rec.status === 'paid' ? 'unpaid' : 'paid'; return NSStore.put('doc', rec).then(function () { if (editingId === id) { doc.status = rec.status; fillForm(); draw(); } renderHistory(); });
+          }); }
           else if (act === 'log') NS.showLog(id, t('b1.changesof', { no: rec.no }));
           else if (act === 'cx') return NS.cancelDoc(rec).then(function (x) { if (x && editingId === id) { doc.cancelled = x.cancelled; if (!x.cancelled) delete doc.cancelled; draw(); } renderHistory(); });   /* A-3 */
           else if (act === 'del' && NS.closedMsg && NS.closedMsg(rec.seller && rec.seller.name, rec.date)) NS.toast(NS.closedMsg(rec.seller && rec.seller.name, rec.date), 'bad');   /* closed year (docmore.js) */
@@ -1349,6 +1363,7 @@
       inv.seller = Object.assign(inv.seller, qd.seller); delete inv.seller.id; delete inv.seller.created; delete inv.seller.updated;
       inv.buyer = qd.buyer; inv.ship = qd.ship || null; inv.pos = qd.pos || ''; inv.items = qd.items; inv.notes = qd.notes || inv.notes;
       inv.round = qd.round !== false; inv.accent = qd.accent || inv.accent;
+      inv.charges = qd.charges || []; if (TCS_TYPES[type] && qd.tcs) inv.tcs = qd.tcs;
       if (type === 'invoice') inv.kind = !inv.seller.gstin ? 'plain' : qd.withGst === false && !src.gstOff ? 'supply' : 'tax';
       else if (T.gstFlag) inv.withGst = qd.withGst !== false;
       /* goods going out against a quotation or sales order are a sale (invoice to follow), never job work (ITC-04 rules) */

@@ -50,7 +50,7 @@
   function clip(s, n) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, n); }
   function lines(addr) {
     var l = String(addr || '').split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean), a = '', b = '';
-    l.forEach(function (x) { if (!b && (a + ', ' + x).length <= 100) a = a ? a + ', ' + x : x; else b = b ? b + ', ' + x : x; });
+    l.forEach(function (x) { if (!b && (a ? a + ', ' + x : x).length <= 100) a = a ? a + ', ' + x : x; else b = b ? b + ', ' + x : x; });
     return [clip(a, 100), clip(b, 100)];
   }
   function unit(u) { var k = String(u || '').trim().toLowerCase(); return UQC[k] || (CODES.indexOf(k.toUpperCase()) >= 0 ? k.toUpperCase() : 'OTH'); }

@@ -1006,13 +1006,18 @@
     set = set || {}; upto = upto || '';
     var rate = num(set.rate), list = upto ? upTo(docs || [], upto) : docs || [];
     var BO = billsOnce(list, biz), out = [], tot = 0;
+    /* interest already booked: a bill is charged only after the day it was last charged up to, and the interest entry itself earns none */
+    var done = {}, own = {}, bk = key(biz);
+    list.forEach(function (d) { if (!d || !d.intOf || biz && bizOf(d) !== bk) return; own[d.id] = 1; d.intOf.forEach(function (id) { var to = d.intUpto || d.date; if (!(done[id] >= to)) done[id] = to; }); });
     (partyKey ? BO.idx[partyKey] || [] : BO.R.every).forEach(function (b) {
       if (partyKey && key(b.party) !== partyKey) return;
       if (set.side && b.side !== set.side) return;
+      if (own[String(b.id).split('#')[0]]) return;
       if (b.type === 'receipt' || b.type === 'voucher') return;   /* a refund bill: money paid back, not a sale on credit */
       var due = b.due || (num(set.cdays) > 0 ? addDays(b.date, num(set.cdays)) : '');
       var start = addDays(set.from === 'date' ? b.date : due || b.date, num(set.grace));
       var pays = (b.by || []).map(function (x) { return { date: x.date && x.date > b.date ? x.date : b.date, amt: num(x.amt) }; }).sort(function (x, y) { return x.date.localeCompare(y.date); });
+      if (done[b.id] > start) start = done[b.id];
       var bal = b.total, cur = start, slices = [], amt = 0, days = 0;
       function slice(to) {
         var n = daysBetween(cur, to); if (!(n > 0) || !(bal > 0.004)) return;
