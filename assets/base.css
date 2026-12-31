@@ -138,6 +138,7 @@ details.faq summary{font-weight:700;cursor:pointer;font-family:var(--font-head)}
 .sponsor small{display:block;color:var(--soft);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
 .sponsor b{display:block}
 .sponsor span span{display:block;color:var(--soft);font-size:.9rem}
+.sponsor span span.sp-fine{font-size:max(12px,.78rem)}   /* the card's small print: fees, risk, conditions (owner 31 Dec 2026) */
 .sponsor em{font-style:normal;color:var(--link);font-weight:600;font-size:.9rem}
 /* the line under the card for businesses that want a card of their own; the App's card fades to the next one every 30 s */
 .sp-promo{margin:6px 2px 0;font-size:.82rem;text-align:end}.sp-promo a{color:var(--soft)}.sp-promo a:hover{color:var(--link)}
