@@ -3980,6 +3980,7 @@
     "fr.kh_online": "Marketplace orders, returns, fees and payouts",
     "fr.g_learn": "Help and extras",
     "fr.f_lrn": "Calculators, forms to file and lessons",
+    "fr.f_office": "HR letters, Client Desk, expiry dates and Data Cleaner",
     "fr.offnote": "turned off for your business: opens as usual",
     "fr.hidnote": "Tools your type of business does not need are hidden here. Turn any of them on in",
     "fr.g_staff": "Employees and salesmen",
