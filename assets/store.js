@@ -139,7 +139,7 @@
     if (CHG[op]) DLGEN++;
     if (host) return host._call(op, args);
     return ready().then(function () { return mode === 'local' ? LOCAL[op](args || {}) : send(op, args); }).then(function (r) {
-      if (changedOp(op, args)) document.dispatchEvent(new CustomEvent('ns-saved'));
+      if (changedOp(op, args)) document.dispatchEvent(new CustomEvent('ns-saved', { detail: { op: op, store: args && args.store || '' } }));
       return r;
     }, function (e) {
       /* Problems on this device (problems.js): a command that failed is kept, except the login's expected answers and the problem list itself */
@@ -444,6 +444,8 @@
      opts.batch: taking out a whole import from other software ("Bring data from other software", migrate.js): only the records of that
      import (src.batch) skip the recycle bin, the earlier-version copy and the delete-or-cancel test (which re-reads every bill: 10,000
      of them made it crawl); each still gets its line in the edit history. */
+  /* a deleted company's vouchers stay saved: its id is remembered, so the App never shows that company again from its bills (1 Jan 2027) */
+  function goneBiz(id) { return call('get', { store: 'meta', id: 'goneBiz' }).then(function (r) { var v = Object.assign({}, r && r.v); v[id] = 1; return call('put', { store: 'meta', value: { id: 'goneBiz', v: v } }); }).catch(function () {}); }
   function del(store, id, opts) {
     if (sfDenied('del', store, id)) return sfErr();
     if (store === 'log' || store === 'ver') return Promise.reject(new Error('The edit history cannot be changed or removed'));
@@ -469,7 +471,7 @@
       });
     }).then(function () {
       if (rec) return call('del', { store: store, id: id });
-    }).then(function () { if (store === 'biz') bizC = null; if (rec && !hard) return addLog(store, 'del', rec, [], { ver: verId || undefined }); });
+    }).then(function () { if (store === 'biz') { bizC = null; if (rec) goneBiz(id); } if (rec && !hard) return addLog(store, 'del', rec, [], { ver: verId || undefined }); });
   }
   /* taking out a whole import from other software (migrate.js): one rights check per kind of record and one lock date for the lot,
      then only the deletes, 50 at a time, with their edit-history lines written together. Only records of that import (src.batch)
@@ -630,6 +632,9 @@
       if (sfDenied('del', 'doc')) return sfErr();
       var counts = {};
       return Promise.all(['biz', 'party', 'item', 'doc', 'bin'].map(function (s) { return call('list', { store: s }).then(function (r) { counts[s] = (r || []).filter(function (x) { return !x.sample; }).length; return call('clear', { store: s }); }); }))
+        
+        /* the sample company's groups go too; the user's own groups are kept as before */
+        .then(function () { return call('get', { store: 'meta', id: 'groups' }).then(function (r) { var m = r && r.v, cut = false; if (!m || typeof m !== 'object') return; ['party', 'item'].forEach(function (k) { if (!Array.isArray(m[k])) return; var own = {}; m[k].forEach(function (g) { if (!g.sample) own[g.under] = 1; }); var n = m[k].filter(function (g) { return !g.sample || own[g.id]; }); if (n.length !== m[k].length) { m[k] = n; cut = true; } }); if (cut) return call('put', { store: 'meta', value: { id: 'groups', v: m } }); }).catch(function () {}); })
         .then(function () { bizC = null; return window.NSStore.note('wipe', { counts: counts, why: why || undefined }); });
     },
     note: function (act, extra) { return whoName().then(function (w) { return logEntry(Object.assign({ id: uid(), at: Date.now(), who: w, site: location.hostname, act: act, ch: [] }, extra || {})); }).catch(function () {}); },

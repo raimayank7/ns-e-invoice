@@ -525,18 +525,26 @@
   function gateway() {
     var app = A(), hub = $('#ns-side .sg-top'); if (!app || !app.biz || !hub) return;
     var box = $('#gw-box'); if (!box) { box = NS.el('div', { id: 'gw-box', 'class': 'gw' }); hub.parentNode.insertBefore(box, hub); var after = NS.el('div', { id: 'gw-after', 'class': 'gw' }); hub.parentNode.insertBefore(after, hub.nextSibling); }
-    if (!app.biz()) return;   /* data not read yet: keep what is there; app.js calls this again after every load */
+    var none = !app.biz(), fyS = $('[data-s-fy]');
+    if (none && !(app.loaded && app.loaded())) return;   /* data not read yet: keep what is there; app.js calls this again after every load */
+    if (fyS) fyS.hidden = none;   /* no company, no period in the bottom bar */
+    if (none && lsGet(RECK).length) lsSet(RECK, []);   /* the last company is gone: so are the screens opened in it */
     var after2 = $('#gw-after'), b = app.biz() || {}, D = app.mine ? app.mine() : [], p = NS.period ? NS.period() : null;
     if (!gwBig()) { box.innerHTML = ''; after2.innerHTML = ''; return; }
+    if (none) D = [];
     var last = D.reduce(function (m, d) { return d && d.date && !d.cancelled && d.date > m ? d.date : m; }, '');
     var fy = p && p.from ? NS.fy(p.from) : NS.fy(NS.today());
     /* drawn again only when something in it changed: redrawing the same left panel after every screen change made it flicker (owner 19 Nov) */
-    var boxH = '<div class="gw-co"><b>' + esc(b.name || '') + '</b>' + (b.gstin ? '<small>GSTIN ' + esc(b.gstin) + '</small>' : '') +
+    var boxH = none ? '<div class="gw-co"><b>No company yet</b><small>Add your business to start.</small><p><a class="btn sm primary" href="#do/my/#biz/new">' + esc(NS.t('app.addbiz')) + '</a></p></div>' :
+      '<div class="gw-co"><b>' + esc(b.name || '') + '</b>' + (b.gstin ? '<small>GSTIN ' + esc(b.gstin) + '</small>' : '') +
       '<p><span>Financial year</span><b>' + esc(fy) + '</b></p>' +
       '<p><span>Period</span><button type="button" class="linkish" data-gw-per>' + esc(p ? NS.fmtDate(p.from) + ' – ' + NS.fmtDate(p.to) : fy) + '</button></p>' +
       (last ? '<p><span>Last entry</span><b>' + esc(NS.fmtDate(last)) + '</b></p>' : '') + '</div>';
     /* Recently opened: the last screens used, then the entries saved last (newest first), six in all */
-    var rec = lsGet(RECK).slice(0, 4), rows = [];
+    /* a party's own screen is listed only while that party is in this company's books */
+    var nkey = function (s) { return String(s || '').trim().toLowerCase(); }, PT = app.data ? app.data().party : [];
+    var rec = lsGet(RECK).filter(function (x) { if (!/^st\//.test(x.h)) return true; var k = x.h.slice(3); try { k = decodeURIComponent(k); } catch (e) {} k = nkey(k);
+      return PT.some(function (p) { return nkey(p.name) === k; }) || D.some(function (d) { return nkey(d.buyer && d.buyer.name || d.party) === k; }); }).slice(0, 4), rows = [];
     rec.forEach(function (x) { var a = $('#ns-side a[href="#' + x.h + '"]:not(.gw-row)') || $('#ns-side a[data-hsec="' + x.h + '"]:not(.gw-row)'); var c = a ? gwClone(a) : NS.el('a', { href: '#' + x.h, 'class': 'side-v gw-row', 'data-ic': recIc(x.h) }, '<span>' + esc(x.t) + '</span>'); if (!a) c.title = x.t; rows.push(c); });
     D.filter(function (d) { return d && d.no && d.id && !d.cancelled && d.type !== 'ob'; }).sort(function (x, y) { return (y.updated || y.created || 0) - (x.updated || x.created || 0); }).slice(0, 6 - rows.length).forEach(function (d) {
       var party = d.buyer && d.buyer.name || d.party || '', amt = app.amountOf ? app.amountOf(d) : d.total;
