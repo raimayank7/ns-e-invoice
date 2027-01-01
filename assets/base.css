@@ -139,11 +139,16 @@ details.faq summary{font-weight:700;cursor:pointer;font-family:var(--font-head)}
 .sponsor b{display:block}
 .sponsor span span{display:block;color:var(--soft);font-size:.9rem}
 .sponsor span span.sp-fine{font-size:max(12px,.78rem)}   /* the card's small print: fees, risk, conditions (owner 31 Dec 2026) */
+/* phones: picture above the words (a phone rule for pictures in articles stretched it and squeezed the text into a sliver, 1 Jan 2027) */
+@media (max-width:600px){html .sponsor{flex-direction:column;align-items:stretch}html body .sponsor img{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9;object-fit:contain}}
 .sponsor em{font-style:normal;color:var(--link);font-weight:600;font-size:.9rem}
 /* the line under the card for businesses that want a card of their own; the App's card fades to the next one every 30 s */
 .sp-promo{margin:6px 2px 0;font-size:.82rem;text-align:end}.sp-promo a{color:var(--soft)}.sp-promo a:hover{color:var(--link)}
 .sponsor-slot{transition:opacity .25s}.sponsor-slot.sp-out{opacity:0}
 @media print{.sponsor-slot{display:none!important}}
+/* sponsor cards in the side columns (core.js NS.sideCards): picture on top, the words under it */
+.side-sp .sponsor{display:block;padding:10px;font-size:14px;line-height:1.35}.side-sp .sponsor img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:16/9;margin:0 0 8px}.side-sp.no-pic .sponsor img{display:none}.side-sp .sponsor b{margin:2px 0}.side-sp .sponsor span span{font-size:13px}.side-sp .sponsor em{display:block;margin-top:6px;font-size:13px}
+html.lic-s .side-sp{display:none!important}@media print{.side-sp{display:none!important}}
 /* ad places (guide and help pages only, core.js NS.adPlaces): nothing shows until an ad is filled or a sponsor card takes the place */
 .pk-place{max-width:780px;margin:22px auto;min-height:1px}.pk-place:not([data-on]):not(.pk-card) .pk-lab{display:none}.pk-lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#667);text-align:center;margin:0 0 4px}.pk-card .sponsor{margin:0}
 @media print{.pk-place{display:none!important}}

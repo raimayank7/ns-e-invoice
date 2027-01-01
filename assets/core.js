@@ -1987,7 +1987,9 @@
   /* one sponsor card into a box (owner 8 Dec 2026: inside the App, help shows sponsor cards only, never Google ads):
      used by the Help panel; n = which card of the shuffled list (two boxes on one screen show different cards) */
   var spList = null;
-  NS.sponsorInto = function (box, n) {
+  /* under every sponsor card (owner 1 Jan 2027; before, only the last card of a page had it) */
+  function promoLine() { return '<p class="sp-promo"><a href="https://promo.niveshsahayak.in/" target="_blank" rel="noopener">' + NS.esc(NS.t('sp.promo')) + ' →</a></p>'; }
+  NS.sponsorInto = function (box, n, fresh) {   /* fresh: never a company already on the page */
     if (!box || document.documentElement.classList.contains('lic-s')) return;
     var india = /Calcutta|Kolkata/.test((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '');
     (spList || (spList = fetch('https://share.groupchaton.com/promos.json', { mode: 'cors' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1996,13 +1998,13 @@
       var hosts = {};   /* one card per advertiser, so cards next to each other are never the same company */
       return l.filter(function (p) { var h = NS.sponsorKey(p.href); if (hosts[h]) return false; hosts[h] = 1; return true; });
     }).catch(function () { return []; }))).then(function (l) {
-      var p = l[(n || 0) % Math.max(1, l.length)];
+      var on = fresh ? NS.sponsorOn() : null, p = fresh ? l.filter(function (x) { return !on[NS.sponsorKey(x.href)]; })[0] : l[(n || 0) % Math.max(1, l.length)];
       if (!p || !box.isConnected) { box.remove(); return; }
       var img = p.imgs && p.imgs.length ? p.imgs[Math.floor(Math.random() * p.imgs.length)] : (p.img_icon || '');
       box.innerHTML = '<a class="sponsor" href="' + NS.esc(p.href) + '" target="_blank" rel="' + (p.own ? 'noopener' : 'sponsored noopener') + '">' +
         (img ? '<img src="' + NS.esc(img) + '" alt="" loading="lazy" width="96" height="96">' : '') +
         '<span><small>' + NS.esc(p.tag || NS.t('sp.label')) + '</small><b>' + NS.esc(p.title || '') + '</b>' + (p.line ? '<span>' + NS.esc(p.line) + '</span>' : '') + (p.small ? '<span class="sp-fine">' + NS.esc(p.small) + '</span>' : '') +
-        (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>';
+        (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>' + promoLine();
       box.hidden = false;
     });
   };
@@ -2016,7 +2018,6 @@
     if (!slot || NS._sp || document.documentElement.classList.contains('lic-s')) return;   /* a key from Nivesh Sahayak turned sponsor cards off (nskey.js) */
     NS._sp = true;
     var india = /Calcutta|Kolkata/.test((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '');
-    var promo = function () { return '<p class="sp-promo"><a href="https://promo.niveshsahayak.in/" target="_blank" rel="noopener">' + NS.esc(NS.t('sp.promo')) + ' →</a></p>'; };
     var card = function (p) {
       var img = p.imgs && p.imgs.length ? p.imgs[Math.floor(Math.random() * p.imgs.length)] : (p.img_icon || '');
       return '<a class="sponsor" href="' + NS.esc(p.href) + '" target="_blank" rel="' + (p.own ? 'noopener' : 'sponsored noopener') + '">' +
@@ -2025,6 +2026,7 @@
         (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>';
     };
     var show = function (list) {
+      var on = NS.sponsorOn(), free = list.filter(function (p) { return !on[NS.sponsorKey(p.href)]; }); if (free.length) list = free;   /* not a company an ad place or side column already shows */
       if (slots.length > 1) {   /* several places: one card per advertiser (two Airtel offers in a row look like spam) */
         var hosts = {}, hostOf = NS.sponsorKey;
         list = list.filter(function (p) { var h = hostOf(p.href); if (hosts[h]) return false; hosts[h] = 1; return true; });
@@ -2032,10 +2034,10 @@
       slots.slice(1).forEach(function (sl, n) {
         var last = n === slots.length - 2, p = list.length > n + 1 ? list[n + 1] : null;
         if (!p && !last) { sl.remove(); return; }   /* fewer cards than places: never the same card twice */
-        var d2 = function () { sl.innerHTML = (p ? card(p) : '') + (last ? promo() : ''); };
+        var d2 = function () { sl.innerHTML = (p ? card(p) : '') + promoLine(); };
         d2(); sl.hidden = false; document.addEventListener('ns-lang', d2);
       });
-      var i = 0, draw = function () { slot.innerHTML = (list.length ? card(list[i % list.length]) : '') + (slots.length < 2 ? promo() : ''); };
+      var i = 0, draw = function () { slot.innerHTML = (list.length ? card(list[i % list.length]) : '') + promoLine(); };
       draw(); slot.hidden = false;
       document.addEventListener('ns-lang', draw);
       if (slot.getAttribute('data-sponsor') !== 'rotate' || list.length < 2) return;
@@ -2056,6 +2058,35 @@
     }).catch(function () { show([]); });
   };
 
+
+  /* Sponsor cards in the side columns of reading pages (owner 1 Jan 2027: "there is space in left and right can we also show sponsor
+     card there too?"): one under each column, computers only, each a different company and none that is already on the page. Never on
+     legal pages, a sponsor's own offer page or the support site (build.py marks those data-nosp), never inside the App. A card that would make the
+     column scroll loses its picture first, then is left out. */
+  NS.sideCards = function () {
+    var html = document.documentElement, shell = document.querySelector('.ab-shell:not([data-nosp])');
+    if (!shell || NS._sc || html.classList.contains('embed') || html.classList.contains('lic-s') || !window.matchMedia) return;
+    var mq = matchMedia('(min-width:1100px) and (pointer:fine)');
+    if (!mq.matches) { if (mq.addEventListener) mq.addEventListener('change', function () { NS.sideCards(); }, { once: true }); return; }
+    NS._sc = true;
+    var t0 = Date.now(), own = document.querySelector('#main [data-sponsor]');
+    var go = function () {
+      if (own && !own.querySelector('.sponsor') && Date.now() - t0 < 3000) return setTimeout(go, 250);   /* the page's own card chooses first */
+      var n = 0;
+      Array.prototype.slice.call(shell.querySelectorAll('.ab-side')).reverse().forEach(function (side) {
+        if (!side.offsetWidth) return;
+        var d = document.createElement('div'); d.className = 'side-sp';
+        var fit = function () {
+          if (side.scrollHeight <= side.clientHeight + 1) return;
+          d.classList.add('no-pic'); if (side.scrollHeight > side.clientHeight + 1) d.remove();
+        };
+        new MutationObserver(function (m, o) { o.disconnect(); fit(); }).observe(d, { childList: true });
+        side.appendChild(d); NS.sponsorInto(d, n++, true);
+      });
+    };
+    go();
+  };
+  NS.sponsorOn = function () { var k = {}; document.querySelectorAll('#main a.sponsor').forEach(function (a) { k[NS.sponsorKey(a.href)] = 1; }); return k; };
 
   /* ---------- Ad places on guide and help pages (owner 7 Dec 2026: AdSense on Nivesh Sahayak, Auto ads OFF, fixed places only) ----------
      Only where the page says data-adpage (build.py: guide and help pages of the tool sites; never the App, My data, the makers' own
@@ -2121,14 +2152,14 @@
       if (d.__fb) return; d.__fb = true;
       if (d.getAttribute('data-pk') === 'multiplex') { d.remove(); return; }
       cards().then(function (list) {
-        var p = list[used++ % Math.max(1, list.length)];
+        var on = NS.sponsorOn(), p = list.filter(function (x) { return !on[NS.sponsorKey(x.href)]; })[0] || list[used++ % Math.max(1, list.length)];   /* not a company already on the page */
         if (!p) { d.remove(); return; }
         var img = p.imgs && p.imgs.length ? p.imgs[Math.floor(Math.random() * p.imgs.length)] : (p.img_icon || '');
         d.className = 'pk-place pk-card';
         d.innerHTML = '<a class="sponsor" href="' + NS.esc(p.href) + '" target="_blank" rel="' + (p.own ? 'noopener' : 'sponsored noopener') + '">' +
           (img ? '<img src="' + NS.esc(img) + '" alt="" loading="lazy" width="96" height="96">' : '') +
           '<span><small>' + NS.esc(p.tag || NS.t('sp.label')) + '</small><b>' + NS.esc(p.title || '') + '</b>' + (p.line ? '<span>' + NS.esc(p.line) + '</span>' : '') + (p.small ? '<span class="sp-fine">' + NS.esc(p.small) + '</span>' : '') +
-          (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>';
+          (p.cta ? '<em>' + NS.esc(p.cta) + ' →</em>' : '') + '</span></a>' + promoLine();
       });
     }
     function script() {
@@ -3362,6 +3393,7 @@
     var y = NS.$('[data-year]'); if (y) y.textContent = new Date().getFullYear();
     NS.sponsor();
     NS.adPlaces();
+    NS.sideCards();
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(function () {});
     NS.updates();
     /* the loading screen stays until the screen text is in the reader's language (at most 1.2 s), so English never flashes first */
