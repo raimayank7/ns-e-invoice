@@ -1024,7 +1024,7 @@
   /* ---------- My data › NSBiz Helper (owner 23 Nov: "a way to know that the NSBiz Helper add-on and program are installed,
      and then what we can do"): three checks in order (add-on in this browser, its helper switch, the helper program answering),
      each with what to do next, and what works now. A tab after Shared folder. ---------- */
-  var HX_SETUP = 'https://github.com/raimayank7/ns-desktop-releases/releases/download/helper-v1.0.0/NSBiz-Helper-Setup.exe';
+  var HX_SETUP = 'https://github.com/raimayank7/ns-desktop-releases/releases/download/helper-v1.3.5/NSBiz-Helper-Setup.exe';
   function verGte(a, b) { a = String(a || '0').split('.'); b = String(b).split('.'); for (var i = 0; i < 3; i++) { var x = +a[i] || 0, y = +b[i] || 0; if (x !== y) return x > y; } return true; }
   /* { addon, ver, sw, prog, info, err } */
   NS.helperState = function () {
@@ -1261,8 +1261,8 @@
   };
   /* a computer (add-ons cannot be added on phones and tablets) */
   NS.onComputer = function () { return !/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent); };
-  /* the NSBiz Helper add-on's store pages, by NS.browserName(); add Edge when its review passes */
-  NS.addonStores = { Chrome: 'https://chromewebstore.google.com/detail/cgfkgeplflfadejffmomnnhcopjkknpm', Firefox: 'https://addons.mozilla.org/en-US/firefox/addon/nsbiz-helper/' };
+  /* the NSBiz Helper add-on's store pages, by NS.browserName(); Edge users add the Chrome Web Store one (no Edge listing) */
+  NS.addonStores = { Chrome: 'https://chromewebstore.google.com/detail/cgfkgeplflfadejffmomnnhcopjkknpm', Edge: 'https://chromewebstore.google.com/detail/cgfkgeplflfadejffmomnnhcopjkknpm', Firefox: 'https://addons.mozilla.org/en-US/firefox/addon/nsbiz-helper/' };
   NS.isInstalled = function () { return !!(window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)').matches) || navigator.standalone === true; };
   function afSoon(ms) {
     if (!NS.folderHere() || !(NS.folderSupported() || NS.addon.on)) return;

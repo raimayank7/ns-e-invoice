@@ -40,8 +40,15 @@
   /* help written 3 Dec 2026 for screens that had none */
   [['ftools', ['free-tools']], ['pdffill', ['pdf-tools', 'free-tools']], ['b2profit', ['profit-report-and-salesmen']], ['b2sman', ['profit-report-and-salesmen']], ['charts', ['charts', 'accounting-reports']]]
     .forEach(function (x) { var l = SEC[x[0]] || (SEC[x[0]] = []); x[1].forEach(function (s) { if (l.indexOf(s) < 0) l.push(s); }); });
+  /* 2 Jan 2027: screens whose article existed but was not linked, so Help opened the Dashboard's (the last line: Letterhead Maker and HR letters have their own sites' help) */
+  [['gststk', ['gst-stock-forms', 'gst-returns-official-forms']], ['gtds', ['gst-tds-and-isd']], ['isd', ['gst-tds-and-isd']], ['gsum', ['gst-from-the-app', 'gst-returns-official-forms']], 
+   ['msme', ['msme-payables']], ['limits', ['limits-helper']], ['preg', ['purchase-bill', 'accounting-reports']], ['khata', ['dues-and-reminders', 'party-ledger']], ['repeat', ['repeating-bills']],
+   ['trust', ['donations-and-members']], ['warr', ['warranty-and-service-due']], ['exc', ['accounting-reports', 'business-health-card']], ['reports', ['accounting-reports']],
+   ['sales', ['e-invoice-status-on-bills', 'party-prices-and-order-again']], ['buy', ['scan-supplier-bill', 'party-prices-and-order-again']], ['stf', ['payslips-on-phones']], ['tdsr', ['tds-tcs-returns-and-form-127']],
+   ['lh', ['letterhead:make-a-letterhead', 'letterhead:write-a-letter', 'letterhead:print-pdf-word']], ['hrl', ['hr:make-an-hr-letter']]]
+    .forEach(function (x) { var l = SEC[x[0]] || (SEC[x[0]] = []); x[1].forEach(function (s) { if (l.indexOf(s) < 0) l.push(s); }); });
   SEC.masters.sort(function (a, b) { return (b === 'masters') - (a === 'masters'); });   /* the Masters article first on its own screen */
-  var DO = { ifsc: ['ifsc-code-checker', 'pin-code-finder'], pincode: ['pin-code-finder', 'distance-calculator'], distance: ['distance-calculator', 'pin-code-finder'] };
+  var DO = { stock: ['reorder-list', 'stock-in-the-app'], ifsc: ['ifsc-code-checker', 'pin-code-finder'], pincode: ['pin-code-finder', 'distance-calculator'], distance: ['distance-calculator', 'pin-code-finder'] };
   var IDX = null, loading = null;
   var ALLHELP = false;   /* the App's help home: search every site's articles */
   function base() { return location.origin; }
@@ -80,9 +87,9 @@
       if (sec === 'do') {
         var s = h.split('/')[1], own = IDX.all.filter(function (a) { return a.site === s; }).slice(0, 5);
         /* the look-up screens (ifsc, pincode, distance) are other sites shown in a frame: their help is kept with the App's own articles */
-        return own.length || !DO[s] ? own : IDX.all.filter(function (a) { return a.site === 'app' && DO[s].indexOf(a.slug) >= 0; }).sort(function (x, y) { return DO[s].indexOf(x.slug) - DO[s].indexOf(y.slug); });
+        return !DO[s] ? own : own.concat(IDX.all.filter(function (a) { return a.site === 'app' && DO[s].indexOf(a.slug) >= 0; }).sort(function (x, y) { return DO[s].indexOf(x.slug) - DO[s].indexOf(y.slug); }));
       }
-      var by = {}; IDX.all.forEach(function (a) { if (a.site === 'app') by[a.slug] = a; });
+      var by = {}; IDX.all.forEach(function (a) { by[(a.site === 'app' ? '' : a.site + ':') + a.slug] = a; });   /* 'site:slug' = an article of another site */
       return (SEC[sec] || SEC.home).map(function (k) { return by[k]; }).filter(Boolean);
     }
     return mine().slice(0, 5);
