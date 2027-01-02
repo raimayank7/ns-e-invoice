@@ -2064,7 +2064,8 @@
      legal pages, a sponsor's own offer page or the support site (build.py marks those data-nosp), never inside the App. A card that would make the
      column scroll loses its picture first, then is left out. */
   NS.sideCards = function () {
-    var html = document.documentElement, shell = document.querySelector('.ab-shell:not([data-nosp])');
+    var html = document.documentElement, shell = document.querySelector('.ab-shell:not([data-nosp])'), lesson = !shell && document.querySelector('.lx-shell');
+    if (lesson) shell = lesson;   /* a Learn lesson: its own third column (owner 2 Jan 2027: "no sponsor card within lessons") */
     if (!shell || NS._sc || html.classList.contains('embed') || html.classList.contains('lic-s') || !window.matchMedia) return;
     var mq = matchMedia('(min-width:1100px) and (pointer:fine)');
     if (!mq.matches) { if (mq.addEventListener) mq.addEventListener('change', function () { NS.sideCards(); }, { once: true }); return; }
@@ -2073,12 +2074,16 @@
     var go = function () {
       if (own && !own.querySelector('.sponsor') && Date.now() - t0 < 3000) return setTimeout(go, 250);   /* the page's own card chooses first */
       var n = 0;
-      Array.prototype.slice.call(shell.querySelectorAll('.ab-side')).reverse().forEach(function (side) {
+      if (lesson && !shell.classList.contains('three') && Date.now() - t0 < 5000) return setTimeout(go, 250);   /* learn.js makes the two columns */
+      Array.prototype.slice.call(shell.querySelectorAll(lesson ? '.lx-toc, .lx-side' : '.ab-side')).reverse().forEach(function (side) {
         if (!side.offsetWidth) return;
-        var d = document.createElement('div'); d.className = 'side-sp';
+        var d = document.createElement('div'); d.className = lesson ? 'side-sp mid-pic' : 'side-sp';
         var fit = function () {
-          if (side.scrollHeight <= side.clientHeight + 1) return;
-          d.classList.add('no-pic'); if (side.scrollHeight > side.clientHeight + 1) d.remove();
+          /* a tall column makes the picture smaller, step by step; a card never shows without it (owner 2 Jan 2027) */
+          var over = function () { return side.scrollHeight > side.clientHeight + 1; };
+          if (over()) d.classList.add('mid-pic');
+          if (over()) d.classList.add('sm-pic');
+          if (over()) d.remove();
         };
         new MutationObserver(function (m, o) { o.disconnect(); fit(); }).observe(d, { childList: true });
         side.appendChild(d); NS.sponsorInto(d, n++, true);
@@ -2150,7 +2155,7 @@
     var used = 0;
     function fallback(d) {
       if (d.__fb) return; d.__fb = true;
-      if (d.getAttribute('data-pk') === 'multiplex') { d.remove(); return; }
+      if (d.getAttribute('data-pk') === 'multiplex' || document.querySelector('.lx-shell')) { d.remove(); return; }   /* never a sponsor card inside a lesson (owner 2 Jan 2027) */
       cards().then(function (list) {
         var on = NS.sponsorOn(), p = list.filter(function (x) { return !on[NS.sponsorKey(x.href)]; })[0] || list[used++ % Math.max(1, list.length)];   /* not a company already on the page */
         if (!p) { d.remove(); return; }

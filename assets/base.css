@@ -147,7 +147,7 @@ details.faq summary{font-weight:700;cursor:pointer;font-family:var(--font-head)}
 .sponsor-slot{transition:opacity .25s}.sponsor-slot.sp-out{opacity:0}
 @media print{.sponsor-slot{display:none!important}}
 /* sponsor cards in the side columns (core.js NS.sideCards): picture on top, the words under it */
-.side-sp .sponsor{display:block;padding:10px;font-size:14px;line-height:1.35}.side-sp .sponsor img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:16/9;margin:0 0 8px}.side-sp.no-pic .sponsor img{display:none}.side-sp .sponsor b{margin:2px 0}.side-sp .sponsor span span{font-size:13px}.side-sp .sponsor em{display:block;margin-top:6px;font-size:13px}
+.side-sp .sponsor{display:block;padding:10px;font-size:14px;line-height:1.35}.side-sp .sponsor img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:16/9;margin:0 0 8px}.side-sp.mid-pic .sponsor img{aspect-ratio:auto;height:96px;object-fit:contain}.side-sp.sm-pic .sponsor img{height:64px}.side-sp.sm-pic .sponsor .sp-fine{display:none}.side-sp .sponsor b{margin:2px 0}.side-sp .sponsor span span{font-size:13px}.side-sp .sponsor em{display:block;margin-top:6px;font-size:13px}
 html.lic-s .side-sp{display:none!important}@media print{.side-sp{display:none!important}}
 /* ad places (guide and help pages only, core.js NS.adPlaces): nothing shows until an ad is filled or a sponsor card takes the place */
 .pk-place{max-width:780px;margin:22px auto;min-height:1px}.pk-place:not([data-on]):not(.pk-card) .pk-lab{display:none}.pk-lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#667);text-align:center;margin:0 0 4px}.pk-card .sponsor{margin:0}
@@ -784,6 +784,7 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 
 /* Keys from Nivesh Sahayak (nskey.js, owner 4 Dec 2026): what a key switches off, and the business name beside NSBiz */
 html.lic-s :is([data-sponsor],.sponsor-slot,.sponsor,.sp-promo){display:none!important}
+html.lic-s a[data-hsec="do/promo/offers/"]{display:none!important}
 html.lic-u :is(a[href="/support/"],a[href$="niveshsahayak.in/support/"],a[href*="sponsor.niveshsahayak.in"],.free-line a){display:none!important}
 .lic-bn{display:inline-flex;align-items:center;gap:8px;min-width:0;margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid var(--line);font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
 .lic-bn img{height:28px;width:auto;max-width:56px;object-fit:contain;border-radius:4px}

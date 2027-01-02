@@ -1940,6 +1940,7 @@
     'sl.gneg': "Below zero in this godown: a bill or transfer took more than it had. Pick the right godown on the bill or move stock here first.",
     'desk.g_item': "Items",
     'pb.unsaved': "Changes on this page are not saved yet. Switch business and lose them?",
+    'desk.v_offers': "Offers",
     'desk.v_masters': "Masters (create and alter)",
     'desk.v_ledgers': "Ledgers",
     'desk.v_vtypes': "Voucher types",

@@ -510,7 +510,7 @@ html.side-mini .side .side-v::after{display:none}
 .sc-panel{display:none}
 @media (min-width:1280px) and (pointer:fine){
   html.sc-on .sc-panel{display:flex;flex-direction:column;gap:2px;position:fixed;inset-inline-end:0;top:calc(var(--hd-h,64px) + var(--mb-h,74px));bottom:var(--sbh,30px);width:230px;overflow:auto;background:var(--surface);border-inline-start:1px solid var(--line);padding:10px 8px;z-index:20}
-  html.sc-on [data-pane]{margin-inline-end:236px}
+  html.sc-on:not(.app-frame-on) [data-pane]{margin-inline-end:236px}
   .sc-panel h3{margin:2px 6px 8px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
   .sc-i{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;color:var(--ink);text-decoration:none;font-size:.84rem;background:var(--bg)}
   .sc-i span{flex:1}.sc-i kbd{font:600 .66rem var(--mono,monospace);color:var(--soft)}.sc-i:hover{border-color:var(--accent)}
@@ -611,7 +611,7 @@ html.ns-soft dialog.vs[open],html.ns-soft dialog.vs[open]::backdrop{animation:no
 .sc-panel .sc-i::before,.mb-t[data-ic]::before{content:"";flex:none;width:16px;height:16px;background:currentColor;opacity:.85;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .mb-t[data-ic]::before{width:14px;height:14px}
 [data-ic=flag]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E")}
-@media (min-width:1100px) and (pointer:fine){html.sc-on .sc-panel{width:262px}html.sc-on [data-pane]{margin-inline-end:268px}}   /* room for the icon and the full name */
+@media (min-width:1100px) and (pointer:fine){html.sc-on .sc-panel{width:262px}html.sc-on:not(.app-frame-on) [data-pane]{margin-inline-end:268px}}   /* room for the icon and the full name */
 /* What's new note: a slim bar at the bottom, above the status bar (phones: above the tab bar) */
 #ns-inst{max-width:min(520px,calc(100vw - 24px));border:0;border-radius:18px;padding:20px 22px;box-shadow:0 20px 50px rgb(0 0 0 / .35);background:var(--surface);color:var(--ink)}
 .side-inst{display:block;box-sizing:border-box;width:100%;min-height:42px;padding:8px 12px;text-align:start;font:inherit;font-weight:600;color:var(--accent);background:none;border:0;cursor:pointer}@media (min-width:761px){.side-inst{display:none}}
